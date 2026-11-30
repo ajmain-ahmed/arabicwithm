@@ -13,7 +13,7 @@ for(const width of [390,768,1440])test(`website locale persistence and player/wo
  await expect(page.locator('html')).toHaveAttribute('lang','en')
  await mkdir('artifacts/localisation/screenshots',{recursive:true})
  const screenshot=async(name:string)=>page.screenshot({path:`artifacts/localisation/screenshots/${info.project.name}-${width}-${name}.png`,fullPage:true})
- const set=async(locale:'en'|'ar')=>{if(width<900)await page.locator('[data-mobile-menu-trigger]').first().click();await page.getByRole('button',{name:locale==='ar'?'Website language':'لغة الموقع',exact:true}).click();await page.getByRole('menuitem',{name:locale==='ar'?'العربية — AR':'English — EN',exact:true}).click();await expect(page.getByRole('menu')).not.toBeVisible();if(width<900)await page.keyboard.press('Escape');await expect(page.locator('html')).toHaveAttribute('lang',locale);await expect(page.locator('html')).toHaveAttribute('dir',locale==='ar'?'rtl':'ltr')}
+ const set=async(locale:'en'|'ar')=>{if(width<900)await page.locator('[data-mobile-menu-trigger]').first().click();await page.mouse.move(width-4,950);await expect(page.getByRole('tooltip')).toHaveCount(0);await page.getByRole('button',{name:locale==='ar'?'Website language':'لغة الموقع',exact:true}).click();await page.getByRole('menuitem',{name:locale==='ar'?'العربية — AR':'English — EN',exact:true}).click();await expect(page.getByRole('menu')).not.toBeVisible();if(width<900)await page.keyboard.press('Escape');await expect(page.locator('html')).toHaveAttribute('lang',locale);await expect(page.locator('html')).toHaveAttribute('dir',locale==='ar'?'rtl':'ltr')}
  await screenshot('home-en');await set('ar')
  if(width>=900){
   const navbar=page.getByRole('banner')
