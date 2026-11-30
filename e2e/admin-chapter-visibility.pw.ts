@@ -19,7 +19,9 @@ for (const role of ['guest', 'free', 'plus', 'editor', 'admin']) test(`${role}: 
     return
   }
   await expect(page.locator('#reader-content:visible')).toContainText('A book. Paragraph 1.')
-  await expect(page.getByRole('navigation',{name:'Admin chapter navigation'})).toContainText('Published chapter in unreleased Book')
+  await expect(page.getByRole('button',{name:/All Chapters/})).toHaveAttribute('aria-expanded','false')
+  await page.getByRole('button',{name:/All Chapters/}).click()
+  await expect(page.locator('#reader-chapters-list')).toContainText('Published chapter in unreleased Book')
   await page.goto('/books/unreleased-book')
   await expect(page.getByRole('heading',{name:'Unreleased Book',exact:true})).toBeVisible()
   await expect(page.getByText('Published chapter in unreleased Book',{exact:true}).filter({visible:true}).first()).toBeVisible()
@@ -30,13 +32,15 @@ for (const role of ['guest', 'free', 'plus', 'editor', 'admin']) test(`${role}: 
   await expect(page.locator('#reader-content:visible')).toContainText('A book. Paragraph 1.')
   await page.getByRole('link',{name:'Next chapter',exact:true}).click()
   await expect(page.locator('#reader-content:visible')).toContainText('The Government of the Adjective')
-  await expect(page.getByRole('navigation',{name:'Admin chapter navigation'})).toContainText('Draft legacy chapter')
+  await page.getByRole('button',{name:/All Chapters/}).click()
+  await expect(page.locator('#reader-chapters-list')).toContainText('Draft legacy chapter')
   await page.getByRole('link',{name:'Previous chapter',exact:true}).click()
   await expect(page.locator('#reader-content:visible')).toContainText('A book. Paragraph 1.')
   await page.goto('/books/unreleased-book/hidden-structured')
   await expect(page.locator('#reader-content:visible')).toContainText('The Government of the Adjective')
   if(process.env.AWM_TEST_PUBLIC_VISIBILITY==='1') return
   await page.goto('/admin/books/preview/abababab-abab-4bab-8bab-000000000010')
+  await page.getByRole('button',{name:/All Chapters/}).click()
   await expect(page.getByRole('navigation',{name:'All Chapters'})).toContainText('Unpublished structured chapter')
   await page.getByRole('link',{name:'Next chapter',exact:true}).click()
   await expect(page.locator('#reader-content:visible')).toContainText('missing the sections list')

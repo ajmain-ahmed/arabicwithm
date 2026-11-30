@@ -14,6 +14,7 @@ import {
   fetchChaptersForBookReader,
 } from '@/app/actions/books'
 import ChapterReader from './ChapterReader'
+import ChapterListAccordion from './ChapterListAccordion'
 import { structuredChapterPages, StructuredChapterDiagnostic } from '@/app/components/books/structured/StructuredChapterRenderer'
 import { normalizeBookReaderLanguage } from '@/app/lib/bookReaderSettings'
 import SignInRequired from '@/app/components/SignInRequired'
@@ -135,9 +136,9 @@ export default async function ChapterPage({
         {admin && <LocalisedRegion component="nav" aria-label="Admin chapter navigation" sx={{ my: 2 }}>
           {chapterIndex > 0 && <Button href={`/books/${encodeURIComponent(book.slug)}/${encodeURIComponent(chapters[chapterIndex - 1].slug)}`}><UiText>{"Previous chapter"}</UiText></Button>}
           {nextChapter && <Button href={`/books/${encodeURIComponent(book.slug)}/${encodeURIComponent(nextChapter.slug)}`}><UiText>{"Next chapter"}</UiText></Button>}
-          <Typography component="h2"><UiText>{"All Chapters ("}</UiText>{chapters.length})</Typography>
-          <ul>{chapters.map(item => <li key={item.id}><Link href={`/books/${encodeURIComponent(book.slug)}/${encodeURIComponent(item.slug)}`} aria-current={item.id === chapter.id ? 'page' : undefined}>{item.title}</Link></li>)}</ul>
+
         </LocalisedRegion>}
+        <ChapterListAccordion key={chapter.id} bookSlug={book.slug} chapters={chapters} currentChapterId={chapter.id} />
         <ChapterReader adminPreview={admin} structuredPages={structuredPages} key={chapter.id} initialBlock={initialBlock} nextChapterSlug={nextChapter?.slug} bookSlug={book.slug} bookTitle={book.title} bookTitleAr={book.titleAr} chapterTitle={chapter.title} chapterTitleAr={chapter.titleAr} chapterSlug={chapter.slug} content={chapter.content} initialLanguage={initialLanguage} initialPage={initialPage} audio={audio.filter((item): item is NonNullable<typeof item> => item !== null)} />
 
 
