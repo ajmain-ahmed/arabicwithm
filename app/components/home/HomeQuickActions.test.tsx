@@ -6,6 +6,7 @@ const home = vi.hoisted(() => ({ isAdmin: false, loading: false, user: { id: 'us
 vi.mock('@/app/AuthContext',()=>({useAuth:()=>({user:home.user,session:null,loading:home.loading})}))
 vi.mock('@/app/components/ThemeProvider',()=>({useColorMode:()=>({mode:'light',toggleColorMode:vi.fn()})}))
 vi.mock('@/app/lib/useAccountAccess',()=>({useAccountAccess:()=>({isAdmin:home.isAdmin})}))
+vi.mock('@/app/lib/useGrammarAvailability',()=>({useGrammarAvailability:()=>home.isAdmin}))
 // Navigation tests exercise destinations rather than decorative icon rendering.
 vi.mock('@mui/icons-material', () => {
   const Icon = () => <svg aria-hidden="true" />
@@ -45,14 +46,14 @@ describe('website Home shortcuts',()=>{
   })
 })
 
-it('renders only the four mobile Quick Actions and no Admin entry on the homepage',()=>{
+it('renders role-appropriate mobile Quick Actions and no Admin entry on the homepage',()=>{
   for(const isAdmin of [true,false]){
     home.isAdmin=isAdmin
     const host=document.createElement('div')
     host.innerHTML=renderToStaticMarkup(<HomeDashboard books={[]} newShows={[]} newEpisodes={[]}/>)
     expect(host.querySelectorAll('nav[aria-label="Quick Actions"]')).toHaveLength(1)
-    expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.textContent)).toEqual(['Memory','Grammar','Word Search','Explore'])
-    expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.getAttribute('href'))).toEqual(['/memory','/grammar','/word-search','/explore'])
+    expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.textContent)).toEqual(['Memory',...(isAdmin?['Grammar']:[]),'Word Search','Explore'])
+    expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.getAttribute('href'))).toEqual(['/memory',...(isAdmin?['/grammar']:[]),'/word-search','/explore'])
     expect(host.querySelectorAll('a[href="/admin/users"]')).toHaveLength(0)
   }
 })

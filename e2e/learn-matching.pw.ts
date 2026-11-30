@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test'
 import {mkdir,writeFile} from 'node:fs/promises'
 for(const width of [390,1440])test(`authenticated reviewed matching stays inside its Learn panel ${width}`,async({page,context},info)=>{
  test.skip(Boolean(process.env.AWM_LEARN_BASE_URL),'Authenticated fixture only; never create a synthetic production login.')
- const id='22222222-2222-4222-8222-222222222222',encode=(v:unknown)=>Buffer.from(JSON.stringify(v)).toString('base64url'),exp=Math.floor(Date.now()/1000)+3600
+ const id='44444444-4444-4444-8444-444444444444',encode=(v:unknown)=>Buffer.from(JSON.stringify(v)).toString('base64url'),exp=Math.floor(Date.now()/1000)+3600
  const user={id,aud:'authenticated',role:'authenticated',email:'plus@fixture.example',app_metadata:{provider:'email'},user_metadata:{}}
  const token=`${encode({alg:'HS256',typ:'JWT'})}.${encode({sub:id,aud:'authenticated',exp,role:'authenticated'})}.fixture-signature`
  await context.addCookies([{name:'sb-localhost-auth-token',value:`base64-${encode({user,access_token:token,expires_at:exp,expires_in:3600,refresh_token:'fixture-refresh',token_type:'bearer'})}`,domain:'127.0.0.1',path:'/',sameSite:'Lax'}])

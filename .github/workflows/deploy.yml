@@ -53,6 +53,9 @@ jobs:
       - name: Verify on-demand Learn initial workload and launch cards
         run: npx playwright test --config=playwright.learn-demand.config.ts --project=chromium-ci
 
+      - name: Verify temporary Admin-only Grammar access
+        run: npx playwright test --config=playwright.grammar-admin.config.ts --project=chromium-ci
+
       - name: Verify independent continuous Learn activities
         run: npx playwright test e2e/learn-continuity.pw.ts e2e/learn-matching.pw.ts --grep '390px|matching'
         env:

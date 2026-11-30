@@ -10,6 +10,7 @@ import { Alert, Box, Button, Container, Dialog, DialogContent, DialogTitle, Icon
 import { ArrowBack, Close, InfoOutlined } from '@mui/icons-material';
 import { useAuth } from '@/app/AuthContext';
 import LearningSignInGate from '@/app/components/LearningSignInGate';
+import {useGrammarAvailability} from '@/app/lib/useGrammarAvailability'
 import { loadGrammar } from '@/app/actions/grammar';
 import curriculum from './mobile-curriculum.json';
 import WebsiteActivity from './WebsiteActivity';
@@ -33,7 +34,7 @@ type Rule = {
 };
 const cardStyle = { p: { xs: 2, sm: 3 }, borderRadius: '12px', mb: 2, textAlign:'center' as const, '& .MuiTypography-root:not([lang=ar]):not(h2):not(h3)':{fontSize:'var(--grammar-english-size)'}, '& [lang=ar], & [dir=rtl]':{fontSize:'var(--grammar-arabic-size)'}, '& .MuiButton-root':{fontSize:'var(--grammar-english-size)'}, '& .MuiButton-root[data-grammar-target]':{fontSize:'var(--grammar-target-size)'}, '& [data-grammar-label]':{fontSize:'var(--grammar-option-size)',lineHeight:1.8}, bgcolor:'background.paper',boxShadow:'none' };
 const arabicStyle = { fontFamily: 'var(--font-serif)', fontSize: 'var(--grammar-arabic-size)', lineHeight: 1.9, textAlign: 'center' as const, direction: 'rtl' as const };
-export default function GrammarPage() { return <GrammarProvider><GrammarContent /></GrammarProvider>; }
+export default function GrammarPage() { const available=useGrammarAvailability(); return available?<GrammarProvider><GrammarContent /></GrammarProvider>:null; }
 function GrammarContent() {
  const {t:awmT}=useWebsiteLocale()
 

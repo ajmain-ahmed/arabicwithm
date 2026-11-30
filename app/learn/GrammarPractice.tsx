@@ -1,4 +1,5 @@
 'use client'
+import {useGrammarAvailability} from '@/app/lib/useGrammarAvailability'
 import dynamic from 'next/dynamic'
 import {useRef,useState} from 'react'
 import {Alert,Button,LinearProgress} from '@mui/material'
@@ -14,7 +15,11 @@ import ActivityBoundary from './ActivityBoundary'
 const Ordering = dynamic(() => import('./OrderingActivity'),{loading:()=> <LocalisedProgress label="Loading Grammar activity"/>})
 const Matching = dynamic(() => import('@/app/grammar/GrammarPage').then(m=>m.LearnMappingActivity),{loading:()=> <LocalisedProgress label="Loading Grammar activity"/>})
 const Activity = dynamic(() => import('@/app/grammar/WebsiteActivity'),{loading:()=> <LocalisedProgress label="Loading Grammar activity"/>})
-export function GrammarActivity({question}:{question?:WebsiteQuestion}){
+export function GrammarActivity(props:{question?:WebsiteQuestion}){
+ const available=useGrammarAvailability()
+ return available?<AdminGrammarActivity {...props}/>:null
+}
+function AdminGrammarActivity({question}:{question?:WebsiteQuestion}){
  const {t:awmT}=useWebsiteLocale()
 
  const [current,setCurrent]=useState(()=>question??websiteQuestions[Math.floor(Math.random()*websiteQuestions.length)])

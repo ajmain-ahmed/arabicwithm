@@ -24,3 +24,5 @@ it('rejects invalid and unknown activity requests',async()=>{
  mocks.puzzle.mockRejectedValue(new Error('Invalid puzzle size'))
  expect((await read('puzzle')).status).toBe(400)
 })
+
+it('returns a non-cacheable forbidden response for non-Admin Grammar requests',async()=>{mocks.grammar.mockRejectedValue(new Error('Forbidden'));const r=await read('grammar','?mode=word_type&seed=seed');expect(r.status).toBe(403);expect(await r.json()).toEqual({ok:false,error:'Forbidden'});expect(r.headers.get('Cache-Control')).toBe('private, no-store')})

@@ -1,4 +1,5 @@
 'use server'
+import { requireGrammarAccess } from '@/app/lib/grammarAccess'
 import { z } from 'zod'
 import { getAuthenticatedUserId } from '@/app/actions/auth'
 import { enrichmentRpc } from '@/app/lib/contentEnrichment/service'
@@ -25,6 +26,7 @@ export async function fetchCanonicalGrammarNote(
     })
     .strict()
     .parse(filter)
+  await requireGrammarAccess()
   const userId = await getAuthenticatedUserId()
   const row = (await enrichmentRpc('website_read_canonical_grammar', {
     p_id: z.string().uuid().parse(id),
@@ -38,6 +40,7 @@ export async function fetchCanonicalGrammarNote(
 
 export async function fetchPublicGrammarNotes(filter: { level?: string; page?: number; episodeId?: string } = {}) {
   const input = z.object({ level: z.enum(['A1','A2','B1','B2','C1','C2']).optional(), page: z.number().int().min(0).max(10000).default(0), episodeId: z.string().uuid().optional() }).strict().parse(filter)
+  await requireGrammarAccess()
   let ids: string[] | undefined
   if (input.episodeId) {
     const { data, error } = await serviceClient.from('content_enrichment_examples' as never)

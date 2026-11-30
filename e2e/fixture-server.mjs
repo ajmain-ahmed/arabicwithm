@@ -48,7 +48,7 @@ const metadata = new Map()
 const registrations=new Map()
 let confirmationRequired=true,profileDelay=0
 const handles=new Map(),profiles=new Map(),roles=new Map(),accessAudit=[]
-const roleFor=id=>roles.get(id)??(id===ids.admin?'admin':id===ids.reviewer?'editor':'user')
+const roleFor=id=>roles.get(id)??(id===ids.admin||(process.env.AWM_TEST_LEARN_CONTINUITY==='1'&&id==='55555555-5555-4555-8555-555555555555')?'admin':id===ids.reviewer?'editor':'user')
 const spotlightRequests=[];let spotlightSelection='normal';const rpcLog=[],tableLog=[];let failSearch=false
 let failAudioSave = false
 let forYouPlayback=false
@@ -56,6 +56,7 @@ let discoveryClips=[]
 let englishTranscriptSeek=false,englishSubtitleLayout=false
 let dataContractClips=null,failForYouRequest=false,englishTranscriptRawOnly=false,englishTranscriptMode=false,spotlightMode=false,spotlightEnglish=true
 const manualPremium=new Map(), memoryStarts=new Map(), memorySnapshots=new Map(), memoryReviews=new Map(), ownReviews=new Map(), earned=new Set(), wordTotals=new Map()
+const puzzleCompletions = new Set()
 const effective=id=>(id===ids.premium&&['active','cancel-at-period-end'].includes(brandMembership))||roleFor(id)==='admin'||manualPremium.get(id)===true
 const usage=id=>[...memoryStarts.values()].filter(row=>row.userId===id).length
 function account(id) {
@@ -448,6 +449,13 @@ const backend = https.createServer({ key: readFileSync(privateKey), cert: readFi
       return json(res,tables.book_release_reminders.some(row=>row.book_id===book.id&&row.user_id===userId&&!row.fulfilled_at))
     }
     let rpc = url.pathname.split('/').at(-1)
+    if (rpc === 'complete_word_search') {
+      if (req.headers.authorization !== 'Bearer fixture-service-key') return json(res, { message: 'Forbidden' }, 403)
+      const key = `${body.p_user_id}:${body.p_completion_id}`
+      const duplicate = puzzleCompletions.has(key)
+      puzzleCompletions.add(key)
+      return json(res, { duplicate })
+    }
     rpcLog.push(rpc)
     if(process.env.AWM_TEST_FULL_RELIABILITY==='1'&&rpc==='website_read_canonical_grammar'){
       if(req.headers.authorization!=='Bearer fixture-service-key')return json(res,{message:'Forbidden'},403)

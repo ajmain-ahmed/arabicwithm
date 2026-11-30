@@ -3,6 +3,7 @@ import {useRef,useState,type ComponentType} from 'react'
 import {Alert,Box,Button,CircularProgress,Container,Paper,Typography} from '@mui/material'
 import {AccountTreeOutlined,GridOnRounded,PsychologyOutlined} from '@mui/icons-material'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
+import {useGrammarAvailability} from '@/app/lib/useGrammarAvailability'
 import LearnNavigationTiles from './LearnNavigationTiles'
 
 const activities=[
@@ -29,10 +30,12 @@ function PracticeCard({activity}:{activity:typeof activities[number]}){
  </Paper>
 }
 export default function PracticeLaunchers(){
+ const grammarAvailable=useGrammarAvailability()
+ const availableActivities=activities.filter(activity=>activity.id!=='grammar'||grammarAvailable)
  return <Container data-learn-page maxWidth="lg" sx={{maxWidth:'1120px !important',py:{xs:2.5,md:4},pb:'var(--awm-mobile-bottom-clearance)'}}>
   <Typography component="h1" sx={{fontSize:{xs:26,md:32},fontWeight:600,mb:1}}><UiText>A little Arabic, every day</UiText></Typography>
   <Typography sx={{color:'var(--awm-muted)',mb:2.5}}><UiText>Choose an activity and start practising at your own pace.</UiText></Typography>
-  <Box data-learn-workspace sx={{display:'grid',gridTemplateColumns:{xs:'minmax(0,1fr)',md:'repeat(3,minmax(0,1fr))'},gap:2,alignItems:'stretch'}}>{activities.map(activity=><PracticeCard key={activity.id} activity={activity}/>)}</Box>
+  <Box data-learn-workspace sx={{display:'grid',gridTemplateColumns:{xs:'minmax(0,1fr)',md:`repeat(${availableActivities.length},minmax(0,1fr))`},maxWidth:grammarAvailable?undefined:760,mx:'auto',gap:2,alignItems:'stretch'}}>{availableActivities.map(activity=><PracticeCard key={activity.id} activity={activity}/>)}</Box>
   <Box sx={{maxWidth:480,mx:'auto',mt:2.5}}><LearnNavigationTiles/></Box>
  </Container>
 }

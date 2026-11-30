@@ -1,4 +1,5 @@
 // @vitest-environment node
+vi.mock('@/app/lib/grammarAccess',()=>({requireGrammarAccess:vi.fn(async()=>{})}))
 import { expect, it, vi, beforeEach } from 'vitest'
 const mocks = vi.hoisted(() => ({ identity: vi.fn(), rpc: vi.fn() }))
 vi.mock('@/app/actions/auth', () => ({ getAuthenticatedUserId: mocks.identity }))

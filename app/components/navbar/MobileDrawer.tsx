@@ -23,6 +23,7 @@ import { User } from '@supabase/supabase-js'
 import GoldLine from './GoldLine'
 import MemberActions from './MemberActions'
 import WebsiteLanguageButton from './WebsiteLanguageButton'
+import {isGrammarAvailable,isGrammarDestination} from '@/app/lib/grammarAvailability'
 import { LEARN_ITEMS, NAV_ROUTES, profileRoute, type NavigateFn } from './constants'
 
 const primaryIcons = { Home: HomeOutlined, Explore: ExploreOutlined, Watch: Movie, Read: BookOutlined, Learn: SchoolOutlined }
@@ -65,7 +66,7 @@ export default function MobileDrawer({
     const managementItems = [
         ...(isLoggedIn && isAdmin ? [{ label: 'Admin', icon: <AdminPanelSettings sx={{ fontSize: 18 }} />, onClick: () => pushAndClose('/admin/users') }, { label: 'Featured', icon: <ImageOutlined sx={{ fontSize: 18 }} />, onClick: () => pushAndClose('/admin/featured') }] : []),
         ...(isLoggedIn && isReviewer ? [{ label: 'Reviewer', icon: <RateReviewOutlined sx={{ fontSize: 18 }} />, onClick: () => pushAndClose('/reviewer') }] : []),
-        ...(isAdmin || isReviewer ? LEARN_ITEMS.map(({ label, route }) => {
+        ...(isAdmin || isReviewer ? LEARN_ITEMS.filter(item=>isGrammarAvailable(isAdmin)||!isGrammarDestination(item.route)).map(({ label, route }) => {
             const Icon = learningIcons[label]
             return { label, icon: <Icon sx={{ fontSize: 18 }} />, onClick: () => pushAndClose(route) }
         }) : []),

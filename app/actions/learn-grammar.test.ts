@@ -1,4 +1,5 @@
 // @vitest-environment node
+vi.mock('@/app/lib/grammarAccess',()=>({requireGrammarAccess:vi.fn(async()=>{})}))
 import {beforeEach,expect,it,vi} from 'vitest'
 const mocks=vi.hoisted(()=>({getUser:vi.fn(),rpc:vi.fn(),client:vi.fn()}))
 vi.mock('@/app/lib/supabase/server',()=>({getAuthClient:mocks.client}))

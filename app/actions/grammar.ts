@@ -1,9 +1,11 @@
 'use server';
+import { requireGrammarAccess } from '@/app/lib/grammarAccess';
 import { getAuthClient } from '@/app/lib/supabase/server';
 import { validNahw, prepareNahw, eligible, type Mode, type NahwRow, type PreparedRow } from '@/app/grammar/models';
 import type { BankRow } from '@/app/grammar/questionBank';
 export async function loadGrammarBank(mode: Mode, seed: string, recent: string[] = [], cefr: number | null = null): Promise<BankRow[]> {
     if (!['word_type','sentence_role','grammatical_case'].includes(mode) || typeof seed !== 'string' || seed.length>64 || !Array.isArray(recent) || recent.length>200 || recent.some(id=>typeof id!=='string'||!/^[a-f0-9]{32}$/.test(id)) || (cefr!==null && (!Number.isInteger(cefr)||cefr<1||cefr>6))) throw new Error('Invalid activity request');
+    await requireGrammarAccess();
     const client=await getAuthClient();
     const {data,error}=await client.auth.getUser();
     if(error||!data.user) throw new Error('Sign in to practise Grammar');
@@ -17,6 +19,7 @@ export async function loadGrammar(kind: 'nahw' | 'sarf' | 'word_pattern', mode: 
 }> {
     if (!['nahw', 'sarf', 'word_pattern'].includes(kind) || !['word_type', 'sentence_role', 'grammatical_case'].includes(mode) || typeof seed !== 'string' || seed.length > 64 || !Number.isInteger(offset) || offset < 0 || offset > 500)
         throw new Error('Invalid activity request');
+    await requireGrammarAccess();
     const client = await getAuthClient();
     const { data: auth, error: authError } = await client.auth.getUser();
     if (authError || !auth.user)
@@ -31,6 +34,7 @@ export async function loadGrammar(kind: 'nahw' | 'sarf' | 'word_pattern', mode: 
 /** Compact Learn matching/classification selection; never load a whole course. */
 export async function fetchLearnNahw(mode:Mode, seed:string, previous?:string):Promise<NahwRow|null>{
  if(!['word_type','sentence_role','grammatical_case'].includes(mode)||typeof seed!=='string'||seed.length>64||previous!==undefined&&(typeof previous!=='string'||previous.length>160))throw new Error('Invalid activity request')
+ await requireGrammarAccess()
  const client=await getAuthClient()
  const {data:auth,error}=await client.auth.getUser()
  if(error||!auth.user)throw new Error('Sign in to practise Grammar')

@@ -1,4 +1,6 @@
 'use client'
+import {useGrammarAvailability} from '@/app/lib/useGrammarAvailability'
+import {isGrammarDestination} from '@/app/lib/grammarAvailability'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 import React from 'react'
@@ -145,7 +147,8 @@ export default function Footer({ homeMobileSpacing=false }: { homeMobileSpacing?
   const membership = usePremiumStatus(user?.id)
   const activeMember = Boolean(membership?.premium || membership?.admin)
   const router   = useRouter()
-  const sections = FOOTER_SECTIONS()
+  const grammarAvailable=useGrammarAvailability()
+  const sections = FOOTER_SECTIONS().map(section=>({...section,links:section.links.filter(link=>grammarAvailable||!isGrammarDestination(link.href))}))
   return (
     <Box component="footer" data-home-footer={homeMobileSpacing||undefined} className="awm-site-footer" sx={{ display: 'block', pb: { xs: `calc(${homeMobileSpacing?72:76}px + env(safe-area-inset-bottom, 0px))`, md: 0 }, bgcolor: 'var(--awm-white)', borderTop: '1px solid color-mix(in srgb, var(--awm-gold) 18%, transparent)' }}>
       <ClientStyles id="awm-footer-styles" css={FOOTER_CSS} />

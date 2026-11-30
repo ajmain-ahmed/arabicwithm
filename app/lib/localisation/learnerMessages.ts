@@ -1,5 +1,10 @@
 /** Reviewed interface text. Educational tokens, glosses and sentences are excluded. */
 export const learnerMessages:Record<string,string>={
+ 'Choose an activity and start practising at your own pace.':'اختر نشاطًا وابدأ التدريب بالوتيرة التي تناسبك.',
+ 'Memory Practice':'تدريب الذاكرة','Grammar Practice':'تدريب القواعد',
+ 'Find hidden Arabic words and build your vocabulary.':'ابحث عن الكلمات العربية المخفية ونمِّ مفرداتك.',
+ 'Revise vocabulary from a random episode or short.':'راجع المفردات من حلقة أو مقطع قصير عشوائي.',
+ 'Challenge yourself with a random grammar activity.':'اختبر مهاراتك بنشاط عشوائي في القواعد.',
  'ArabicWithM home':'الرئيسية — ArabicWithM','ArabicWithM Plus home':'الرئيسية — ArabicWithM Plus','Root types':'أنواع الجذور','Root types:':'أنواع الجذور',
  'Edit Profile':'تعديل الملف الشخصي','User':'مستخدم','Arabic learner':'متعلّم العربية','Select {name}':'اختر {name}',
  'Grammar Notes':'ملاحظات القواعد','Back to Grammar Notes':'العودة إلى ملاحظات القواعد','This Grammar Note is no longer available.':'لم تعد ملاحظة القواعد هذه متاحة.','No approved Grammar Notes are available for this Episode yet.':'لا توجد ملاحظات قواعد معتمدة لهذه الحلقة بعد.',

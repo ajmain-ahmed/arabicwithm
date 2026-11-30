@@ -167,7 +167,7 @@ it.each(['admin','editor'])('groups existing %s tools after browsing without cha
  mocks.mobile=true;mocks.role=role
  await act(async()=>root.render(<Navbar/>))
  await act(async()=>(host.querySelector('[aria-label="Open menu"]') as HTMLElement).click())
- const management=[...(role==='admin'?['Admin','Featured']:[]),'Reviewer','Memory','Grammar','Word Search']
+ const management=[...(role==='admin'?['Admin','Featured']:[]),'Reviewer','Memory',...(role==='admin'?['Grammar']:[]),'Word Search']
  expect([...document.querySelectorAll('.mobile-list-btn')].map(node=>node.textContent)).toEqual([
   'My Profile','Home','Explore','Watch','Read','Learn',...management,'Contact Us','Support Us','Settings','Sign Out',
  ])

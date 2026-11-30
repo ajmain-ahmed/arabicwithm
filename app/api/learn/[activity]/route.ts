@@ -16,7 +16,7 @@ export async function GET(request:Request,{params}:{params:Promise<{activity:str
   return Response.json({ok:true,data},{headers})
  }catch(error){
   const message=error instanceof Error?error.message:''
-  const status=message.startsWith('Invalid')?400:message.startsWith('Sign in')?401:503
-  return Response.json({ok:false,error:status===401?'Sign in to practise Grammar.':status===400?'Invalid activity request.':'This activity could not load. Please retry.'},{status,headers})
+  const status=message==='Forbidden'?403:message.startsWith('Invalid')?400:message.startsWith('Sign in')?401:503
+  return Response.json({ok:false,error:status===403?'Forbidden':status===401?'Sign in to practise Grammar.':status===400?'Invalid activity request.':'This activity could not load. Please retry.'},{status,headers})
  }
 }
