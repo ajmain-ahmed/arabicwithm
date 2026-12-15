@@ -1,0 +1,48 @@
+{
+  "phase": "after",
+  "browser": "webkit",
+  "width": 390,
+  "initialMs": 3484,
+  "timings": [
+    {
+      "cycle": "first",
+      "section": "AWM+",
+      "ms": 508
+    },
+    {
+      "cycle": "first",
+      "section": "Settings",
+      "ms": 396
+    },
+    {
+      "cycle": "first",
+      "section": "Support",
+      "ms": 413
+    },
+    {
+      "cycle": "return",
+      "section": "AWM+",
+      "ms": 240
+    },
+    {
+      "cycle": "return",
+      "section": "Settings",
+      "ms": 244
+    },
+    {
+      "cycle": "return",
+      "section": "Support",
+      "ms": 385
+    }
+  ],
+  "profileRequests": [
+    {
+      "url": "http://127.0.0.1:3000/profile/22222222-2222-4222-8222-222222222222?tab=awm",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:3000/profile/22222222-2222-4222-8222-222222222222?tab=settings",
+      "method": "POST"
+    }
+  ]
+}

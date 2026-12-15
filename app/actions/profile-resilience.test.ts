@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({ learning: vi.fn() }))
 vi.mock('server-only', () => ({}))
 vi.mock('@/app/actions/auth', () => ({ getAuthenticatedUserId: async () => '11111111-1111-4111-8111-111111111111' }))
 vi.mock('@/app/lib/supabase', () => ({ serviceClient: {
+  rpc: mocks.learning,
   from: (table: string) => ({ select() { return this }, eq() { return this }, maybeSingle: async () => table === 'public_profiles' ? { data: null, error: null } : { data: null, error: new Error('Optional read outage') } }),
   auth: { admin: { getUserById: async () => ({ data: { user: { id: '11111111-1111-4111-8111-111111111111', user_metadata: null, created_at: null } }, error: null }) } },
 } }))
@@ -17,7 +18,7 @@ it('renders the owner with missing metadata and failed optional services instead
   const profile = await fetchPublicProfile(id)
   expect(profile).toMatchObject({ id, own: true, displayName: 'Arabic learner', premium: false, shelf: [], username: null })
   expect(profile!.warnings).toContain('Learning statistics is temporarily unavailable.')
-  expect(profile!.warnings).toContain('Reading shelf is temporarily unavailable.')
+  expect(profile!.warnings).not.toContain('Reading shelf is temporarily unavailable.')
 })
 it('settles even when the optional learning request never responds', async () => {
   vi.useFakeTimers()

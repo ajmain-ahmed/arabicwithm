@@ -7,7 +7,8 @@ import {UiText} from '@/app/components/WebsiteLocaleProvider'
 import { returnToPublicHome } from '@/app/lib/publicHome'
 import { boundedRead } from '@/app/lib/readRecovery'
 import { useEffect, useState } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import {
   ArrowForwardIos, CalendarMonthOutlined, CheckCircleOutlined,
   ChevronRight, DiamondOutlined, EmailOutlined, FavoriteRounded,
@@ -17,17 +18,20 @@ CreditCardOutlined, LocalFireDepartmentRounded,
 } from '@mui/icons-material'
 import { Alert, Box, Button, CircularProgress, Container, TextField, Typography } from '@mui/material'
 import { checkUsernameAvailability, updateProfile, type PublicProfile } from '@/app/actions/profiles'
-import { fetchPremiumStatus, managePremium, startPremiumCheckout, type PremiumStatus } from '@/app/actions/premium'
+import { managePremium, startPremiumCheckout, type PremiumStatus } from '@/app/actions/premium'
+import { getPremiumStatus, refreshPremiumStatus } from '@/app/lib/premiumStatusCache'
 import { PREMIUM, PREMIUM_BENEFITS } from '@/app/lib/entitlements'
 import { formatMembershipDate } from '@/app/lib/display'
-import ContactDialog from '@/app/components/ContactDialog'
-import SupportDialog from '@/app/components/SupportDialog'
 import AppDownloadSection from '@/app/components/home/AppDownloadSection'
 import ProfileHeader from '@/app/profile/ProfileHeader'
 import ProfilePresetPicker from '@/app/profile/ProfilePresetPicker'
 import {presetRefFromUrl,type ProfilePresetBucket} from '@/app/lib/profilePresets'
 import { useAuth } from '@/app/AuthContext'
 import { usernameSchema } from '@/app/lib/username'
+import ProfileReadingShelf from '@/app/profile/ProfileReadingShelf'
+
+const ContactDialog = dynamic(() => import('@/app/components/ContactDialog'))
+const SupportDialog = dynamic(() => import('@/app/components/SupportDialog'))
 
 /* Profile layout adapted from the Five Palms account design: dark gradient
    header, sticky sidebar navigation on desktop, fixed bottom tabs on mobile,
@@ -116,7 +120,7 @@ function AccountSection({ profile, onSaved }: { profile: PublicProfile; onSaved:
 
 
   useEffect(() => {
-    if (!profile.own || !username.trim()) return
+    if (!profile.own || !editing || !username.trim() || username === savedUsername) return
     let active = true
     const parsed = usernameSchema.safeParse(username)
     if (!parsed.success) return
@@ -126,7 +130,7 @@ function AccountSection({ profile, onSaved }: { profile: PublicProfile; onSaved:
         .catch(() => { if (active) setAvailability({ value: username, message: 'Unable to check availability. Please retry.', available: false }) })
     }, 350)
     return () => { active = false; clearTimeout(timer) }
-  }, [username, profile.own])
+  }, [username, profile.own, editing, savedUsername])
 
   const usernameValidation = username.trim() ? usernameSchema.safeParse(username) : null
   const usernameError = usernameValidation && !usernameValidation.success ? usernameValidation.error.issues[0].message : ''
@@ -223,6 +227,7 @@ function AccountSection({ profile, onSaved }: { profile: PublicProfile; onSaved:
       </Box>
 
       {profile.own && user?.id===profile.id && <Box sx={{mt:4}}><AppDownloadSection fullWidth /></Box>}
+      {(profile.own || profile.shareReading) && <ProfileReadingShelf key={profile.id} userId={profile.id} />}
 
       {editing && (
         <Box sx={{ display: 'flex', gap: 1.5, mt: 3, flexWrap: 'wrap' }}>
@@ -241,6 +246,7 @@ function AccountSection({ profile, onSaved }: { profile: PublicProfile; onSaved:
 
 function AwmSection({ profile }: { profile: PublicProfile }) {
  const {t:awmT,locale}=useWebsiteLocale()
+  const { user, loading: authLoading } = useAuth()
 
   const [status, setStatus] = useState<PremiumStatus | null>(null)
   const [statusLoading, setStatusLoading] = useState(true)
@@ -248,27 +254,29 @@ function AwmSection({ profile }: { profile: PublicProfile }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
-    if (!profile.own) return
+    if (!profile.own || authLoading || user?.id !== profile.id) return
     let active = true
-    const refresh = () => {
-      void boundedRead(fetchPremiumStatus(), 8000)
+    const refresh = (force = false) => {
+      void boundedRead(force ? refreshPremiumStatus(profile.id) : getPremiumStatus(profile.id), 8000)
         .then(value => { if (active) { setStatus(value); setError('') } })
-        .catch(() => { if (active) setError('Unable to confirm your AWM+ status. Please try again.') })
+        .catch(() => { if (active) { setStatus(null); setError('Unable to confirm your AWM+ status. Please try again.') } })
         .finally(() => { if (active) setStatusLoading(false) })
     }
-    /* Re-verify on entry, focus and account changes; the confirmed response is
-       required before showing either the active or cancellation view. */
-    refresh()
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') refresh() }, 60_000)
-    window.addEventListener('focus', refresh)
-    window.addEventListener('account-access-changed', refresh)
+    /* Share the existing identity-keyed snapshot with other AWM+ surfaces.
+       Focus, expiry and account changes re-verify it; billing always checks on
+       the server again. No subscription response is inferred from the badge. */
+    refresh(statusAttempt > 0)
+    const refreshIfVisible = () => { if (document.visibilityState === 'visible') refresh() }
+    const timer = window.setInterval(refreshIfVisible, 60_000)
+    window.addEventListener('focus', refreshIfVisible)
+    window.addEventListener('account-access-changed', refreshIfVisible)
     return () => {
       active = false
       window.clearInterval(timer)
-      window.removeEventListener('focus', refresh)
-      window.removeEventListener('account-access-changed', refresh)
+      window.removeEventListener('focus', refreshIfVisible)
+      window.removeEventListener('account-access-changed', refreshIfVisible)
     }
-  }, [profile.own, statusAttempt])
+  }, [profile.own, profile.id, statusAttempt, user?.id, authLoading])
   const retryStatus = () => { setStatusLoading(true); setError(''); setStatusAttempt(value => value + 1) }
 
   const cta = async () => {
@@ -303,14 +311,16 @@ function AwmSection({ profile }: { profile: PublicProfile }) {
     return Math.max(1, (now.getFullYear() - started.getFullYear()) * 12 + (now.getMonth() - started.getMonth()) + (now.getDate() >= started.getDate() ? 1 : 0))
   })()
 
-  if (!status) return (
+  if ((!authLoading && user?.id !== profile.id) || (status && !status.signedIn)) return <Box><SectionTitle>AWM+</SectionTitle><Typography role="status"><UiText>Sign in to confirm your AWM+ status.</UiText></Typography></Box>
+
+  if (!status || authLoading) return (
     <Box className="pv-fade-up">
       <SectionLabel><UiText>{"Subscription"}</UiText></SectionLabel>
       <SectionTitle>AWM+</SectionTitle>
       <Box sx={{ minHeight: 280, display: 'grid', placeItems: 'center', background: 'var(--awm-white)', border: '1px solid rgba(184,134,11,0.18)', borderRadius: '4px', p: { xs: 2, sm: 3 } }}>
         {statusLoading || !error ? (
           <Box role="status" sx={{ textAlign: 'center' }}>
-            <CircularProgress size={30} sx={{ color: 'var(--awm-gold)' }} />
+            <CircularProgress size={18} sx={{ color: 'var(--awm-gold)' }} />
             <Typography sx={{ mt: 1.5, fontFamily: 'var(--font-sans), sans-serif', color: 'var(--awm-muted)' }}><UiText>{"Confirming your AWM+ status…"}</UiText></Typography>
           </Box>
         ) : (
@@ -491,8 +501,8 @@ function SupportSection() {
         <Typography sx={{ fontFamily: 'var(--font-heading)', fontSize: '1.3rem', fontWeight: 600, color: 'var(--awm-bark)', mb: 2.5 }}><UiText>{"Common Questions"}</UiText></Typography>
         {faqs.map(({ q, a }) => <FaqItem key={q} q={q} a={a} />)}
       </Box>
-      <ContactDialog open={dialog === 'contact'} onClose={close} />
-      <SupportDialog open={dialog === 'support'} onClose={close} />
+      {dialog === 'contact' && <ContactDialog open onClose={close} />}
+      {dialog === 'support' && <SupportDialog open onClose={close} />}
     </Box>
   )
 }
@@ -513,7 +523,6 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 export default function ProfileView({ profile }: { profile: PublicProfile }) {
  const {t:awmT}=useWebsiteLocale()
 
-  const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const sections: { id: Section; label: string; icon: React.ReactNode }[] = [
@@ -524,20 +533,26 @@ export default function ProfileView({ profile }: { profile: PublicProfile }) {
   ]
   const activeSection = searchParams.get('tab') as Section ?? 'account'
   useEffect(() => {
-    if (window.location.hash === '#profile-settings') router.replace(`${pathname}?tab=settings`, { scroll: false })
-  }, [pathname, router])
+    if (window.location.hash === '#profile-settings') window.history.replaceState(null, '', `${pathname}?tab=settings`)
+  }, [pathname])
   const [displayName, setDisplayName] = useState(profile.displayName)
 
   const selectSection = (id: Section) => {
-    if (id !== activeSection) router.push(id === 'account' ? pathname : `${pathname}?tab=${id}`, { scroll: false })
+    if (id !== activeSection) {
+      const url = new URL(window.location.href)
+      if (id === 'account') url.searchParams.delete('tab')
+      else url.searchParams.set('tab', id)
+      window.history.pushState(null, '', `${url.pathname}${url.search}${url.hash}`)
+    }
   }
 
   const active = sections.some(s => s.id === activeSection) ? activeSection : 'account'
+  const warnings = profile.warnings?.filter(warning => !/^reading shelf\b/i.test(warning)) ?? []
 
   return (
     <>
       <style>{CSS}</style>
-      {!!profile.warnings?.length && <Alert severity="info" sx={{ mx: 2, mt: 2 }}>{profile.warnings.join(' ')}{' '}<UiText>{"Your profile is still available. Refresh to retry."}</UiText></Alert>}
+      {!!warnings.length && <Alert severity="info" sx={{ mx: 2, mt: 2 }}>{warnings.join(' ')}{' '}<UiText>{"Your profile is still available. Refresh to retry."}</UiText></Alert>}
       {/* body */}
       <Box sx={{ background: 'var(--awm-cream-light)', minHeight: 'calc(100dvh - var(--awm-navbar-height))', transition: 'background-color 180ms ease', pb: { xs: 9, md: 0 } }}>
         <Container data-profile-page maxWidth="lg" sx={{ py: { xs: 3, md: 6 } }}>
@@ -578,7 +593,7 @@ export default function ProfileView({ profile }: { profile: PublicProfile }) {
       {/* fixed bottom tab bar (mobile) */}
       <Box sx={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 100, background: 'var(--awm-white)', borderTop: '1px solid rgba(184,134,11,0.18)', display: { xs: 'flex', md: 'none' }, flexWrap: 'nowrap', boxShadow: '0 -4px 20px rgba(44,26,14,0.08)' }}>
         {sections.map(item => (
-          <Box key={item.id} component="button" type="button" className={`pv-mobile-tab${active === item.id ? ' active' : ''}`} onClick={() => selectSection(item.id)}>
+          <Box key={item.id} component="button" type="button" aria-current={active === item.id ? 'page' : undefined} className={`pv-mobile-tab${active === item.id ? ' active' : ''}`} onClick={() => selectSection(item.id)}>
             <Box sx={{ display: 'flex', color: 'inherit' }}>{item.icon}</Box>
             <UiText>{item.label}</UiText>
           </Box>

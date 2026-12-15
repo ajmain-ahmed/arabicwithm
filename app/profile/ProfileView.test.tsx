@@ -19,12 +19,15 @@ vi.mock('@/app/components/PremiumPrompt', () => ({ PremiumSection: () => null, d
 vi.mock('@/app/AuthContext', () => ({ useAuth: () => ({ loading: false, user: { id: 'user', user_metadata: mocks.metadata } }) }))
 vi.mock('@/app/lib/supabase/client', () => ({ supabase: { auth: { updateUser: mocks.update, getUser: mocks.getUser } } }))
 import ProfileView from './ProfileView'
+import { resetPremiumStatusCache } from '@/app/lib/premiumStatusCache'
 import HomeQuickActions from '@/app/components/home/HomeQuickActions'
 let host: HTMLDivElement, root: Root
 function profile(premium = false): PublicProfile {
   return { id: 'user', own: true, displayName: 'Learner', username: null, isPublic: false, shareReading: false, joined: '2026-10-01', avatar: null, banner:null, avatarCrop: { x: 50, y: 50, zoom: 1 }, premium, summary: { streak: 0 }, shelf: [] }
 }
 beforeEach(() => {
+  resetPremiumStatusCache()
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => [] })))
   window.history.replaceState(null, '', '/profile/user')
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
@@ -32,7 +35,7 @@ beforeEach(() => {
   mocks.update.mockResolvedValue({ error: null }); mocks.getUser.mockResolvedValue({ data: { user: { id: 'user', user_metadata: mocks.metadata } }, error: null })
   mocks.status.mockResolvedValue({ premium: false, signedIn: true, manageable: false, admin: false, cancelAtPeriodEnd: false, periodEnd: null, paymentIssue: false, startedAt: null })
 })
-afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.clearAllMocks() })
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.clearAllMocks(); vi.unstubAllGlobals() })
 it('renders genuine new-account empty states and only shows AWM Plus for eligible users', async () => {
   await act(async () => root.render(<ProfileView profile={profile()} />))
   expect(host.querySelector('[aria-label="AWM Plus"]')).toBeNull()
@@ -135,4 +138,17 @@ it('withholds all membership states until the initial server status is confirmed
   await act(async () => resolve({ premium: true, signedIn: true, manageable: true, admin: false, cancelAtPeriodEnd: true, periodEnd: '2999-01-01T00:00:00.000Z', paymentIssue: false, startedAt: '2026-01-01T00:00:00.000Z' }))
   expect(host.textContent).toContain('Cancellation scheduled')
   expect(host.textContent).not.toContain('Confirming your AWM+ status')
+})
+
+it('excludes the old shelf warning from global profile alerts', async () => {
+  await act(async () => root.render(<ProfileView profile={{ ...profile(), warnings: ['Reading Shelf is temporarily unavailable.'] }} />))
+  expect(host.textContent).not.toContain('Reading Shelf is temporarily unavailable.')
+  expect(host.textContent).not.toContain('Your profile is still available. Refresh to retry.')
+})
+
+it('does not present a previous subscription as current when the session is expired', async () => {
+  mocks.status.mockResolvedValue({ premium: false, signedIn: false, manageable: false, admin: false, cancelAtPeriodEnd: false, periodEnd: null, paymentIssue: false, startedAt: null })
+  await act(async () => root.render(<ProfileView profile={profile(true)} />))
+  expect(host.textContent).toContain('Sign in to confirm your AWM+ status.')
+  expect(host.textContent).not.toContain('Manage AWM+')
 })

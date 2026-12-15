@@ -1,0 +1,48 @@
+{
+  "phase": "after",
+  "browser": "chrome",
+  "width": 390,
+  "initialMs": 4334,
+  "timings": [
+    {
+      "cycle": "first",
+      "section": "AWM+",
+      "ms": 294
+    },
+    {
+      "cycle": "first",
+      "section": "Settings",
+      "ms": 424
+    },
+    {
+      "cycle": "first",
+      "section": "Support",
+      "ms": 111
+    },
+    {
+      "cycle": "return",
+      "section": "AWM+",
+      "ms": 92
+    },
+    {
+      "cycle": "return",
+      "section": "Settings",
+      "ms": 107
+    },
+    {
+      "cycle": "return",
+      "section": "Support",
+      "ms": 98
+    }
+  ],
+  "profileRequests": [
+    {
+      "url": "http://127.0.0.1:3000/profile/22222222-2222-4222-8222-222222222222?tab=awm",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:3000/profile/22222222-2222-4222-8222-222222222222?tab=awm",
+      "method": "POST"
+    }
+  ]
+}

@@ -74,6 +74,9 @@ jobs:
           npx playwright test --config=playwright.localisation.config.ts --project=chromium-ci
           npx playwright test --config=playwright.localisation-settings.config.ts --project=chromium-ci
 
+      - name: Verify independent Profile navigation and Reading Shelf recovery
+        run: npx playwright test --config=playwright.profile-performance.config.ts --project=chromium-ci
+
       - name: Save localisation screenshots
         if: always()
         uses: actions/upload-artifact@v4

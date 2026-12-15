@@ -5,6 +5,11 @@ import {activityMessages} from './activityMessages'
 // English message IDs keep authored source labels readable. Namespaces can be
 // introduced per feature without changing the locale/persistence contract.
 export const arabicMessages:Record<string,string>={
+ 'Reading Shelf':'رفّ القراءة',
+ 'Loading Reading Shelf':'جارٍ تحميل رفّ القراءة',
+ 'Reading Shelf could not be loaded.':'تعذّر تحميل رفّ القراءة.',
+ 'Your Reading Shelf is empty.':'رفّ القراءة فارغ.',
+ 'Sign in to confirm your AWM+ status.':'سجّل الدخول للتحقّق من حالة اشتراكك في AWM+.',
  'Home':'الرئيسية','Explore':'استكشف','Watch':'شاهد','Read':'اقرأ','Learn':'تعلّم',
  'Memory':'الذاكرة','Profile':'الملف الشخصي','Library':'مكتبتي','Settings':'الإعدادات',
  'Grammar':'القواعد','Word Search':'البحث عن الكلمات','Naḥw':'النحو','Ṣarf':'الصرف',
