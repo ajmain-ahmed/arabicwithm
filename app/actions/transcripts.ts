@@ -62,6 +62,16 @@ export async function deleteAdminTranscript(id: string): Promise<{ok:true}|{ok:f
 }
 export interface TranscriptGroup {id:string;name:string;parent_id:string|null;direct_count:number;transcript_count:number;system_key?:string|null}
 export interface ManualTranscriptList {rows:TranscriptRow[];total:number;groups:TranscriptGroup[];ungrouped:number}
+export async function bulkMoveAdminTranscripts(input:{source:string|null;destination:string|null;items:{id:string;updated_at:string}[]}):Promise<{ok:true;count:number}|{ok:false;error:string}>{
+ try{
+  const actor=await adminIdentity()
+  const value=z.object({source:z.string().uuid().nullable(),destination:z.string().uuid().nullable(),items:z.array(z.object({id:z.string().uuid(),updated_at:z.string().datetime({offset:true})})).min(1).max(10000)}).parse(input)
+  const {data,error}=await serviceClient.rpc('admin_bulk_move_transcripts' as never,{p_actor:actor,p_source:value.source,p_destination:value.destination,p_items:value.items} as never)
+  if(error){console.error('[admin bulk group move]',error);throw new Error(/Selection changed|English groups|different group|Invalid destination/.test(error.message)?error.message:'Unable to move videos. No videos were moved. Reload the group and retry.')}
+  revalidatePath('/admin/transcripts');revalidatePath('/explore')
+  return {ok:true,count:Number(data)}
+ }catch(error){return {ok:false,error:error instanceof Error?(error.message==='Forbidden'?'Administrators only.':error.message):'Unable to move videos.'}}
+}
 export async function listAdminTranscripts(page=0,titleSearch='',groupFilter=''):Promise<ManualTranscriptList> {
   const actor=await adminIdentity()
   z.number().int().min(0).max(100000).parse(page)

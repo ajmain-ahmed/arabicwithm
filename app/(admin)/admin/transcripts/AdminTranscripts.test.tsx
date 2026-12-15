@@ -72,7 +72,7 @@ it('shows useful server validation errors without closing the JSON editor',async
 it('offers only the essential manual-import inputs',async()=>{
   await open()
   const dialog=document.querySelector('[role="dialog"]')!
-  expect([...dialog.querySelectorAll('label')].map(label=>label.textContent?.replace(/\s*\*$/, ''))).toEqual(['Video Title','YouTube URL or video ID','Group (optional)','Original Audio Language','Video duration','Transcript JSON','Publish to searchable transcript libraryAvailable in transcript search and the directory.','Publish to For YouProvides clips for Explore ? For You.'])
+  expect([...dialog.querySelectorAll('label')].map(label=>label.textContent?.replace(/\s*\*$/, ''))).toEqual(['Video Title','YouTube URL or video ID','Group (optional)','Video duration','Transcript JSON','Publish to searchable library','Publish to For You'])
   expect(dialog.textContent).not.toMatch(/Channel \/ source|Arabic SRT|English SRT|VTT|Import Transcript/)
   expect([...dialog.querySelectorAll('button')].map(button=>button.textContent)).toContain('Import')
 })
@@ -290,9 +290,8 @@ it('shows automatic Imports with normal cards, a read-only origin group and guar
  expect([...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].map(input=>input.checked)).toEqual([false,false])
 })
 
-it('defaults new imports to Arabic and persists the explicitly selected English mode',async()=>{
- await open();expect([...document.querySelectorAll('select')].find(el=>el.parentElement?.parentElement?.textContent?.includes('Original Audio Language'))?.value).toBe('ar')
- await select('Original Audio Language','en');await validForm();await act(async()=>importButton().click());expect(mocks.import).toHaveBeenCalledWith(expect.objectContaining({sourceLanguage:'en'}))
+it('keeps new manual imports Arabic without a language selector',async()=>{
+ await open();expect(languageField()).toBeUndefined();await validForm();await act(async()=>importButton().click());expect(mocks.import).toHaveBeenCalledWith(expect.objectContaining({sourceLanguage:'ar'}))
 })
 it('loads the stored mode and saves language only without replacing unsaved JSON',async()=>{
  mocks.download.mockResolvedValue({json:savedJson,updatedAt:editRow.updated_at,sourceLanguage:'en',durationSeconds:10});mocks.language.mockResolvedValue({ok:true,updatedAt:'2026-11-07T12:01:00Z'})
@@ -304,18 +303,8 @@ const englishGroup={id:'5b98c563-5c35-4696-98e1-06aa000eb622',name:'Renamed Engl
 const englishChild={...englishGroup,id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',name:'Child',parent_id:englishGroup.id}
 const otherEnglish={...englishGroup,id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',name:'English Practice'}
 const languageField=()=>[...document.querySelectorAll('select')].find(el=>[...document.querySelectorAll('label')].some(label=>label.htmlFor===el.id&&label.textContent?.startsWith('Original Audio Language')))!
-it.each([englishGroup,englishChild])('selecting $name immediately sets and submits English without changing JSON',async group=>{
- mocks.list.mockResolvedValue({rows:[],total:0,groups:[englishGroup,englishChild,otherEnglish]})
- await open();await validForm();const json=document.querySelector('textarea')!.value
- await select('Group (optional)',group.id);expect(languageField().value).toBe('en');expect(languageField().disabled).toBe(true)
- expect(document.querySelector('textarea')!.value).toBe(json)
- await act(async()=>importButton().click());expect(mocks.import).toHaveBeenCalledWith(expect.objectContaining({groupId:group.id,sourceLanguage:'en',json}))
-})
-it('restores automatic English on leaving, preserves prior manual English and ignores English-looking names',async()=>{
- mocks.list.mockResolvedValue({rows:[],total:0,groups:[englishGroup,englishChild,otherEnglish]});await open()
- await select('Group (optional)',otherEnglish.id);expect(languageField().value).toBe('ar');expect(languageField().disabled).toBe(false)
- await select('Group (optional)',englishGroup.id);await select('Group (optional)',englishChild.id);await select('Group (optional)','');expect(languageField().value).toBe('ar');expect(languageField().disabled).toBe(false)
- await select('Original Audio Language','en');await select('Group (optional)',englishGroup.id);await select('Group (optional)',otherEnglish.id);expect(languageField().value).toBe('en')
+it.each([englishGroup,englishChild])('rejects English group $name for new Arabic imports without changing JSON',async group=>{
+ mocks.list.mockResolvedValue({rows:[],total:0,groups:[englishGroup,englishChild,otherEnglish]});await open();await validForm();const json=document.querySelector('textarea')!.value;await select('Group (optional)',group.id);expect(document.body.textContent).toContain('New manual imports use Arabic audio');expect(document.querySelector('textarea')!.value).toBe(json);expect(languageField()).toBeUndefined()
 })
 async function editWithGroup(group:string|null,language:'ar'|'en'){
  mocks.list.mockResolvedValue({rows:[{...editRow,group_id:group}],total:1,groups:[englishGroup,englishChild,otherEnglish]})

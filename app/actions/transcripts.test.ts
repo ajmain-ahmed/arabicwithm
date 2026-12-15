@@ -1,4 +1,5 @@
 import {beforeEach,describe,it,expect,vi} from 'vitest'
+import {bulkMoveAdminTranscripts} from './transcripts'
 const mocks=vi.hoisted(()=>({guard:vi.fn(),access:vi.fn(),rpc:vi.fn(),from:vi.fn(),revalidate:vi.fn(),duration:vi.fn(),groupTree:vi.fn()}))
 vi.mock('@/app/lib/forYouGroups',()=>({loadTranscriptGroupTree:mocks.groupTree}))
 vi.mock('@/app/actions/auth',()=>({guardAdmin:mocks.guard,getAuthenticatedAccess:mocks.access}))
@@ -16,6 +17,8 @@ import {saveAdminGeneratedTranscript,saveAdminTranscriptSourceLanguage,retryAdmi
 beforeEach(()=>{vi.resetAllMocks();mocks.groupTree.mockResolvedValue([]);mocks.duration.mockResolvedValue(null);mocks.guard.mockResolvedValue(undefined);mocks.access.mockResolvedValue({admin:true,userId:'11111111-1111-4111-8111-111111111111'})})
 
 describe('manual form drafts',()=>{
+ it('denies bulk group moves before touching the database',async()=>{mocks.access.mockResolvedValue(null);expect(await bulkMoveAdminTranscripts({source:null,destination:null,items:[]})).toEqual({ok:false,error:'Administrators only.'});expect(mocks.rpc).not.toHaveBeenCalled()})
+ it('passes only validated association/version data and a verified Admin to the atomic RPC',async()=>{mocks.rpc.mockResolvedValue({data:1,error:null});const items=[{id:'77777777-7777-4777-8777-777777777777',updated_at:'2026-12-15T12:00:00Z'}];expect(await bulkMoveAdminTranscripts({source:null,destination:'88888888-8888-4888-8888-888888888888',items})).toEqual({ok:true,count:1});expect(mocks.rpc).toHaveBeenCalledWith('admin_bulk_move_transcripts',expect.objectContaining({p_actor:'11111111-1111-4111-8111-111111111111',p_items:items}));expect(mocks.from).not.toHaveBeenCalled()})
  const id='77777777-7777-4777-8777-777777777777',updatedAt='2026-10-09T17:00:00Z'
  const payload={url:'unfinished URL',title:'  draft  ',channel:'',json:'  {broken JSON',searchable:true,explorePublished:true,duration:'unfinished',durationFormat:'minutes' as const,groupId:null}
  it('saves exact unfinished form contents with the trusted actor and no import RPC',async()=>{

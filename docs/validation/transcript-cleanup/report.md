@@ -1,0 +1,17 @@
+# Admin transcript cleanup and bulk group management
+
+Removed the parent page's For You Eligibility Diagnostics UI. Its functions and eligibility/publication rules remain intact.
+
+Manage Groups now loads the current group's videos across pages, offers individual checkboxes, Select All, Clear Selection and a count, then a destination selector and explicit confirmation. A single service-only RPC verifies Admin role, all versions and source associations before updating associations atomically. It does not update transcript records, timestamps, JSON, segments or publishing flags. Stale selections abort the whole move. Arabic videos cannot be moved into the canonical English tree without changing their source language, so bulk moves reject that combination instead of rewriting content. Existing group create/rename/delete-empty controls remain. The existing ON DELETE RESTRICT foreign key prevents deleting populated groups.
+
+One necessary additive migration installs only this atomic RPC: `20261215120549_admin_bulk_transcript_groups.sql`. No production move was performed. Before/after private snapshots in `backups/transcript-management-2026-12-15/` confirm identical hashes for 191 transcripts, 13,650 segments and 82 memberships.
+
+New Manual Import hides Original Audio Language and internally uses `ar`. New Arabic imports reject English-only groups. Existing English transcript editing, generated transcript language controls, server actions and old draft language metadata are retained. Title, YouTube source, group, duration when needed, JSON, preview, drafts and validation remain. Spacing is reduced. Publishing labels are exactly “Publish to For You” and “Publish to searchable library”, independently selectable and checked by default as before.
+
+Generate Transcript uses `generateAdminTranscript` → `admin_generate_youtube_transcript`, then worker acquisition/indexing, `loadAdminGeneration`, and explicit reviewed-JSON saving. It is fully implemented and retained. Added synchronous in-flight duplicate-click protection and processing button text; existing status, success, failure, retry/review states remain. A safe live transaction reused the saved ready generation (duplicate=true): 71 raw segments and 71 saved reader segments, unpublished. No new paid provider job was submitted. Five Deno worker tests passed for real-timing persistence, invalid timing rejection, interval translation pairing, provider failure and acquisition reuse. Existing PGlite generation tests verify draft creation, duplicate reuse, permissions and reviewed JSON persistence.
+
+Validation: TypeScript and lint passed. 58 component/database tests passed; an additional 82-action/database/generation run passed, then 80 final action/database tests including new Admin guards passed. Counts overlap. Four focused Chrome/WebKit browser cases passed at 390px and 1440px: two-video move, selection clear/all, original transcript snapshot equality, compact form, exact checkbox labels/defaults/independence. WebKit mobile was rerun after waiting for hydration before opening the form. Screenshots are synthetic authenticated test data, not a production Admin account.
+
+Screenshots: `manual-chrome-390.png`, `manual-chrome-1440.png`, `groups-chrome-390.png`, `groups-chrome-1440.png` and corresponding WebKit captures.
+
+Production: database RPC installed and verified; application deployment pending. Authenticated live Admin browser verification is unavailable in this session. No existing transcripts or groups were deleted, overwritten or moved.

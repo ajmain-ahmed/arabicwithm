@@ -380,6 +380,7 @@ const backend = https.createServer({ key: readFileSync(privateKey), cert: readFi
     const id='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
     tables.youtube_transcripts.push({id,youtube_id:'ZBynl03Vp-w',canonical_url:'https://www.youtube.com/watch?v=ZBynl03Vp-w',title:'Existing standalone transcript',channel:'Original channel',thumbnail:`${backendUrl}/storage/v1/object/public/covers/test.webp`,provider:'manual',source_origin:'website_admin_transcript',episode_id:null,status:'ready',translation_status:'ready',searchable:true,raw_transcript:raw,duration_seconds:10,created_at:'2026-10-07T00:00:00Z',updated_at:'2026-10-07T00:00:00Z'})
     tables.transcript_segments.push({id:1,transcript_id:id,position:0,start_seconds:1.234,end_seconds:6.234,original_text:'مرحبا',english_text:'Hello'})
+    if(process.env.AWM_TEST_TRANSCRIPT_BULK==='1'){const second='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeef';tables.youtube_transcripts.push({...tables.youtube_transcripts.at(-1),id:second,youtube_id:'BULKTEST001',title:'Second standalone transcript'});tables.admin_manual_transcripts.push({transcript_id:id,group_id:null},{transcript_id:second,group_id:null})}
     return json(res,{})
   }
   if(url.pathname==='/fixture/gemini-enrichment-legacy'){
@@ -580,6 +581,13 @@ const backend = https.createServer({ key: readFileSync(privateKey), cert: readFi
       return json(res,{rows:filtered.slice(body.p_page*30,body.p_page*30+30),total:filtered.length,ungrouped:eligible.filter(row=>!row.group_id).length,groups:tables.transcript_groups.map(group=>({...group,direct_count:eligible.filter(row=>row.group_id===group.id).length,transcript_count:eligible.filter(row=>row.group_id===group.id).length}))})
     }
     if(rpc==='admin_manage_transcript_group'){const id=body.p_id??randomUUID();if(body.p_delete)tables.transcript_groups=tables.transcript_groups.filter(group=>group.id!==id);else if(body.p_id)tables.transcript_groups.find(group=>group.id===id).name=body.p_name;else tables.transcript_groups.push({id,name:body.p_name,parent_id:null});return json(res,id)}
+    if(rpc==='admin_bulk_move_transcripts'){
+      if(roleFor(body.p_actor)!=='admin')return json(res,{message:'Forbidden'},403)
+      const chosen=body.p_items.map(item=>({item,row:tables.youtube_transcripts.find(row=>row.id===item.id),membership:tables.admin_manual_transcripts.find(row=>row.transcript_id===item.id)}))
+      if(chosen.some(({item,row,membership})=>!row||row.updated_at!==item.updated_at||!membership||membership.group_id!==body.p_source))return json(res,{message:'Selection changed; reload the group'},409)
+      for(const {membership} of chosen)membership.group_id=body.p_destination
+      return json(res,chosen.length)
+    }
     if(rpc==='admin_record_transcript_origin')return json(res,null)
     if(rpc==='admin_move_standalone_transcript'){
       const row=tables.youtube_transcripts.find(row=>row.id===body.p_id),membership=tables.admin_manual_transcripts.find(row=>row.transcript_id===body.p_id)
