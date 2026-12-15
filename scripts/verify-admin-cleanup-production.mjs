@@ -10,7 +10,11 @@ for (const [name, type, device] of [['chrome', chromium, 'Pixel 7'], ['webkit', 
   const browser = await type.launch(name === 'chrome' ? { channel: 'chrome' } : {})
   try {
     const page = await browser.newPage(devices[device])
-    await page.goto('https://www.arabicwithm.com/', { waitUntil: 'networkidle' })
+    const response = await page.goto('https://www.arabicwithm.com/', { waitUntil: 'networkidle' })
+    if (!await page.getByRole('region', { name: 'Phrase of the Day', exact: true }).isVisible()) {
+      console.log(JSON.stringify({ name, status: response?.status(), url: page.url(), body: (await page.locator('body').innerText()).slice(0, 2500) }))
+      await page.screenshot({ path: `${dir}/${phase}-diagnostic-${name}.png`, fullPage: true })
+    }
     const card = page.getByRole('region', { name: 'Phrase of the Day', exact: true })
     await card.scrollIntoViewIfNeeded()
     await card.screenshot({ path: `${dir}/${phase}-mobile-${name}.png` })

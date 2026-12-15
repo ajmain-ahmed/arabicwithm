@@ -10,4 +10,12 @@ The shared Admin navigation omits Reviews on desktop and mobile; review routes, 
 
 Validation: 16 focused Playwright tests passed in installed Chrome and Playwright WebKit (Safari engine), covering 320/390/430/768/1024/1440px, daily phrase reload/resize stability, and desktop/mobile Admin links including navigation between Books and Shows. Authenticated Admin tests use the isolated fixture backend, not production. 18 relevant unit tests, TypeScript and changed-source ESLint passed. Physical iOS Safari testing was not performed.
 
-Live before screenshots and phrase reload stability checks were captured in Chrome/Pixel 7 and WebKit/iPhone 13 emulation. Desktop daily phrase card remains hidden as before. Deployment and live after verification are pending.
+Live before-and-after screenshots and phrase reload stability checks passed in Chrome/Pixel 7 and WebKit/iPhone 13 emulation. Both live after checks show exactly one visible Arabic phrase followed by the complete English translation. The desktop daily phrase card remains hidden as before. Seven existing daily selections (December 9–15) have distinct phrase IDs, and the selection RPC and source remain unchanged.
+
+Commit `6fd5eff05dd9a944149b89ef34babacd0e5290d9` deployed successfully to the production Cloudflare Worker at 11:19 UTC on December 15. Active Worker version: `a06d60f7-ac76-4029-b7fd-88a9f3e10d8e`, serving 100% of traffic. All pre-deployment gates passed, including 1,715 unit tests (8 skipped), typecheck, lint, and the critical, Admin reader, Learn, Grammar, mobile and localisation browser suites.
+
+The workflow's overall status is failure because its final production Learn test received a Cloudflare HTTP 403 security challenge from the GitHub runner after deployment. The deployment itself succeeded, and this machine's independent live Homepage checks subsequently passed in both browsers. Authenticated production Admin navigation was not manually verified: the available browser bridge has no signed-in session. Desktop/mobile Admin navigation was verified through the isolated authenticated fixture tests.
+
+Workflow: https://github.com/ajmain-ahmed/arabicwithm/actions/runs/49524394999
+
+Evidence: `before-mobile-chrome.png`, `after-mobile-chrome.png`, `before-mobile-webkit.png`, `after-mobile-webkit.png`, and the corresponding production JSON results. Full desktop screenshots are retained locally and excluded from Git because of their size.
