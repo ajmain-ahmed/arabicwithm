@@ -27,7 +27,7 @@ for(const width of [1280,390]){
   await expect(dialog.getByLabel('Group (optional)')).toBeDisabled()
   await expect(dialog.getByLabel('Transcript JSON')).not.toHaveValue('')
   expect(JSON.parse(await dialog.getByLabel('Transcript JSON').inputValue())).toEqual(fixture.canonical)
-  await expect(dialog.getByLabel('Publish to searchable transcript library')).not.toBeChecked()
+  await expect(dialog.getByLabel('Publish to searchable library')).not.toBeChecked()
   await expect(dialog.getByLabel('Publish to For You')).not.toBeChecked()
   await page.keyboard.press('Escape')
   await page.getByRole('button',{name:'Next',exact:true}).click()

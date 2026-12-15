@@ -11,7 +11,7 @@ test.beforeEach(async({request,context,page})=>{await request.post(`${backend}/f
 for(const [searchable,forYou] of [[true,true],[true,false],[false,true],[false,false]])test(`independent publication persists through Add and Edit: ${searchable}/${forYou}`,async({page,request})=>{
  await page.setViewportSize({width:390,height:900})
  let dialog=page.getByRole('dialog')
- const searchLabel='Publish to searchable transcript library',feedLabel='Publish to For You'
+ const searchLabel='Publish to searchable library',feedLabel='Publish to For You'
  await expect(dialog.getByRole('checkbox',{name:new RegExp(searchLabel)})).toBeChecked()
  await expect(dialog.getByRole('checkbox',{name:new RegExp(feedLabel)})).toBeChecked()
  await dialog.getByRole('checkbox',{name:new RegExp(searchLabel)}).setChecked(searchable)
@@ -90,14 +90,14 @@ test('saves incomplete manual input into Drafts and restores it after a reload b
  const dialog=page.getByRole('dialog'),incomplete='  { "arabic": "\u0645\u064e\u0631\u0652\u062d\u064e\u0628\u064b\u0627",'
  await dialog.getByLabel('Video Title').fill('  Draft lesson  ');await dialog.getByLabel('YouTube URL or video ID').fill('unfinished URL');await dialog.getByLabel('Transcript JSON').fill(incomplete)
  await dialog.getByRole('textbox',{name:'Video duration',exact:true}).fill('unfinished')
- await dialog.getByLabel('Publish to searchable transcript library').uncheck()
+ await dialog.getByLabel('Publish to searchable library').uncheck()
  await expect(dialog.getByRole('button',{name:'Import',exact:true})).toBeDisabled();await dialog.getByRole('button',{name:'Save draft',exact:true}).click()
  await expect(page.getByText('Draft saved in Drafts.',{exact:true})).toBeVisible()
  expect(await(await request.get(`${backend}/rest/v1/youtube_transcripts`)).json()).toEqual([])
  await page.reload();await page.getByLabel('Filter by group').selectOption('drafts');await page.getByRole('button',{name:'Open draft',exact:true}).click()
  await expect(dialog.getByLabel('Video Title')).toHaveValue('  Draft lesson  ');await expect(dialog.getByLabel('YouTube URL or video ID')).toHaveValue('unfinished URL')
  await expect(dialog.getByLabel('Transcript JSON')).toHaveValue(incomplete);await expect(dialog.getByRole('textbox',{name:'Video duration',exact:true})).toHaveValue('unfinished')
- await expect(dialog.getByLabel('Publish to searchable transcript library')).not.toBeChecked()
+ await expect(dialog.getByLabel('Publish to searchable library')).not.toBeChecked()
  await dialog.getByLabel('Video Title').fill('Revised draft');await dialog.getByRole('button',{name:'Save draft',exact:true}).click();await expect(page.getByText('Draft saved in Drafts.',{exact:true})).toBeVisible()
  await expect(page.getByRole('button',{name:'Open draft',exact:true})).toHaveCount(1)
  await page.getByRole('button',{name:'Open draft',exact:true}).click();await expect(dialog.getByLabel('Video Title')).toHaveValue('Revised draft')

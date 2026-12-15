@@ -129,11 +129,11 @@ test('refreshes an expired session and keeps section navigation responsive', asy
   await page.goto('/profile')
   await expect(page.getByText('Your Account', { exact: true }).filter({ visible: true })).toBeVisible()
   await page.getByRole('button', { name: 'Settings', exact: true }).filter({ visible: true }).click()
-  await expect(page.getByText('Send Reset Link', { exact: true })).toBeVisible()
+  await expect(page.getByText('Send Reset Link', { exact: true }).filter({visible:true})).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Send Reset Link', { exact: true })).toBeVisible()
+  await expect(page.getByText('Send Reset Link', { exact: true }).filter({visible:true})).toBeVisible()
   await page.getByRole('button', { name: 'Support', exact: true }).filter({ visible: true }).click()
-  await expect(page.getByText('Common Questions', { exact: true })).toBeVisible()
+  await expect(page.getByText('Common Questions', { exact: true }).filter({visible:true})).toBeVisible()
 })
 
 test('lazy contact and support dialogs remain usable without submitting anything', async ({ page, context }) => {
@@ -148,5 +148,5 @@ test('lazy contact and support dialogs remain usable without submitting anything
   await page.locator('.pv-support-card').nth(1).click()
   await expect(page.getByRole('dialog').getByText('Choose an amount', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Close support', exact: true }).click()
-  await expect(page.getByText('Common Questions', { exact: true })).toBeVisible()
+  await expect(page.getByText('Common Questions', { exact: true }).filter({visible:true})).toBeVisible()
 })

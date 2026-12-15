@@ -29,7 +29,7 @@ for(const width of [390,1440])test(`unpublished unsaved Admin preview at ${width
  await request.post(`${backend}/fixture/reset-overhaul`);await admin(context);await installYouTubeFixture(page);await page.setViewportSize({width,height:1000});await page.goto('/admin/transcripts');await page.getByRole('button',{name:'Add Transcript',exact:true}).first().click()
  const editor=page.getByRole('dialog');await editor.getByLabel('YouTube URL or video ID').fill('abcdefghij0');await editor.getByLabel('Video Title').fill('Private preview')
  await editor.getByLabel('Transcript JSON').fill(JSON.stringify({content:[{text:'\u0643\u062a\u0627\u0628',offset:10000,duration:15000,english:'First',tokens:[{arabic:'\u0643\u062a\u0627\u0628',english:'book'}]},{text:'\u0642\u0644\u0645',offset:25000,duration:15000,english:'Second'},{text:'\u0628\u064a\u062a',offset:70000,duration:10000,english:'Third'}]}))
- await editor.getByLabel('Publish to searchable transcript library').uncheck();await editor.getByLabel('Publish to For You').uncheck()
+ await editor.getByLabel('Publish to searchable library').uncheck();await editor.getByLabel('Publish to For You').uncheck()
  const before=await(await request.get(`${backend}/rest/v1/youtube_transcripts`)).json()
  await editor.getByRole('button',{name:'Preview',exact:true}).click();await expect(page.getByText('Preview Mode',{exact:true})).toBeVisible();await expect(page.locator('[data-for-you-source] iframe')).toBeVisible()
  await page.getByRole('button',{name:'Full',exact:true}).filter({visible:true}).click();await expect(page.locator('[data-clip-line]').filter({visible:true})).toHaveCount(1)
