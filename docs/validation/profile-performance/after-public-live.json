@@ -1,0 +1,194 @@
+[
+  {
+    "browser": "chrome",
+    "phase": "after",
+    "width": 390,
+    "timings": [
+      {
+        "section": "Support",
+        "cycle": "first",
+        "ms": 187
+      },
+      {
+        "section": "Support",
+        "cycle": "return",
+        "ms": 51
+      }
+    ],
+    "tabRenderRequests": 0,
+    "refreshPassed": true,
+    "shelfEndpoint": {
+      "status": 200,
+      "cacheControl": "private, no-store",
+      "array": true
+    }
+  },
+  {
+    "browser": "chrome",
+    "phase": "after",
+    "width": 1440,
+    "timings": [
+      {
+        "section": "Support",
+        "cycle": "first",
+        "ms": 62
+      },
+      {
+        "section": "Support",
+        "cycle": "return",
+        "ms": 50
+      }
+    ],
+    "tabRenderRequests": 0,
+    "refreshPassed": true,
+    "shelfEndpoint": {
+      "status": 200,
+      "cacheControl": "private, no-store",
+      "array": true
+    }
+  },
+  {
+    "browser": "webkit",
+    "phase": "after",
+    "width": 390,
+    "timings": [
+      {
+        "section": "Support",
+        "cycle": "first",
+        "ms": 318
+      },
+      {
+        "section": "Support",
+        "cycle": "return",
+        "ms": 501
+      }
+    ],
+    "tabRenderRequests": 0,
+    "refreshPassed": true,
+    "shelfEndpoint": {
+      "status": 200,
+      "cacheControl": "private, no-store",
+      "array": true
+    }
+  },
+  {
+    "browser": "webkit",
+    "phase": "after",
+    "width": 1440,
+    "timings": [
+      {
+        "section": "Support",
+        "cycle": "first",
+        "ms": 338
+      },
+      {
+        "section": "Support",
+        "cycle": "return",
+        "ms": 236
+      }
+    ],
+    "tabRenderRequests": 0,
+    "refreshPassed": true,
+    "shelfEndpoint": {
+      "status": 200,
+      "cacheControl": "private, no-store",
+      "array": true
+    }
+  },
+  {
+    "browser": "firefox",
+    "phase": "after",
+    "width": 390,
+    "timings": [
+      {
+        "section": "Support",
+        "cycle": "first",
+        "ms": 144
+      },
+      {
+        "section": "Support",
+        "cycle": "return",
+        "ms": 87
+      }
+    ],
+    "tabRenderRequests": 0,
+    "refreshPassed": true,
+    "shelfEndpoint": {
+      "status": 200,
+      "cacheControl": "private, no-store",
+      "array": true
+    }
+  },
+  {
+    "browser": "firefox",
+    "phase": "after",
+    "width": 1440,
+    "timings": [
+      {
+        "section": "Support",
+        "cycle": "first",
+        "ms": 143
+      },
+      {
+        "section": "Support",
+        "cycle": "return",
+        "ms": 82
+      }
+    ],
+    "tabRenderRequests": 0,
+    "refreshPassed": true,
+    "shelfEndpoint": {
+      "status": 200,
+      "cacheControl": "private, no-store",
+      "array": true
+    }
+  },
+  {
+    "browser": "edge",
+    "phase": "after",
+    "width": 390,
+    "timings": [
+      {
+        "section": "Support",
+        "cycle": "first",
+        "ms": 251
+      },
+      {
+        "section": "Support",
+        "cycle": "return",
+        "ms": 64
+      }
+    ],
+    "tabRenderRequests": 0,
+    "refreshPassed": true,
+    "shelfEndpoint": {
+      "status": 200,
+      "cacheControl": "private, no-store",
+      "array": true
+    }
+  },
+  {
+    "browser": "edge",
+    "phase": "after",
+    "width": 1440,
+    "timings": [
+      {
+        "section": "Support",
+        "cycle": "first",
+        "ms": 56
+      },
+      {
+        "section": "Support",
+        "cycle": "return",
+        "ms": 56
+      }
+    ],
+    "tabRenderRequests": 0,
+    "refreshPassed": true,
+    "shelfEndpoint": {
+      "status": 200,
+      "cacheControl": "private, no-store",
+      "array": true
+    }
+  }
+]

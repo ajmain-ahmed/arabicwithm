@@ -12,6 +12,7 @@ async function session(context: BrowserContext, expired = false) {
   await context.addCookies([{ name: 'sb-localhost-auth-token', value: `base64-${encode({ access_token: token, refresh_token: `fixture-refresh:${id}`, expires_at: expires, expires_in: 3600, token_type: 'bearer', user })}`, domain: '127.0.0.1', path: '/', sameSite: 'Lax' }])
 }
 for (const width of [390, 1440]) test(`Profile navigation performance at ${width}px`, async ({ page, context }, info) => {
+  test.skip(info.project.name === 'iphone-safari' && width !== 390, 'Phone emulation uses the phone viewport only.')
   const id = '22222222-2222-4222-8222-222222222222'
   const expires = Math.floor(Date.now() / 1000) + 3600
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url')
@@ -26,13 +27,37 @@ for (const width of [390, 1440]) test(`Profile navigation performance at ${width
   await page.goto('/profile')
   await expect(page.getByText('Your Account', { exact: true }).filter({ visible: true })).toBeVisible()
   const initialMs = Date.now() - started
+  await page.evaluate(() => {
+    const measurements: { section: string; ms: number }[] = []
+    Object.assign(window, { profilePanelPaints: measurements })
+    document.addEventListener('click', event => {
+      const button = (event.target as Element).closest('.pv-nav-item, .pv-mobile-tab')
+      if (!button) return
+      const section = button.textContent?.trim() ?? ''
+      const index = ['Account', 'AWM+', 'Settings', 'Support'].indexOf(section)
+      const start = performance.now()
+      const observer = new MutationObserver(() => {
+        const panel = document.querySelectorAll('[data-profile-page] .pv-fade-up')[index]
+        if (panel && getComputedStyle(panel.parentElement!).display !== 'none') {
+          observer.disconnect()
+          requestAnimationFrame(() => measurements.push({ section, ms: Math.round(performance.now() - start) }))
+        }
+      })
+      observer.observe(document.body, { subtree: true, attributes: true, childList: true })
+    }, true)
+  })
   navigationRequests.length = 0
   const timings = []
   for (const cycle of ['first', 'return']) for (const [label, text] of [['AWM+', 'Subscription'], ['Settings', 'Send Reset Link'], ['Support', 'Common Questions']]) {
     const before = Date.now()
     await page.getByRole('button', { name: label, exact: true }).filter({ visible: true }).click()
     await expect(page.getByText(text, { exact: true }).filter({ visible: true })).toBeVisible()
-    timings.push({ cycle, section: label, ms: Date.now() - before })
+    const ms = Date.now() - before
+    if (label === 'AWM+') await expect(page.getByRole('button', { name: 'Manage AWM+', exact: true }).or(page.getByRole('button', { name: /^Subscribe/ })).or(page.getByText('Your AWM+ subscription is active.', { exact: true }))).toBeVisible()
+    const contentReadyMs = Date.now() - before
+    await expect.poll(() => page.evaluate(() => (window as unknown as { profilePanelPaints: unknown[] }).profilePanelPaints.length)).toBe(timings.length + 1)
+    const handlerToPaintMs = await page.evaluate(() => (window as unknown as { profilePanelPaints: { ms: number }[] }).profilePanelPaints.at(-1)!.ms)
+    timings.push({ cycle, section: label, ms, contentReadyMs, handlerToPaintMs })
   }
   const requests = navigationRequests.slice()
   if (phase === 'after') expect(requests.filter(request => request.method === 'GET')).toEqual([])
@@ -108,5 +133,20 @@ test('refreshes an expired session and keeps section navigation responsive', asy
   await page.reload()
   await expect(page.getByText('Send Reset Link', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Support', exact: true }).filter({ visible: true }).click()
+  await expect(page.getByText('Common Questions', { exact: true })).toBeVisible()
+})
+
+test('lazy contact and support dialogs remain usable without submitting anything', async ({ page, context }) => {
+  await session(context)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/profile/22222222-2222-4222-8222-222222222222?tab=support')
+  await page.locator('.pv-support-card').first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.getByRole('dialog').getByRole('link', { name: /support@arabicwithm.com/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.locator('.pv-support-card').nth(1).click()
+  await expect(page.getByRole('dialog').getByText('Choose an amount', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Close support', exact: true }).click()
   await expect(page.getByText('Common Questions', { exact: true })).toBeVisible()
 })

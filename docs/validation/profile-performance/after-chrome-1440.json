@@ -2,37 +2,49 @@
   "phase": "after",
   "browser": "chrome",
   "width": 1440,
-  "initialMs": 2411,
+  "initialMs": 2320,
   "timings": [
     {
       "cycle": "first",
       "section": "AWM+",
-      "ms": 129
+      "ms": 125,
+      "contentReadyMs": 135,
+      "handlerToPaintMs": 81
     },
     {
       "cycle": "first",
       "section": "Settings",
-      "ms": 119
+      "ms": 116,
+      "contentReadyMs": 116,
+      "handlerToPaintMs": 69
     },
     {
       "cycle": "first",
       "section": "Support",
-      "ms": 127
+      "ms": 104,
+      "contentReadyMs": 104,
+      "handlerToPaintMs": 63
     },
     {
       "cycle": "return",
       "section": "AWM+",
-      "ms": 112
+      "ms": 121,
+      "contentReadyMs": 131,
+      "handlerToPaintMs": 69
     },
     {
       "cycle": "return",
       "section": "Settings",
-      "ms": 108
+      "ms": 128,
+      "contentReadyMs": 128,
+      "handlerToPaintMs": 49
     },
     {
       "cycle": "return",
       "section": "Support",
-      "ms": 117
+      "ms": 109,
+      "contentReadyMs": 109,
+      "handlerToPaintMs": 62
     }
   ],
   "profileRequests": [

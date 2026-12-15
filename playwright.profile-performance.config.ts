@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
 import base from './playwright.config'
 export default defineConfig({
   ...base,
@@ -9,6 +9,7 @@ export default defineConfig({
   projects: [
     { name: 'chrome', use: { browserName: 'chromium', channel: 'chrome' } },
     { name: 'webkit', use: { browserName: 'webkit' } },
+    { name: 'iphone-safari', use: { ...devices['iPhone 13'], browserName: 'webkit' } },
     { name: 'firefox', use: { browserName: 'firefox' } },
     { name: 'edge', use: { browserName: 'chromium', channel: 'msedge' } },
     ...(process.env.CI ? [{ name: 'chromium-ci', use: { browserName: 'chromium' as const } }] : []),
