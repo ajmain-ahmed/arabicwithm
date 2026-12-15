@@ -27,7 +27,6 @@ import { usePathname } from "next/navigation"
 import { useColorMode } from "@/app/components/ThemeProvider"
 
 const navItems = [
-  { label: "Translations", href: "/admin/translations", icon: <FormatQuote /> },
   { label: "Users", href: "/admin/users", icon: <People /> },
   { label: "Shows", href: "/admin/shows", icon: <SmartDisplay /> },
   { label: "Transcripts", href: "/admin/transcripts", icon: <FormatQuote /> },

@@ -24,7 +24,8 @@ import {
   useTheme,
   useMediaQuery,
   CircularProgress,
-  TablePagination,
+  Pagination,
+  MenuItem,
 } from "@mui/material"
 import { Edit, Check, Launch, Close } from "@mui/icons-material"
 import {
@@ -42,6 +43,8 @@ export default function PhrasesAdminPage() {
 
   const [phrases, setPhrases] = useState<PhraseRow[]>([])
   const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(50)
+  const [level, setLevel] = useState('')
   const [total, setTotal] = useState(0)
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
@@ -59,10 +62,11 @@ export default function PhrasesAdminPage() {
     setLoading(true)
     setError(null)
     try {
-      const data = await boundedRead(fetchPhrasePageForAdmin({ page, search: query }))
+      const data = await boundedRead(fetchPhrasePageForAdmin({ page, pageSize, search: query, cefr: level }))
       if (sequence !== request.current) return
       setPhrases(data.phrases)
       setTotal(data.total)
+      if (page > 0 && page * pageSize >= data.total) setPage(Math.max(0, Math.ceil(data.total / pageSize) - 1))
       setDialogPhrase(current => current ? data.phrases.find(phrase => phrase.id === current.id) ?? current : null)
     } catch (e: unknown) {
       if (sequence !== request.current) return
@@ -70,7 +74,7 @@ export default function PhrasesAdminPage() {
     } finally {
       if (sequence === request.current) setLoading(false)
     }
-  }, [page, query])
+  }, [page, pageSize, query, level])
 
   useEffect(() => {
     const timer = setTimeout(() => { setPage(0); setQuery(search.trim()) }, 250)
@@ -191,13 +195,21 @@ export default function PhrasesAdminPage() {
       </Box>
 
       <TextField label="Search phrases" value={search} onChange={event => setSearch(event.target.value)} size="small" fullWidth sx={{ mb: 2 }} />
+      <TextField select label="CEFR level" value={level} onChange={event => { setPage(0); setLevel(event.target.value) }} size="small" sx={{ mb: 2, minWidth: 160 }}>
+        {['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(value => <MenuItem key={value} value={value}>{value || 'All levels'}</MenuItem>)}
+      </TextField>
 
       {error && (
         <AwmPageError error={error}/>
       )}
 
-      <TablePagination component="div" count={total} page={page} rowsPerPage={50} rowsPerPageOptions={[50]}
-        onPageChange={(_, next) => { setEditingRowId(null); setPage(next) }} />
+      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 2 }}>
+        <TextField select label="Phrases per page" size="small" value={pageSize} onChange={event => { setPage(0); setPageSize(Number(event.target.value)) }} sx={{ minWidth: 160 }}>
+          {[25, 50, 100].map(size => <MenuItem key={size} value={size}>{size}</MenuItem>)}
+        </TextField>
+        <Typography>{total ? page * pageSize + 1 : 0}–{Math.min((page + 1) * pageSize, total)} of {total.toLocaleString()}</Typography>
+      </Box>
+      <Pagination aria-label="Phrase pages" count={Math.max(1, Math.ceil(total / pageSize))} page={page + 1} onChange={(_, next) => { setEditingRowId(null); setPage(next - 1) }} size="small" sx={{ mb: 2 }} />
 
       {error ? null : loading ? (
         <Typography sx={{ fontFamily: "var(--font-sans), sans-serif", color: "#7a6e65", fontSize: "1rem" }}>

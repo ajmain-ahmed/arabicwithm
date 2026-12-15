@@ -33,7 +33,7 @@ test('Admin Books existing list, editor, create, chapters and history',async({pa
 })
 test('Admin grammar diagnostics retain authored review and show missing configuration',async({page,context})=>{
  await account(context,'admin');await page.goto('/admin/grammar-notes')
- await expect(page.getByText(/Context grammar analysis is not configured on this server/)).toBeVisible()
+ await expect(page.getByText(/Additional grammar discovery is unavailable/)).toBeVisible()
  await expect(page.getByRole('heading',{name:'Enrichment status',exact:true})).toBeVisible()
  await expect(page.getByRole('button',{name:'Retry enrichment',exact:true})).toBeVisible()
  await expect(page.locator('main')).toContainText('Authored rule evidence remains available')

@@ -9,16 +9,16 @@ it.skipIf(process.env.AWM_VERIFY_PHRASE_CORPUS !== '1')('reads real canonical pa
   process.loadEnvFile('.env.local')
   const pages = []
   let total = 0
-  for (let page = 0; page < 3; page++) {
+  for (let page = 0; page === 0 || pages.length < total; page++) {
     const result = await fetchPhrasePageForAdmin({ page })
     total = result.total
     expect(result.phrases.length).toBeLessThanOrEqual(50)
     pages.push(...result.phrases)
   }
-  expect(total).toBe(130)
+  expect(total).toBeGreaterThanOrEqual(160)
   expect(pages).toHaveLength(total)
   expect(new Set(pages.map(row => row.id)).size).toBe(total)
-  expect(pages.filter(row => row.word_glosses?.length)).toHaveLength(118)
+  expect(pages.filter(row => row.word_glosses?.length).length).toBeGreaterThanOrEqual(118)
   const arabic = await fetchPhrasePageForAdmin({ search: 'على' })
   expect(arabic.total).toBeGreaterThan(0)
   expect(arabic.phrases.some(row => row.id === 1)).toBe(true)

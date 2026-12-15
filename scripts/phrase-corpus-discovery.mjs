@@ -36,7 +36,7 @@ try {
     ['chapters', 'id,title,slug,book_id,content'],
     ['youtube_transcripts', 'id,title,episode_id,status,source_origin,raw_transcript,canonical_transcript,canonical_url'],
     ['transcript_segments', 'id,transcript_id,position,start_seconds,original_text,english_text,canonical_paragraph'],
-    ['vocabulary', 'word_id,word_di,word_tr,level,definitions', 'word_id'],
+    ['vocabulary', 'word_id,word_di,word_tr,level,definitions,examples', 'word_id'],
   ]) {
     tables[table] = await read(table, columns, order)
     inventory[table] = tables[table].length
@@ -92,6 +92,7 @@ try {
   }
   const lexical = [], rejected = [], borderline = []
   for (const row of tables.vocabulary) {
+    inspect({ kind: 'vocabulary', id: String(row.word_id), title: row.word_di, language: 'ar', url: '/admin/phrases', content: row })
     const normalized = key(row.word_di ?? '')
     if (normalized.split(' ').length < 2) continue
     const meanings = [...new Set((Array.isArray(row.definitions) ? row.definitions : []).map(value => value.direct_english).filter(Boolean))]
@@ -124,6 +125,7 @@ try {
     canonicalDocuments: documents.size, nonemptyDocuments: [...documents.values()].filter(d => d.units.length).length,
     units: [...documents.values()].reduce((count, doc) => count + doc.units.length, 0),
     candidates: all, borderline, rejected, existingSnapshot: tables.phrases,
+    sourceManifest: [...documents.values()].map(document => ({ canonicalId: document.canonicalId, aliases: document.aliases, units: document.units.length })),
     notes: 'Vocabulary is a matching reference, not an independent passage source. Shared Episode/Transcript mirrors are merged by canonical document and normalized sentence. Parent tables contain metadata only. No phrase is approved merely because it has multiple words.' }
   await mkdir(output, { recursive: true })
   await writeFile(path.join(output, 'discovery.json'), JSON.stringify(report, null, 2))

@@ -4,6 +4,8 @@ import { serviceClient } from '@/app/lib/supabase'
 import { canonicalUnits } from './canonical'
 import { authoredGrammar, validateGrammarOutput } from './grammar'
 import { extractPhrases } from './phrases'
+import usageNotes from './usageNotes.json'
+import { normalizePhrase } from './canonical'
 import { sourcePhraseGlosses } from '@/app/lib/dailyPhrase'
 import { analysisProviderConfigured, requestGrammar } from './provider'
 import { loadEnrichmentSource } from './sources'
@@ -120,11 +122,17 @@ export async function enrichArabicContent(): Promise<{
       end++
     }
     const chunk = units.slice(Number(job.cursor), end)
-    let warning: string | null = null
+    let warning: string | null = job.error_code === 'manual_phrase_review_required' ? 'manual_phrase_review_required' : null
     let items: Record<string, unknown>[]
     if (analyser === 'phrases') {
-      items = extractPhrases(chunk).map((candidate) => ({
+      const candidates = extractPhrases(chunk)
+      if (candidates.some(candidate => candidate.confidence < 0.98)) warning = 'manual_phrase_review_required'
+      console.info('[phrase discovery]', { sourceKind: source.kind, sourceId: source.id, cursor: end, candidates: candidates.length, held: candidates.filter(candidate => candidate.confidence < 0.98).length })
+      items = candidates.map((candidate) => ({
         ...candidate,
+        // The existing RPC calls this field evidence, but writes it to Notes.
+        // Keep extraction reasons in diagnostics; only reviewed learner usage belongs here.
+        evidence: (usageNotes as Record<string, string>)[normalizePhrase(candidate.arabic)] ?? null,
         wordGlosses: sourcePhraseGlosses(candidate.arabic, candidate.unit.tokens),
         unit: undefined,
         highlight: candidate.unit.arabic.includes(candidate.arabic)

@@ -79,7 +79,8 @@ Deno.serve(async (request) => {
       if (error || allowed !== true) {
         return json({ error: "unauthorised" }, 401);
       }
-      const enrichmentUrl = Deno.env.get("AWM_ENRICHMENT_WORKER_URL");
+      const enrichmentUrl = Deno.env.get("AWM_ENRICHMENT_WORKER_URL") ??
+        "https://www.arabicwithm.com/api/admin/content-enrichment/work";
       if (enrichmentUrl?.startsWith("https://")) {
         EdgeRuntime.waitUntil(fetch(enrichmentUrl, {
           method: "POST",

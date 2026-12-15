@@ -2,7 +2,6 @@
 import {useEffect,useState} from 'react'
 import {Alert,Box,Button,Stack,TextField,Typography} from '@mui/material'
 import {fetchAdminLocalisations,saveAdminLocalisation} from '@/app/actions/localisations'
-import Link from 'next/link'
 import type {MetadataEntity} from '@/app/lib/localisation/metadata.server'
 type Loaded=Awaited<ReturnType<typeof fetchAdminLocalisations>>
 export default function LocalisationEditor({entity,id}:{entity:MetadataEntity;id:string}){
@@ -11,7 +10,6 @@ export default function LocalisationEditor({entity,id}:{entity:MetadataEntity;id
  useEffect(()=>{let active=true;fetchAdminLocalisations({entity,id}).then(result=>{if(active){setData(result);setDrafts(Object.fromEntries(result.translations.map(row=>[row.field,row.value])))}}).catch(()=>{if(active)setError('Unable to load Arabic metadata. Retry after saving the content.')});return()=>{active=false}},[entity,id])
  const run=async(work:()=>Promise<unknown>)=>{if(busy)return;setBusy(true);setError('');try{await work();await load()}catch(e){setError(e instanceof Error?e.message:'Unable to save translation.')}finally{setBusy(false)}}
  return <Box dir="ltr" lang="en" sx={{mt:2}}><Typography variant="h6">Arabic metadata</Typography>{error&&<Alert severity="warning">{error}</Alert>}
- <Alert severity="info">Automatic APIs are disabled for £0 cost. Edit Arabic here or <Link href="/admin/translations">export/import missing metadata</Link>.</Alert>
  {!data&&!error&&<Typography>Loading translations…</Typography>}
  {data&&(['title','description'] as const).map(field=>{
   const original=field==='title'?data.source.title:data.source.description;if(!original)return null

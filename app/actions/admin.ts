@@ -1053,14 +1053,17 @@ export type PhraseRow = {
   word_glosses?: { arabic: string; english: string }[]
 }
 
-export async function fetchPhrasePageForAdmin(input: { page?: number; search?: string } = {}): Promise<{ phrases: PhraseRow[]; total: number }> {
+export async function fetchPhrasePageForAdmin(input: { page?: number; pageSize?: number; search?: string; cefr?: string } = {}): Promise<{ phrases: PhraseRow[]; total: number }> {
   await guardAdmin()
-  const { page, search } = z.object({
+  const { page, pageSize, search, cefr } = z.object({
     page: z.number().int().min(0).max(100000).default(0),
     search: z.string().trim().max(200).default(''),
+    pageSize: z.union([z.literal(25), z.literal(50), z.literal(100)]).default(50),
+    cefr: z.enum(['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2']).default(''),
   }).strict().parse(input)
   let query = serviceClient.from('phrases')
     .select('id,phrase_ar_di,phrase_tr,english,cefr,notes,word_glosses', { count: 'exact' })
+  if (cefr) query = query.eq('cefr', cefr)
   // Quote PostgREST filter values; escape LIKE wildcards so search stays literal.
   if (search) {
     const pattern = JSON.stringify(`%${search.replace(/[\\%_]/g, '\\$&')}%`)
@@ -1071,7 +1074,7 @@ export async function fetchPhrasePageForAdmin(input: { page?: number; search?: s
     ).join(''))
     query = query.or([`phrase_ar_di.imatch.${arabicPattern}`, ...['phrase_tr', 'english', 'cefr'].map(field => `${field}.ilike.${pattern}`)].join(','))
   }
-  const { data, error, count } = await query.order('id').range(page * 50, page * 50 + 49)
+  const { data, error, count } = await query.order('id').range(page * pageSize, page * pageSize + pageSize - 1)
   if (error) throw new Error('Unable to load the Phrase Library.')
   return { phrases: (data ?? []).map(mapPhraseRow), total: count ?? 0 }
 }

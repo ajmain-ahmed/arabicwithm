@@ -1,4 +1,5 @@
 import lexicon from './phraseLexicon.json'
+import reviewed from './reviewedExpressions.json'
 import { normalizePhrase } from './canonical'
 import { cefr, string, type CanonicalUnit, type PhraseCandidate } from './types'
 
@@ -32,7 +33,8 @@ export function extractPhrases(units: CanonicalUnit[]): PhraseCandidate[] {
         english,
         existingId,
         cefr: cefr(level) ?? unit.exampleCefr ?? null,
-        confidence: 0.99,
+        // An authored label alone is not a semantic review of a new expression.
+        confidence: [...lexicon.map(p => p.arabic), ...reviewed.map(p => p[0])].some(value => normalizePhrase(value) === key) ? 0.99 : 0.9,
         evidence,
         unit,
       })
@@ -62,9 +64,9 @@ export function extractPhrases(units: CanonicalUnit[]): PhraseCandidate[] {
           'no sooner … than …',
           'Known discontinuous expression',
         )
-      for (const phrase of lexicon) {
+      for (const phrase of [...lexicon, ...reviewed.map(([arabic, transliteration, english, cefr]) => ({ arabic, transliteration, english, cefr }))]) {
         if (normalized.includes(` ${normalizePhrase(phrase.arabic)} `))
-          offer(phrase.arabic, phrase.transliteration, phrase.english, 'Known fixed expression')
+          offer(phrase.arabic, phrase.transliteration, phrase.english, 'Known fixed expression', undefined, 'cefr' in phrase ? phrase.cefr : undefined)
       }
     }
   }

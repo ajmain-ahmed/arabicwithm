@@ -58,7 +58,7 @@ test('keeps repeated timestamps and supports enrichment retry from saved source'
  await expect(page.getByText(/Transcript imported with/)).toBeVisible()
  const before=await (await request.get(`${backend}/rest/v1/youtube_transcripts`)).json()
  expect(before[0].raw_transcript.content.map((c:{offset:number})=>c.offset)).toEqual([1234,2500,2500,4567]);expect(before[0].raw_transcript.content[1].tokens).toEqual(source[1].tokens)
- await page.getByRole('button',{name:'Edit / Publish'}).click();await page.getByText('Enrichment Details',{exact:true}).click();await expect(page.getByRole('button',{name:'Retry Enrichment',exact:true})).toBeEnabled({timeout:35000});await page.getByRole('button',{name:'Retry Enrichment',exact:true}).click();await expect(page.getByRole('dialog').getByText('Optional enrichment: unavailable')).toBeVisible()
+ await page.getByRole('button',{name:'Edit / Publish'}).click();await expect(page.getByText('Enrichment Details',{exact:true})).toHaveCount(0)
  const after=await (await request.get(`${backend}/rest/v1/youtube_transcripts`)).json();expect(after[0].raw_transcript).toEqual(before[0].raw_transcript)
 })
 test('blocks all genuine structural failures before writing and leaves the source editor intact',async({page,request})=>{

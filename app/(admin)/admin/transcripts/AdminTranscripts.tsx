@@ -14,7 +14,6 @@ import { useAdminListCache } from "@/app/(admin)/admin/components/AdminListCache
 import TranscriptGeneration from './TranscriptGeneration'
 import TranscriptDurationField from './TranscriptDurationField'
 import {GroupSelector,GroupBrowser,GroupManager,GroupEditDialog} from './TranscriptGroups'
-import EnrichmentDetails from './EnrichmentDetails'
 import GeminiEnrichmentRetry from './GeminiEnrichmentRetry'
 import TranscriptJsonField from '@/app/(admin)/admin/components/TranscriptJsonField'
 import {isAppImport,isAppImportsGroup,hasDownloadableTranscript,canEditTranscript} from '@/app/lib/appImportTranscripts'
@@ -117,7 +116,7 @@ export default function AdminTranscripts(){
   {loading&&<Typography role="status">Loading transcripts...</Typography>}{!loading&&!error&&!rows.length&&<Typography>{titleSearch?'No transcripts match this title.':groupFilter==='ungrouped'?'No ungrouped transcripts.':groupFilter?'No transcripts in this group yet.':'No transcripts in the library.'}</Typography>}
   {rows.map(row=><Card variant="outlined" key={row.id}><CardContent><Stack direction={{xs:'column',sm:'row'}} spacing={2}>
    {row.draft_id?<Box sx={{width:140,alignSelf:"center"}}><Typography color="text.secondary">Draft</Typography></Box>:<Box component="img" src={row.thumbnail} alt="" sx={{width:140,height:80,objectFit:'cover',borderRadius:1}}/>}
-   <Box sx={{flex:1,minWidth:0}}><Typography variant="h6" dir="auto">{row.title}</Typography><Typography>{row.channel??'Unknown channel'} | {row.duration_seconds==null?'Duration pending':`${Math.ceil(row.duration_seconds)} seconds`} | {row.provider}</Typography>
+   <Box sx={{flex:1,minWidth:0}}><Typography variant="h6" dir="auto">{row.title}</Typography><Typography>{row.channel??'Unknown channel'} | {row.duration_seconds==null?'Duration pending':`${Math.ceil(row.duration_seconds)} seconds`}</Typography>
     <Typography role={transcriptGenerationPending(row)?'status':undefined} variant="body2">{row.draft_id?'Saved draft - not imported or published':transcriptGenerationStatus(row)}</Typography>
     <Typography variant="body2">Processing: {row.status} | English: {row.translation_status} | {row.searchable?'Search enabled':'Unpublished / search disabled'}</Typography>
     <Typography variant="caption">Created {new Date(row.created_at).toLocaleString('en-GB')} | Updated {new Date(row.updated_at).toLocaleString('en-GB')}</Typography>{row.error_code&&<Alert severity="warning">{transcriptGenerationStatus(row)}</Alert>}
@@ -146,7 +145,7 @@ export default function AdminTranscripts(){
     <TranscriptDurationField value={duration} onChange={value=>{setDuration(value);setSaved(false)}} format={durationFormat} onFormat={value=>{setDurationFormat(value);setSaved(false)}} required={checked?.ok===false&&checked.needsDuration} error={durationError} disabled={busy||draftLoading}/>
 
    </Box>
-   {edit&&<>{editLoading?<Typography role="status">Loading transcript JSON...</Typography>:<><Box component="fieldset" disabled={busy||draftLoading} sx={{border:0,p:0,m:0,minWidth:0}}><TranscriptJsonField value={transcriptJson} onChange={value=>{setTranscriptJson(value);setSaved(false)}} /></Box><Stack direction="row" spacing={1}><Button disabled={busy||!editVersion} onClick={formatJson}>Format JSON</Button><Button disabled={busy||downloadBusy||!editVersion} onClick={()=>void download()}>{downloadBusy?'Downloading...':'Download JSON'}</Button></Stack></>}{saved&&<Alert severity="success">Saved</Alert>}{!editLoading&&editVersion&&<EnrichmentDetails key={`${edit.id}:${editVersion}`} id={edit.id}/>}{/* Optional diagnostics stay outside the normal editing workflow. */}</>}
+   {edit&&<>{editLoading?<Typography role="status">Loading transcript JSON...</Typography>:<><Box component="fieldset" disabled={busy||draftLoading} sx={{border:0,p:0,m:0,minWidth:0}}><TranscriptJsonField value={transcriptJson} onChange={value=>{setTranscriptJson(value);setSaved(false)}} /></Box><Stack direction="row" spacing={1}><Button disabled={busy||!editVersion} onClick={formatJson}>Format JSON</Button><Button disabled={busy||downloadBusy||!editVersion} onClick={()=>void download()}>{downloadBusy?'Downloading...':'Download JSON'}</Button></Stack></>}{saved&&<Alert severity="success">Saved</Alert>}</>}
    {!edit&&<><Box component="fieldset" disabled={busy||draftLoading} sx={{border:0,p:0,m:0,minWidth:0}}><TranscriptJsonField value={transcriptJson} onChange={setTranscriptJson} /></Box>
     {transcriptJson.trim()&&!durationError&&!checked&&<Typography role="status">Checking transcript timing...</Typography>}
     {checked?.ok===false&&!durationError&&<Alert severity={checked.needsDuration||checked.error.includes('duplicate timestamp')?'warning':'error'} sx={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{checked.error}</Alert>}

@@ -130,14 +130,11 @@ export default function GrammarNotesPage() {
       {message && <Alert severity="info">{message}</Alert>}
       {data && !data.providerConfigured && (
         <Alert severity="warning">
-          Context grammar analysis is not configured on this server. The server-side worker needs
-          CONTENT_ANALYSIS_URL and CONTENT_ANALYSIS_TOKEN in its runtime secrets. Contextual A1–C2
-          discovery is unavailable until both are configured. Authored rule evidence remains available
-          for review. Job counts, failures and Retry enrichment controls are shown below.
+          Additional grammar discovery is unavailable. Saved rules remain available for review.
         </Alert>
       )}
       {data && <Typography role="status" variant="body2">
-        Provider configured: {data.providerConfigured?'YES':'NO'} · Analysis service connected: {data.analysisServiceConnected?'YES':'NO'} · Worker connected: {data.providerConfigured?'UNVERIFIED (scheduled dispatch requires a deployed worker)':'NO (analysis is not configured)'} · Pending jobs: {data.job_counts.queued??0} · Failed jobs: {data.job_counts.failed??0} · Last error: {data.jobs.find(job=>job.error_code)?.error_code??'None reported'}
+        Pending jobs: {data.job_counts.queued??0} · Failed jobs: {data.job_counts.failed??0}
       </Typography>}
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
         {CEFR_LEVELS.map((level) => (
