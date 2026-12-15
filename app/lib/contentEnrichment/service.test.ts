@@ -110,6 +110,19 @@ beforeAll(async () => {
   }))
 }, 30000)
 afterAll(() => state.db?.close())
+it('retains a held-candidate warning across chunks without inserting an arbitrary authored phrase', async () => {
+  const previous = state.db, db = await enrichmentDatabase(); state.db = db
+  try {
+    await db.query(`insert into books values($1,'Book','book','B1')`, [chapter])
+    const blocks = [{ tokens: [{ arabic: 'كرة السلة', english: 'basketball', transliteration: 'kurat as-salla', pos: 'phrase', headword: 1 }] }, ...Array.from({ length: 12 }, () => ({ arabic: 'ذهب الولد إلى المدرسة.', translation: 'The boy went to school.' }))]
+    await db.query(`insert into chapters(id,book_id,title,content) values($1,$1,'Held example',$2::jsonb)`, [chapter, JSON.stringify(blocks)])
+    await db.exec(`update content_enrichment_jobs set next_attempt_at=now()+interval '1 day' where analyser='grammar'`)
+    expect((await enrichArabicContent()).warning).toBe('manual_phrase_review_required')
+    expect((await enrichArabicContent()).warning).toBe('manual_phrase_review_required')
+    expect((await db.query(`select status,error_code from content_enrichment_jobs where analyser='phrases'`)).rows).toEqual([{status:'warnings',error_code:'manual_phrase_review_required'}])
+    expect((await db.query(`select count(*)::int total from phrases`)).rows).toEqual([{total:0}])
+  } finally { state.db=previous; await db.close() }
+})
 it('demonstrates saved chapter, episode, standalone transcript and imported YouTube → shared enrichment → one phrase and one candidate with exact examples', async () => {
   const db = state.db!
   await db.query(
