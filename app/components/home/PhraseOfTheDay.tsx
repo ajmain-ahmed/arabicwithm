@@ -38,7 +38,7 @@ export default function PhraseOfTheDay({ phrase }: { phrase: DailyPhrase | null 
         <Box
           dir="rtl"
           sx={{
-            display: 'flex',
+            display: { xs: 'none', sm: 'flex' },
             flexWrap: 'wrap',
             justifyContent: 'center',
             gap: '12px 18px',

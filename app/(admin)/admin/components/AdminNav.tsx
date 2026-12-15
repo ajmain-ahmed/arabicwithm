@@ -20,7 +20,6 @@ import {
   FormatQuote,
   LightMode,
   People,
-  RateReview,
   Menu as MenuIcon,
 } from "@mui/icons-material"
 import Link from "next/link"
@@ -30,7 +29,6 @@ import { useColorMode } from "@/app/components/ThemeProvider"
 const navItems = [
   { label: "Translations", href: "/admin/translations", icon: <FormatQuote /> },
   { label: "Users", href: "/admin/users", icon: <People /> },
-  { label: "Reviews", href: "/admin/reviews", icon: <RateReview /> },
   { label: "Shows", href: "/admin/shows", icon: <SmartDisplay /> },
   { label: "Transcripts", href: "/admin/transcripts", icon: <FormatQuote /> },
   { label: "Books", href: "/admin/books", icon: <Book /> },

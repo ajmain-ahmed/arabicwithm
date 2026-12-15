@@ -20,9 +20,8 @@ for (const width of [320, 390, 430, 768, 1024, 1440]) {
       (await actions.boundingBox())!.y + (await actions.boundingBox())!.height,
     )
     const gloss = card.getByText('belong to God', { exact: true })
-    await expect(gloss).toBeVisible()
-    const word = gloss.locator('..').locator('[lang="ar"]')
-    expect((await gloss.boundingBox())!.y).toBeGreaterThan((await word.boundingBox())!.y)
+    await expect(gloss).toBeHidden()
+    await expect(card.locator('[lang="ar"]:visible')).toHaveCount(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.screenshot({ path: `test-results/daily-phrase-${width}.png`, fullPage: true })
     const arabic = await card.locator('[lang="ar"]').first().textContent()
