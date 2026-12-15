@@ -10,14 +10,16 @@ async function signIn(context: BrowserContext) {
 }
 
 for (const width of [390, 1440]) {
-  test(`Admin navigation excludes Reviews and retains working sections at ${width}px`, async ({ page, context }) => {
+  test(`Admin navigation excludes retired sections and retains working sections at ${width}px`, async ({ page, context }) => {
     await signIn(context)
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('/admin/shows')
     await expect(page.getByRole('heading', { name: 'Shows', exact: true })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-awm-hydrated', 'true')
     if (width < 900) await page.getByRole('button', { name: 'Admin', exact: true }).click()
-    await expect(page.locator('a[href="/admin/reviews"]')).toHaveCount(0)
-    for (const label of ['Translations', 'Users', 'Shows', 'Transcripts', 'Books', 'Featured', 'Hans Wehr', 'Phrases', 'Grammar Notes']) {
+    await expect(page.locator('a[href="/admin/reviews"],a[href="/admin/translations"],a[href="/admin/grammar-notes"]')).toHaveCount(0)
+    await expect(page.getByText('Grammar Notes', { exact: true })).toHaveCount(0)
+    for (const label of ['Users', 'Shows', 'Transcripts', 'Books', 'Featured', 'Hans Wehr', 'Phrases']) {
       await expect(page.getByRole(width < 900 ? 'menuitem' : 'link', { name: label, exact: true })).toBeVisible()
     }
     await page.getByRole(width < 900 ? 'menuitem' : 'link', { name: 'Books', exact: true }).click()
