@@ -4,6 +4,7 @@ import {Alert,Accordion,AccordionSummary,AccordionDetails,Box,Button,Dialog,Dial
 import {isAppImportsGroup} from '@/app/lib/appImportTranscripts'
 import {manageAdminTranscriptGroup,type TranscriptGroup} from '@/app/actions/transcripts'
 import BulkGroupVideos from './BulkGroupVideos'
+import {ENGLISH_TRANSCRIPT_GROUP_ID} from '@/app/lib/transcriptGroupTree'
 
 export function GroupSelector({groups,value,onChange,disabled=false,label='Group (optional)',all=false}:{groups:TranscriptGroup[];value:string;onChange:(value:string)=>void;disabled?:boolean;label?:string;all?:boolean}){
  return <TextField select fullWidth label={label} value={value} onChange={event=>onChange(event.target.value)} disabled={disabled} slotProps={{inputLabel:{shrink:true},input:{notched:true},select:{native:true}}} sx={{minWidth:0,'& select':{textOverflow:'ellipsis',overflow:'hidden',whiteSpace:'nowrap'}}}>
@@ -52,7 +53,7 @@ export function GroupManager({open,onClose,groups,onSaved,initialGroup='ungroupe
   {error&&<Alert severity="error">{error}</Alert>}
   <TextField label="Group name" value={name} onChange={event=>setName(event.target.value)} disabled={busy} slotProps={{htmlInput:{maxLength:150}}}/>
   <Stack direction="row" spacing={1}><Button variant="contained" disabled={busy||!name.trim()} onClick={()=>void save()}>{editing?'Save name':'Create group'}</Button>{editing&&<Button disabled={busy} onClick={()=>{setEditing('');setName('')}}>New group</Button>}</Stack>
-  {groups.map(group=><Stack key={group.id} direction="row" spacing={1} sx={{alignItems:'center',minWidth:0}}><Typography dir="auto" sx={{flex:1}}>{group.name} ({group.transcript_count})</Typography><Button disabled={busy||isAppImportsGroup(group)} onClick={()=>{setEditing(group.id);setName(group.name);setError('')}}>Rename</Button><Button color="error" disabled={busy||isAppImportsGroup(group)||group.transcript_count>0||groups.some(child=>child.parent_id===group.id)} onClick={()=>void save(true,group.id)}>Delete empty group</Button></Stack>)}
+  {groups.map(group=><Stack key={group.id} direction="row" spacing={1} sx={{alignItems:'center',minWidth:0}}><Typography dir="auto" sx={{flex:1}}>{group.name} ({group.transcript_count})</Typography><Button disabled={busy||isAppImportsGroup(group)} onClick={()=>{setEditing(group.id);setName(group.name);setError('')}}>Rename</Button><Button color="error" disabled={busy||group.id===ENGLISH_TRANSCRIPT_GROUP_ID||isAppImportsGroup(group)||group.transcript_count>0||groups.some(child=>child.parent_id===group.id)} onClick={()=>void save(true,group.id)}>Delete empty group</Button></Stack>)}
   {!groups.length&&<Typography>No groups yet. Create a group to get started.</Typography>}
   <Typography variant="body2" color="text.secondary">Only empty groups can be deleted. Move their videos first; deleting a group never deletes videos.</Typography>
   <BulkGroupVideos initialGroup={initialGroup} groups={groups} onSaved={()=>onSaved('',false)}/>

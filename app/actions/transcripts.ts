@@ -121,6 +121,7 @@ export async function manageAdminTranscriptGroup(input:{name?:string;parentId?:s
     const value=z.object({name:z.string().trim().min(1).max(150).optional(),parentId:z.string().uuid().nullable().optional(),id:z.string().uuid().optional(),remove:z.boolean().default(false)}).parse(input)
     if(!value.remove&&!value.name)throw new Error('Enter a group name.')
     if(value.remove&&!value.id)throw new Error('Select a group.')
+    if(value.remove&&value.id==='5b98c563-5c35-4696-98e1-06aa000eb622')throw new Error('The English classification group is required for For You and cannot be deleted.')
     const {data,error}=await serviceClient.rpc('admin_manage_transcript_group',{p_actor:actor,p_name:value.name??null,p_parent:value.parentId??null,p_id:value.id??null,p_delete:value.remove})
     if(error)throw new Error(error.code==='23503'?'This group is still in use. Move its transcripts before deleting it.':error.code==='23505'?'A group with this name already exists.':'Unable to save the group. Please retry.')
     revalidatePath('/admin/transcripts')

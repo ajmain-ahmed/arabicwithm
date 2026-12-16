@@ -415,6 +415,7 @@ export default function useYouTubePlayer(
   const unMute = useCallback(() => {
     requestSoundRef.current?.()
     playerRef.current?.unMute?.()
+    if ((playerRef.current?.getVolume?.() ?? 100) === 0) playerRef.current?.setVolume?.(100)
     setIsMuted(options.verifySoundState ? readEffectiveMuted(playerRef.current, true) : false)
   }, [options.verifySoundState])
 

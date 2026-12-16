@@ -1,5 +1,5 @@
 import {beforeEach,describe,it,expect,vi} from 'vitest'
-import {bulkMoveAdminTranscripts} from './transcripts'
+import {bulkMoveAdminTranscripts,manageAdminTranscriptGroup} from './transcripts'
 const mocks=vi.hoisted(()=>({guard:vi.fn(),access:vi.fn(),rpc:vi.fn(),from:vi.fn(),revalidate:vi.fn(),duration:vi.fn(),groupTree:vi.fn()}))
 vi.mock('@/app/lib/forYouGroups',()=>({loadTranscriptGroupTree:mocks.groupTree}))
 vi.mock('@/app/actions/auth',()=>({guardAdmin:mocks.guard,getAuthenticatedAccess:mocks.access}))
@@ -363,3 +363,5 @@ describe('authoritative English group audio',()=>{
   expect(result).toMatchObject({ok:false});expect(mocks.rpc).not.toHaveBeenCalled()
  })
 })
+
+it("protects the canonical English classifier before a group deletion RPC",async()=>{expect(await manageAdminTranscriptGroup({id:"5b98c563-5c35-4696-98e1-06aa000eb622",remove:true})).toMatchObject({ok:false,error:expect.stringContaining("cannot be deleted")});expect(mocks.rpc).not.toHaveBeenCalled()})

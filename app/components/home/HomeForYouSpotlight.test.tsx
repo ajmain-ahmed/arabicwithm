@@ -1,11 +1,11 @@
 import {act} from 'react'
 import {createRoot,type Root} from 'react-dom/client'
 import {beforeEach,afterEach,it,expect,vi} from 'vitest'
-const mocks=vi.hoisted(()=>({error:null as number|null,select:vi.fn(),mute:vi.fn(),playWithSound:vi.fn(),getSoundMuted:()=>false,options:null as {autoplay?:boolean}|null}))
+const mocks=vi.hoisted(()=>({error:null as number|null,select:vi.fn(),mute:vi.fn(),unMute:vi.fn(),playWithSound:vi.fn(),retry:vi.fn(),getSoundMuted:()=>false,options:null as {autoplay?:boolean}|null}))
 vi.mock('@/app/AuthContext',()=>({useAuth:()=>({user:{id:'member'},loading:false})}))
 vi.mock('next/navigation',()=>({useRouter:()=>({push:vi.fn()})}))
 vi.mock('@/app/actions/forYou',()=>({fetchHomeForYouSpotlight:mocks.select}))
-vi.mock('@/app/lib/useYouTubePlayer',()=>({default:(_id:string,_time:unknown,_start:number,options:{autoplay?:boolean})=>{mocks.options=options;return {wrapRef:{current:null},isReady:true,isPlaying:false,playbackRate:1,isMuted:false,getSoundMuted:mocks.getSoundMuted,mute:mocks.mute,playWithSound:mocks.playWithSound,pauseVideo:vi.fn(),errorCode:mocks.error,retry:vi.fn()}}}))
+vi.mock('@/app/lib/useYouTubePlayer',()=>({default:(_id:string,_time:unknown,_start:number,options:{autoplay?:boolean})=>{mocks.options=options;return {wrapRef:{current:null},isReady:true,isPlaying:false,playbackRate:1,isMuted:false,getSoundMuted:mocks.getSoundMuted,mute:mocks.mute,unMute:mocks.unMute,playWithSound:mocks.playWithSound,pauseVideo:vi.fn(),errorCode:mocks.error,retry:mocks.retry}}}))
 vi.mock('@/app/explore/ForYouMeterContext',()=>({useForYouMeter:()=>undefined}))
 vi.mock('./SpotlightPlayerFrame',()=>({default:({children}:{children:React.ReactNode})=><div>{children}</div>}))
 import HomeForYouSpotlight from './HomeForYouSpotlight'
@@ -18,13 +18,19 @@ afterEach(async()=>{await act(async()=>root.unmount());host.remove()})
 it('uses initial server data without selecting again or autoplaying on hydration',async()=>{
  await act(async()=>root.render(<SpotlightContent guest={false} initialClip={clip} onSound={()=>{}}/>));expect(mocks.select).not.toHaveBeenCalled();expect(mocks.options?.autoplay).toBe(false);expect(mocks.playWithSound).not.toHaveBeenCalled()
 })
-it('replaces an unembeddable source only once, excluding the rejected source',async()=>{
- let resolve!:(value:ForYouClip)=>void
- mocks.select.mockImplementation(()=>new Promise(done=>{resolve=done}));mocks.error=150
+it('retains an unavailable source and retries its player without silently selecting another video',async()=>{
+ mocks.error=150
  await act(async()=>root.render(<SpotlightContent guest={false} initialClip={clip} onSound={()=>{}}/>))
- expect(mocks.select).toHaveBeenCalledExactlyOnceWith(clip.video.id)
- await act(async()=>resolve({...clip,video:{...clip.video,id:'99999999-9999-4999-8999-999999999991'}}))
- expect(mocks.select).toHaveBeenCalledOnce();expect(host.querySelector('[role=alert]')).not.toBeNull()
+ expect(mocks.select).not.toHaveBeenCalled();expect(host.querySelector('[role=alert]')).not.toBeNull()
+ await act(async()=>Array.from(host.querySelectorAll('button')).find(b=>b.textContent==='Retry player')!.click())
+ expect(mocks.retry).toHaveBeenCalledOnce();expect(mocks.select).not.toHaveBeenCalled()
+})
+it('starts with sound only from Play and ignores duplicate clicks',async()=>{
+ await act(async()=>root.render(<SpotlightContent guest={false} initialClip={clip} onSound={()=>{}}/>))
+ expect(mocks.playWithSound).not.toHaveBeenCalled()
+ const play=Array.from(host.querySelectorAll('button')).find(b=>b.textContent==='Play')!
+ await act(async()=>{play.click();play.click()})
+ expect(mocks.playWithSound).toHaveBeenCalledOnce()
 })
 it('selects one preview on demand and retains the no-autoplay behavior',async()=>{
  mocks.select.mockResolvedValue(clip)
