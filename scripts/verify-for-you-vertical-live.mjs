@@ -14,7 +14,14 @@ page.on('response',response=>{if(response.status()>=400){const url=new URL(respo
 const source=page.locator('[data-for-you-source]')
 const key=()=>source.getAttribute('data-for-you-source')
 async function changed(previous){await page.waitForFunction(old=>document.querySelector('[data-for-you-source]')?.getAttribute('data-for-you-source')!==old,previous);assert.notEqual(await key(),previous)}
-async function capture(action){states.push({action,source:await key(),scrollY:await page.evaluate(()=>scrollY)});await page.screenshot({path:`${output}/live-${width}-${action}.png`})}
+async function capture(action){
+ await source.locator('iframe').waitFor({state:'visible',timeout:15000})
+ await source.frameLocator('iframe').locator('.html5-video-player').waitFor({state:'visible',timeout:15000})
+ await page.waitForTimeout(1200)
+ const media=await source.frameLocator('iframe').locator('video').evaluateAll(videos=>videos.map(video=>({time:video.currentTime,paused:video.paused,readyState:video.readyState,error:video.error?.code??null})))
+ states.push({action,source:await key(),scrollY:await page.evaluate(()=>scrollY),media})
+ await page.screenshot({path:`${output}/live-${width}-${action}.png`})
+}
 try{
  const response=await page.goto('https://www.arabicwithm.com/explore?view=foryou',{waitUntil:'domcontentloaded'})
  assert.equal(response.status(),200)

@@ -1,0 +1,59 @@
+{
+  "passed": true,
+  "width": 1440,
+  "states": [
+    {
+      "action": "down",
+      "source": "GASzlKl2kuE",
+      "scrollY": 0,
+      "media": [
+        {
+          "time": 0,
+          "paused": false,
+          "readyState": 0,
+          "error": null
+        }
+      ]
+    },
+    {
+      "action": "up",
+      "source": "OFxAVYZee4o",
+      "scrollY": 0,
+      "media": [
+        {
+          "time": 0,
+          "paused": false,
+          "readyState": 0,
+          "error": null
+        }
+      ]
+    },
+    {
+      "action": "swipe",
+      "source": "GASzlKl2kuE",
+      "scrollY": 0,
+      "media": [
+        {
+          "time": 0,
+          "paused": false,
+          "readyState": 0,
+          "error": null
+        }
+      ]
+    },
+    {
+      "action": "button",
+      "source": "GASzlKl2kuE",
+      "scrollY": 0,
+      "media": [
+        {
+          "time": 0,
+          "paused": false,
+          "readyState": 0,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "events": []
+}

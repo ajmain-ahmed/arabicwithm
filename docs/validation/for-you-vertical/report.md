@@ -52,8 +52,37 @@ with real application rendering and navigation:
 
 ## Production verification
 
-Pending deployment through the existing main-branch Cloudflare workflow. The
-read-only `scripts/verify-for-you-vertical-live.mjs` checks the actual production
-feed without fixtures, route interception or replacing the YouTube player and
-saves screenshots plus a source-ID navigation trace. Production results will be
-recorded after the Worker release is active.
+Released commit `5e731bc6162f16b03aec6f698a85a0930872de68` through the
+[existing production workflow](https://github.com/ajmain-ahmed/arabicwithm/actions/runs/49868481315).
+Cloudflare Worker version `c989177d-3ea9-4f2c-855c-ff78439c1bb0` was confirmed at
+100% traffic on 16 December 2026 at 18:31 UTC. All pre-deployment gates passed:
+1,746 unit tests, type checking, lint and every existing browser regression suite.
+Worker deployment and production presentation-asset verification passed. The
+overall workflow is red because the separate public `/learn` check received a
+Cloudflare HTTP 403 challenge after deployment; this was not a Worker upload
+failure.
+
+The read-only `scripts/verify-for-you-vertical-live.mjs` passed against the actual
+`https://www.arabicwithm.com/explore?view=foryou` page at 390px and 1440px widths.
+It uses no fixtures, route interception or replacement player. Both sessions
+verified down/next, up/back to the original source, browser touch swipe, and the
+existing Previous/Next buttons. The source IDs matched in each direction, one
+source remained mounted, horizontal overflow was absent, and `scrollY` remained
+zero. No application exceptions or HTTP errors were observed during these runs.
+See [mobile source trace](live-390.json) and [desktop source trace](live-1440.json).
+
+| Actual production action | Mobile | Desktop |
+| --- | --- | --- |
+| Down / next | [Mobile](live-390-down.png) | [Desktop](live-1440-down.png) |
+| Up / previous | [Mobile](live-390-up.png) | [Desktop](live-1440-up.png) |
+| Touch swipe | [Mobile](live-390-swipe.png) | [Desktop](live-1440-swipe.png) |
+| Toolbar buttons | [Mobile](live-390-button.png) | [Desktop](live-1440-button.png) |
+
+**Playback limitation:** these production checks prove navigation, not decoded
+video playback or audible sound. The real YouTube media element was still at
+`readyState: 0`, `currentTime: 0` during desktop captures, so the production
+screenshots show a black player area. This automated environment had also
+encountered YouTube playback error 5 during the preceding Spotlight investigation.
+No live playback-success claim is made here. Playback handoff, teardown, timeline
+and mute/unmute behavior passed the isolated player-control browser tests. Physical
+iPhone Safari, Android Chrome and a hardware trackpad were not available.
