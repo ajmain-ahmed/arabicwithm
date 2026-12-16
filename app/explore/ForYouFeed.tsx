@@ -123,7 +123,7 @@ export function ClipPlayer({ clip, language = 'ar', desktopLanguageControl, mobi
   const rates=getPlaybackRates?.()??[1],rate=playbackRate??1
   const nextRate=rates[(Math.max(0,rates.indexOf(rate))+1)%rates.length]??1
   const sound=()=>{const muted=getSoundMuted?.()??isMuted;setExploreSoundPreference(muted);if(muted)playWithSound();else mute()}
-  return <Box data-for-you-source={clip.video.youtube_id} sx={{ display: { xs: 'flex', md: 'block' }, flexDirection: 'column', flex: { xs: 1, md: 'initial' }, minHeight: 0 }}>
+  return <Box data-for-you-source={clip.video.youtube_id} sx={{ display: navigation?'flex':{xs:'flex',md:'block'}, flexDirection: 'column', flex: navigation?1:{xs:1,md:'initial'}, minHeight: 0 }}>
 
     {(full||followingSeek||language==='en')&&transcriptError&&<Alert severity="error">{transcriptError}</Alert>}
     {/* Outer box = positioning context for the out-of-frame controls. */}
@@ -131,7 +131,10 @@ export function ClipPlayer({ clip, language = 'ar', desktopLanguageControl, mobi
       <Box sx={{ position: 'relative', width: '100%', height: '100%', bgcolor: '#000', borderRadius: { xs: 0, md: '16px' }, overflow: 'hidden', border: { md: '1px solid rgba(255,255,255,0.08)' }, boxShadow: { md: '0 30px 80px rgba(0,0,0,0.55)' } }}>
         <Box ref={wrapRef} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
       </Box>
-      {/* The entire iframe owns touches, including top controls and its timeline. */}
+      {/* Cross-origin iframe events cannot bubble to the feed. Keep its header and
+          timeline exposed; the middle surface supports navigation and play/pause. */}
+      {navigation&&<Box data-feed-gesture-surface role="button" tabIndex={0} aria-label={awmT(isPlaying?'Pause video':'Play video')} onClick={()=>isPlaying?pauseVideo():playVideo()} onKeyDown={event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();if(isPlaying)pauseVideo();else playVideo()}}} sx={{position:'absolute',inset:'56px 0 38%',zIndex:1,touchAction:'pinch-zoom',cursor:'pointer','&:focus-visible':{outline:'2px solid var(--awm-gold)',outlineOffset:-2}}}/>}
+
       {leftControls}
       {rightControls}
     </Box>
@@ -147,7 +150,7 @@ export function ClipPlayer({ clip, language = 'ar', desktopLanguageControl, mobi
       {navigation&&<IconButton aria-label={awmT("Next video")} disabled={navigation.nextDisabled} onClick={navigation.next}><KeyboardArrowDown/></IconButton>}
     </Box>
     <MobileForYouPanel language={language} onTranscriptInteraction={transcriptAudio} activeOnly={full||followingSeek} activeSegment={active} modeControl={mobileModeControl} clip={visibleClip} segments={segments} time={time} settings={settings} navigation={navigation} settingsButton={mobileToolbar} switcher={mobileViewControl??mobileSwitcher} filterControl={filterControl} muted={isMuted} onSound={() => { const actualMuted = getSoundMuted?.() ?? isMuted; setExploreSoundPreference(actualMuted); if(actualMuted) playWithSound(); else mute() }} ready={isReady} playing={isPlaying} onPlay={() => { if (!full && (time < clip.clip_start_ms / 1000 || time >= clip.clip_end_ms / 1000)) seekTo(clip.clip_start_ms / 1000); else playVideo() }} onPause={pauseVideo} onSeek={seekToOnly} rates={getPlaybackRates?.() ?? [1]} rate={playbackRate ?? 1} onRate={setPlaybackRate} />
-    <Box data-desktop-clip-transcript data-feed-transcript sx={{display:{xs:'none',md:'block'},color:'#f5ede0',mt:2,minHeight:124,overscrollBehavior:'contain'}}>
+    <Box data-desktop-clip-transcript data-feed-transcript sx={{display:{xs:'none',md:'block'},color:'#f5ede0',mt:2,minHeight:navigation?0:124,flex:navigation?1:undefined,overflowY:navigation?'auto':'visible',overscrollBehavior:'contain'}}>
       {(active ? [active] : []).map(line=><Box key={line.id} data-clip-line={line.id} data-active-segment={active?.id===line.id} sx={{p:1.5,mb:1,borderRadius:2,bgcolor:'rgba(212,168,67,.14)'}}>
         {language==='en'?<EnglishForYouSegment explore line={line} settings={settings} time={time}/>:<>
         {line.tokens.length?<ForYouWords tokens={line.tokens} settings={settings} time={time}/>:<Typography lang="ar" dir="rtl" sx={{color:'inherit',textAlign:'center',fontFamily:'var(--font-serif)',fontSize:`${2.2 * TEXT_SCALES[safeTextSize(settings.arabicSize)]}rem`}}>{displayArabic(line.original_text,settings.tashkeel)}</Typography>}
@@ -216,6 +219,13 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
 
   const canAdvance=useForYouAdvance()
   const [full,setFull]=useState(false)
+  const [movement,setMovement]=useState<1|-1>(1)
+  useEffect(()=>{
+    if(previewSegments)return
+    const html=document.documentElement,previous=html.style.overflow
+    html.style.overflow='hidden'
+    return()=>{html.style.overflow=previous}
+  },[previewSegments])
   const modeControl=()=> <ShortFullSwitch full={full} onChange={setFull}/>
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const [settingsAnchor, setSettingsAnchor] = useState<HTMLElement|null>(null)
@@ -281,7 +291,6 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
     setBusy(true); setError('')
     if (clips.length === 0) setProgress(0)
     const seen = new Set(excluded)
-    let recycling=false
     try {
       // Fetch five results, excluding every buffered clip as well as history.
       const blocked=blockedForYouSources()
@@ -290,19 +299,8 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
       // segment IDs and ask for another batch, with a finite retry budget.
       for(let attempt=0;attempt<8;attempt++){
         if(canAdvance?.()===false)return
-        let batch=await boundedRead(fetchForYouClips(seed.current,[...seen].slice(-10000),[...seenSources.current].reverse().slice(0,10000),groups,language))
+        const batch=await boundedRead(fetchForYouClips(seed.current,[...seen].slice(-10000),[...seenSources.current].reverse().slice(0,10000),groups,language))
         if(canAdvance?.()===false)return
-        // Exhaustion starts another cycle. Keep the latest item/source least preferred.
-        if(!batch.length&&seen.size){
-          recycling=true;seed.current=crypto.randomUUID()
-          seen.clear()
-          const latest=feedRef.current.clips[feedRef.current.index]
-          latest?.segments.forEach(segment=>seen.add(segment.id))
-          seenSources.current=new Set(latest?[latest.video.id]:[])
-          batch=await boundedRead(fetchForYouClips(seed.current,[...seen],[...seenSources.current],groups,language))
-          if(canAdvance?.()===false)return
-          if(!batch.length)batch=await boundedRead(fetchForYouClips(seed.current,[],[...seenSources.current],groups,language))
-        }
         next=batch.filter(clip=>!blocked.has(clip.video.youtube_id))
         if(next.length||!batch.length)break
         const before=seen.size
@@ -315,7 +313,7 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
       const latest = feedRef.current
       const activeClip = latest.clips[latest.index]
       const usable=latest.clips.filter(clip=>!blockedForYouSources().has(clip.video.youtube_id))
-      next = next.filter(clip => !blockedForYouSources().has(clip.video.youtube_id) && (recycling || !usable.some(existing => existing.video.id === clip.video.id && existing.clip_start_ms === clip.clip_start_ms)))
+      next = next.filter(clip => !blockedForYouSources().has(clip.video.youtube_id) && !usable.some(existing => existing.video.id === clip.video.id && existing.clip_start_ms === clip.clip_start_ms))
       setHasMore(next.length > 0)
       if (next.length) {
         next.forEach(clip=>seenSources.current.add(clip.video.id))
@@ -338,13 +336,9 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, clips.length, hasMore])
 
-  const nextSource = clips[index + 1]?.video.id
-  useEffect(() => {
-    if (full && nextSource && !previewSegments) void prepareTranscript(nextSource).catch(() => {})
-  }, [nextSource,previewSegments,full])
-
   function step(offset: 1 | -1) {
     if(canAdvance?.()===false)return
+    setMovement(offset)
     setFull(false)
     if (offset === -1) {
       advanceAfterLoad.current = false
@@ -352,7 +346,7 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
       return
     }
     if (index < clips.length - 1) setIndex(index + 1)
-    else void loadMore(true)
+    else if(hasMore) void loadMore(true)
   }
 
   function unavailable(source:string,code:number){
@@ -369,8 +363,8 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
   const desktopRail=<Box sx={{display:{xs:'none',md:'flex'},flexDirection:'column',alignItems:'center',gap:1}}>{languageControl}{desktopControls?.(settingsButton)??<>{railSwitcher}{settingsButton}</>}{modeControl()}</Box>
   const initialLoading = clips.length === 0 && busy
 
-  return <Box component="div" sx={{ minHeight: { md: 'calc(100dvh - var(--awm-navbar-height))' }, bgcolor: { xs: '#111d18', md: '#0a0c0b' }, pt: { xs: 0, md: 3 }, height: { xs: 'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))', md: 'auto' }, pb: { xs: 0, md: 5 } }}>
-    <Box sx={{ maxWidth: 2400, mx: 'auto', height: { xs: '100%', md: 'auto' }, px: { xs: 0, sm: 0, md: 3 } }}>
+  return <Box component="div" sx={{ minHeight: { md: 'calc(100dvh - var(--awm-navbar-height))' }, bgcolor: { xs: '#111d18', md: '#0a0c0b' }, pt: { xs: 0, md: 3 }, height: {xs:'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))',md:previewSegments?'auto':'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))'}, overflow:previewSegments?'visible':'hidden', pb: { xs: 0, md: 5 } }}>
+    <Box sx={{ maxWidth: 2400, mx: 'auto', height: {xs:'100%',md:previewSegments?'auto':'100%'}, px: { xs: 0, sm: 0, md: 3 } }}>
       <Popover open={Boolean(settingsAnchor)} anchorEl={settingsAnchor} onClose={()=>setSettingsAnchor(null)} anchorOrigin={{vertical:'bottom',horizontal:'right'}} transformOrigin={{vertical:'top',horizontal:'right'}} slotProps={{paper:{sx:{p:2,width:'max-content',maxWidth:'calc(100vw - 32px)',borderRadius:'12px'}}}}>
         <Typography component="h2" sx={{fontWeight:600,mb:1}}><UiText>{"Settings"}</UiText></Typography>
         <TextSizeControl label={awmT("Arabic text size")} value={safeTextSize(settings.arabicSize)} onChange={value=>resizeText('arabicSize',value)}/>
@@ -380,7 +374,7 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
         </Box>
         <Button onClick={()=>setSettingsAnchor(null)}><UiText>{"Done"}</UiText></Button>
       </Popover>
-      <Box sx={{ mt: { xs: 0, md: .5 }, height: { xs: '100%', md: 'auto' } }}>
+      <Box sx={{ mt: { xs: 0, md: .5 }, height: {xs:'100%',md:previewSegments?'auto':'100%'} }}>
         {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" disabled={busy} onClick={()=>{seed.current=crypto.randomUUID();setHasMore(true);void loadMore()}}><UiText>{"Retry"}</UiText></Button>}><UiText>{error}</UiText></Alert>}
         {initialLoading
           ? <ForYouLoading
@@ -390,13 +384,13 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
 
             />
           : clips[index]
-            ? <Box sx={{ minWidth: 0, width: { xs: '100%', md: 'min(100%, 1800px)' }, mx: { md: 'auto' }, height: { xs: '100%', md: 'auto' }, position: 'relative', left:0 }}>
-                <MobileClipNavigator clipKey={`${clips[index].video.id}:${clips[index].clip_start_ms}`} disabled={full || !!previewSegments} canPrevious={index>0} busy={busy && index >= clips.length - 1} step={step}><ClipPlayer
+            ? <Box sx={{ minWidth: 0, width: { xs: '100%', md: 'min(100%, 1800px)' }, mx: { md: 'auto' }, height: {xs:'100%',md:previewSegments?'auto':'100%'}, position: 'relative', left:0 }}>
+                <MobileClipNavigator clipKey={`${clips[index].video.id}:${clips[index].clip_start_ms}`} movement={movement} disabled={!!previewSegments} canPrevious={index>0} canNext={index<clips.length-1||hasMore} busy={busy && index >= clips.length - 1} step={step}><ClipPlayer
                   key={`${index}:${clips[index].video.id}:${clips[index].clip_start_ms}`}
                   onComplete={previewSegments?undefined:()=>step(1)} full={full} suppliedSegments={previewSegments} modeControl={modeControl()} mobileModeControl={<Box data-mobile-mode sx={{'&& .MuiToggleButtonGroup-root':{width:'100%',height:'100%'}}}>{modeControl()}</Box>} clip={clips[index]}
                   language={language} desktopLanguageControl={languageControl} onUnavailable={unavailable}
                   settings={settings}
-                  navigation={previewSegments ? undefined : {previous:()=>step(-1),next:()=>step(1),previousDisabled:index===0,nextDisabled:busy&&index>=clips.length-1}}
+                  navigation={previewSegments ? undefined : {previous:()=>step(-1),next:()=>step(1),previousDisabled:index===0,nextDisabled:(busy||!hasMore)&&index>=clips.length-1}}
                   mobileToolbar={mobileSettingsButton}
                   mobileSwitcher={mobileSwitcher} mobileViewControl={mobileViewControl} filterControl={filterControl}
 

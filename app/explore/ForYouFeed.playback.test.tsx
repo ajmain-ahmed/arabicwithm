@@ -37,6 +37,16 @@ async function click(host: ParentNode, label: string) {
  await act(async () => button.click())
 }
 const source = (host: ParentNode) => host.querySelector('[data-for-you-source]')?.getAttribute('data-for-you-source')
+it('keeps the final clip visible and disables Next without recycling exhausted sources',async()=>{
+ await mounted(async host=>{
+  await click(host,'Next video')
+  expect(source(host)).toBe(clip(2).video.youtube_id)
+  expect(host.querySelector<HTMLButtonElement>('[aria-label="Next video"]')!.disabled).toBe(true)
+  await act(async()=>{mocks.time!(1);mocks.end!()})
+  expect(source(host)).toBe(clip(2).video.youtube_id)
+  expect(mocks.clips).toHaveBeenCalledTimes(1)
+ },[clip(1),clip(2)])
+})
 it('continues beyond an entirely blocked cached batch instead of leaving an empty feed', async () => {
  localStorage.setItem('awm-for-you-unplayable-v1', JSON.stringify([clip(42).video.youtube_id]))
  mocks.clips.mockResolvedValueOnce([clip(42)]).mockResolvedValueOnce([clip(43)])

@@ -71,9 +71,23 @@ it('does not navigate backwards from the first clip or during an end-of-batch lo
   swipe(100, 200)
   expect(step.mock.calls).toEqual([[-1]])
 })
-it('leaves desktop scrolling alone', async () => {
+it('supports desktop wheel gestures as well as mobile touch', async () => {
   await render()
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   wheel(100); swipe(200, 100)
-  expect(step).not.toHaveBeenCalled()
+  expect(step.mock.calls).toEqual([[1]])
+})
+it('normalises line-mode wheel input and ignores horizontal or zoom gestures',async()=>{
+ await render()
+ const surface=host.querySelector('[data-surface]')!
+ surface.dispatchEvent(new WheelEvent('wheel',{deltaY:100,ctrlKey:true,bubbles:true,cancelable:true}))
+ surface.dispatchEvent(new WheelEvent('wheel',{deltaY:10,deltaX:100,bubbles:true,cancelable:true}))
+ expect(step).not.toHaveBeenCalled()
+ surface.dispatchEvent(new WheelEvent('wheel',{deltaY:4,deltaMode:1,bubbles:true,cancelable:true}))
+ expect(step.mock.calls).toEqual([[1]])
+})
+it('stops at the final video and consumes the gesture without navigating',async()=>{
+ await act(async()=>root.render(<MobileClipNavigator clipKey="last" canPrevious canNext={false} busy={false} step={step}><div data-surface/></MobileClipNavigator>))
+ vi.advanceTimersByTime(701);wheel(100)
+ expect(step).not.toHaveBeenCalled()
 })
