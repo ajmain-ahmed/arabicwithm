@@ -139,7 +139,7 @@ export default async function ChapterPage({
 
         </LocalisedRegion>}
         <ChapterListAccordion key={chapter.id} bookSlug={book.slug} chapters={chapters} currentChapterId={chapter.id} />
-        <ChapterReader adminPreview={admin} structuredPages={structuredPages} key={chapter.id} initialBlock={initialBlock} nextChapterSlug={nextChapter?.slug} bookSlug={book.slug} bookTitle={book.title} bookTitleAr={book.titleAr} chapterTitle={chapter.title} chapterTitleAr={chapter.titleAr} chapterSlug={chapter.slug} content={chapter.content} initialLanguage={initialLanguage} initialPage={initialPage} audio={audio.filter((item): item is NonNullable<typeof item> => item !== null)} />
+        <ChapterReader adminPreview={admin} structuredPages={structuredPages} key={chapter.id} initialBlock={initialBlock} previousChapterSlug={chapterIndex > 0 ? chapters[chapterIndex - 1].slug : undefined} nextChapterSlug={nextChapter?.slug} bookSlug={book.slug} bookTitle={book.title} bookTitleAr={book.titleAr} chapterTitle={chapter.title} chapterTitleAr={chapter.titleAr} chapterSlug={chapter.slug} content={chapter.content} initialLanguage={initialLanguage} initialPage={initialPage} audio={audio.filter((item): item is NonNullable<typeof item> => item !== null)} />
 
 
       </Container>

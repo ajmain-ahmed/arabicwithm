@@ -99,6 +99,16 @@ tables.books = Array.from({ length: 6 }, (_, i) => ({ ...tables.books[0],
   category: i < 3 ? 'Mystery' : 'History', tags: i % 2 ? ['Short Reads'] : [],
 }))
 
+if (process.env.AWM_TEST_READER_IMPROVEMENTS === '1') {
+  tables.chapters.push({
+    ...tables.chapters[0],
+    id: 'cccccccc-cccc-4ccc-8ccc-ccccccccccc3',
+    slug: 'chapter-3',
+    title: 'Middle Chapter',
+    chapter_number: 3,
+    is_published: true,
+  })
+}
 tables.chapters.push({ id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', book_id: bookId, slug: 'chapter-6', title: 'Sixth Chapter', chapter_number: 6, content })
 function userFromToken(token) { try { return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).sub } catch { return null } }
 function json(res, data, status = 200) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data)) }

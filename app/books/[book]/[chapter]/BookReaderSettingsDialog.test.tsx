@@ -73,3 +73,9 @@ it('uses separate general and audio tabs on mobile', async () => {
   expect(document.body.textContent).toContain('Narration language')
   expect(document.body.textContent).not.toContain('Restart chapter')
 })
+
+it('unmounts unavailable bilingual controls so they cannot reserve row height', async () => {
+  mocks.canBilingual = false
+  await renderDialog()
+  expect(document.querySelector('.MuiCollapse-root')).toBeNull()
+})

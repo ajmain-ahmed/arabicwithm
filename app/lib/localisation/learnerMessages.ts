@@ -1,5 +1,6 @@
 /** Reviewed interface text. Educational tokens, glosses and sentences are excluded. */
 export const learnerMessages:Record<string,string>={
+ 'Previous Chapter':'الفصل السابق',
  'Choose an activity and start practising at your own pace.':'اختر نشاطًا وابدأ التدريب بالوتيرة التي تناسبك.',
  'Memory Practice':'تدريب الذاكرة','Grammar Practice':'تدريب القواعد',
  'Find hidden Arabic words and build your vocabulary.':'ابحث عن الكلمات العربية المخفية ونمِّ مفرداتك.',

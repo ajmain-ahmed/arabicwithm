@@ -44,3 +44,9 @@ export function bookReaderHref(
 }
 
 export const BOOK_LANGUAGE_STOP_EVENT = 'awm-book-language-stop'
+
+export const BOOK_READER_FONT_FAMILIES: Record<BookReaderFont, string> = {
+  naskh: 'var(--font-book-naskh), serif',
+  sans: 'var(--font-book-sans), sans-serif',
+  amiri: 'var(--font-book-amiri), serif',
+}

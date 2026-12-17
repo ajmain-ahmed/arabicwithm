@@ -9,7 +9,7 @@ import {Box,Button,Collapse,Dialog,DialogActions,DialogContent,DialogTitle,Divid
 import LtrSlider from '@/app/components/LtrSlider'
 import { FastForwardRounded, MenuBook, PlayArrowRounded, ViewAgenda } from '@mui/icons-material'
 import type { BookReaderFont } from '@/app/lib/bookReaderSettings'
-import { BOOK_TEXT_SCALE_STEP, MAX_BOOK_TEXT_SCALE, MIN_BOOK_TEXT_SCALE } from '@/app/lib/bookReaderSettings'
+import { BOOK_READER_FONT_FAMILIES, BOOK_TEXT_SCALE_STEP, MAX_BOOK_TEXT_SCALE, MIN_BOOK_TEXT_SCALE } from '@/app/lib/bookReaderSettings'
 
 const FONT_OPTIONS: Array<{ value: BookReaderFont; label: string }> = [
   { value: 'naskh', label: 'Naskh' },
@@ -17,7 +17,7 @@ const FONT_OPTIONS: Array<{ value: BookReaderFont; label: string }> = [
   { value: 'amiri', label: 'Classic' },
 ]
 
-const CARD_SX = { p: 2, border: '1px solid rgba(122,110,101,0.18)', borderRadius: '12px', bgcolor: 'rgba(122,110,101,0.04)' } as const
+const CARD_SX = { p: 1.5, flexShrink: 0, border: '1px solid rgba(122,110,101,0.18)', borderRadius: '12px', bgcolor: 'rgba(122,110,101,0.04)' } as const
 
 function LanguageButtons({ language, onLanguageChange, audioLanguages, audioMode = 'single', onAudioModeChange = () => {}, canBilingual = false }: {
   language: 'ar' | 'en'
@@ -39,7 +39,7 @@ function LanguageButtons({ language, onLanguageChange, audioLanguages, audioMode
     >
       {value === 'ar' ? 'العربية' : awmT("English")}
     </Button>)}
-    <Collapse in={canBilingual} orientation="horizontal" timeout={260} unmountOnExit={false}>
+    <Collapse in={canBilingual} orientation="horizontal" timeout={260} unmountOnExit>
       <Button onClick={() => onAudioModeChange(audioMode === 'bilingual' ? 'single' : 'bilingual')} variant={audioMode === 'bilingual' ? 'contained' : 'outlined'} aria-pressed={audioMode === 'bilingual'} sx={{ flex: 1, minWidth: 0, color: audioMode === 'bilingual' ? '#fff' : 'var(--awm-bark)', bgcolor: audioMode === 'bilingual' ? '#b8860b' : 'transparent', borderColor: 'rgba(184,134,11,0.4)', borderRadius: '8px', textTransform: 'none', '&:hover': { bgcolor: audioMode === 'bilingual' ? '#966d09' : 'rgba(184,134,11,0.08)' } }}>
         <UiText>{"English + العربية"}</UiText></Button>
     </Collapse>
@@ -67,7 +67,7 @@ function AudioSection({ language, onLanguageChange, audioLanguages, audioRate, o
       <Typography sx={{ color: 'var(--awm-bark)', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 600 }}><UiText>{"Audio speed"}</UiText></Typography>
       <Typography aria-live="polite" sx={{ color: 'var(--awm-gold)', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 700 }}>{audioRate}×</Typography>
     </Box>
-    <Box sx={{ mt: 1.5, display: 'grid', gridTemplateColumns: '32px minmax(150px, 1fr) 42px', alignItems: 'center', columnGap: { xs: 1.5, sm: 2.5 } }}>
+    <Box sx={{ mt: 1.5, display: 'grid', gridTemplateColumns: '32px minmax(0, 1fr) 42px', alignItems: 'center', columnGap: { xs: 1.5, sm: 2.5 } }}>
       <PlayArrowRounded data-testid="slower-audio-icon" aria-hidden="true" sx={{ color: 'var(--awm-muted)', fontSize: 19 }} />
       <LtrSlider
         value={audioRate}
@@ -128,21 +128,36 @@ export default function BookReaderSettingsDialog({
   const mobile = useMediaQuery('(max-width:599.95px)')
   const [mobileTab, setMobileTab] = useState<'general' | 'audio'>('general')
   const generalContent = <>
-    <Box sx={CARD_SX}>
+    <Box data-reader-view-settings sx={CARD_SX}>
       {!structured && <>
         <Typography sx={{ mb: 1.25, color: 'var(--awm-bark)', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 600 }}><UiText>{"Reading view"}</UiText></Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1 }}>
-          <Button onClick={() => onViewChange('lines')} variant={view === 'lines' ? 'contained' : 'outlined'} startIcon={<ViewAgenda sx={{ fontSize: 17 }} />} aria-pressed={view === 'lines'} sx={{ minWidth: 0, color: view === 'lines' ? '#fff' : 'var(--awm-bark)', bgcolor: view === 'lines' ? '#b8860b' : 'transparent', borderColor: 'rgba(184,134,11,0.4)', borderRadius: '8px', textTransform: 'none', '&:hover': { bgcolor: view === 'lines' ? '#966d09' : 'rgba(184,134,11,0.08)' } }}><UiText>{"Line by line"}</UiText></Button>
-          <Button onClick={() => onViewChange('book')} variant={view === 'book' ? 'contained' : 'outlined'} startIcon={<MenuBook sx={{ fontSize: 17 }} />} aria-pressed={view === 'book'} sx={{ minWidth: 0, color: view === 'book' ? '#fff' : 'var(--awm-bark)', bgcolor: view === 'book' ? '#b8860b' : 'transparent', borderColor: 'rgba(184,134,11,0.4)', borderRadius: '8px', textTransform: 'none', '&:hover': { bgcolor: view === 'book' ? '#966d09' : 'rgba(184,134,11,0.08)' } }}><UiText>{"Book view"}</UiText></Button>
+          <Button onClick={() => onViewChange('lines')} variant={view === 'lines' ? 'contained' : 'outlined'} startIcon={<ViewAgenda sx={{ fontSize: 17 }} />} aria-pressed={view === 'lines'} sx={{ minWidth: 0, px: 1, color: view === 'lines' ? '#fff' : 'var(--awm-bark)', bgcolor: view === 'lines' ? '#b8860b' : 'transparent', borderColor: 'rgba(184,134,11,0.4)', borderRadius: '8px', textTransform: 'none', '&:hover': { bgcolor: view === 'lines' ? '#966d09' : 'rgba(184,134,11,0.08)' } }}><UiText>{"Line by line"}</UiText></Button>
+          <Button onClick={() => onViewChange('book')} variant={view === 'book' ? 'contained' : 'outlined'} startIcon={<MenuBook sx={{ fontSize: 17 }} />} aria-pressed={view === 'book'} sx={{ minWidth: 0, px: 1, color: view === 'book' ? '#fff' : 'var(--awm-bark)', bgcolor: view === 'book' ? '#b8860b' : 'transparent', borderColor: 'rgba(184,134,11,0.4)', borderRadius: '8px', textTransform: 'none', '&:hover': { bgcolor: view === 'book' ? '#966d09' : 'rgba(184,134,11,0.08)' } }}><UiText>{"Book view"}</UiText></Button>
         </Box>
       </>}
       {structured && !hasAudio && <Typography sx={{ fontFamily: 'var(--font-sans)', fontSize: 14 }}><UiText>{"This lesson shows Arabic and English together."}</UiText></Typography>}
-      {!hasAudio && <LanguageButtons language={language} onLanguageChange={onLanguageChange} audioLanguages={audioLanguages} audioMode={audioMode} onAudioModeChange={onAudioModeChange} canBilingual={canBilingual} />}
+      <LanguageButtons language={language} onLanguageChange={onLanguageChange} audioLanguages={['ar', 'en']} />
     </Box>
     <Box sx={CARD_SX}>
       <Typography sx={{ mb: 1.25, color: 'var(--awm-bark)', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 600 }}><UiText>{"Arabic font"}</UiText></Typography>
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1 }}>
-        {FONT_OPTIONS.map(({ value, label }) => <Button key={value} onClick={() => onReaderFontChange(value)} variant={readerFont === value ? 'contained' : 'outlined'} sx={{ minWidth: 0, color: readerFont === value ? '#fff' : 'var(--awm-bark)', bgcolor: readerFont === value ? '#b8860b' : 'transparent', borderColor: 'rgba(184,134,11,0.4)', borderRadius: '8px', textTransform: 'none', '&:hover': { bgcolor: readerFont === value ? '#966d09' : 'rgba(184,134,11,0.08)' }}}><UiText>{label}</UiText></Button>)}
+      <Box data-reader-font-options sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1 }}>
+        {FONT_OPTIONS.map(({ value, label }) => (
+          <Button
+            key={value}
+            aria-label={awmT(label)}
+            aria-pressed={readerFont === value}
+            data-reader-font={value}
+            onClick={() => onReaderFontChange(value)}
+            variant={readerFont === value ? 'contained' : 'outlined'}
+            sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', px: .5, py: .75, color: readerFont === value ? '#fff' : 'var(--awm-bark)', bgcolor: readerFont === value ? '#b8860b' : 'transparent', borderColor: 'rgba(184,134,11,0.4)', borderRadius: '8px', textTransform: 'none', '&:hover': { bgcolor: readerFont === value ? '#966d09' : 'rgba(184,134,11,0.08)' } }}
+          >
+            <Typography component="span" lang="ar" dir="rtl" data-font-preview={value} sx={{ fontFamily: BOOK_READER_FONT_FAMILIES[value], fontSize: 28, fontWeight: 400, lineHeight: 1.6, whiteSpace: 'nowrap', textTransform: 'none' }}>
+              أَبْجَد
+            </Typography>
+            <Typography component="span" sx={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}><UiText>{label}</UiText></Typography>
+          </Button>
+        ))}
       </Box>
     </Box>
     <Box sx={CARD_SX}>
@@ -153,7 +168,7 @@ export default function BookReaderSettingsDialog({
         </Box>
         <Typography aria-live="polite" sx={{ color: 'var(--awm-gold)', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 700 }}>{Math.round(textScale * 100)}%</Typography>
       </Box>
-      <Box sx={{ mt: 1.5, display: 'grid', gridTemplateColumns: '32px minmax(150px, 1fr) 42px', alignItems: 'center', columnGap: { xs: 1.5, sm: 2.5 } }}>
+      <Box sx={{ mt: 1.5, display: 'grid', gridTemplateColumns: '32px minmax(0, 1fr) 42px', alignItems: 'center', columnGap: { xs: 1.5, sm: 2.5 } }}>
         <Typography aria-hidden="true" sx={{ color: 'var(--awm-muted)', fontFamily: 'var(--font-sans), sans-serif', fontSize: 13, fontWeight: 700, textAlign: 'center' }}>A</Typography>
         <LtrSlider value={textScale} min={MIN_BOOK_TEXT_SCALE} max={MAX_BOOK_TEXT_SCALE} step={BOOK_TEXT_SCALE_STEP} onChange={(_, value) => onTextScaleChange(value as number)} aria-label={awmT("Book text size")} sx={{ color: '#b8860b', '& .MuiSlider-thumb': { width: 18, height: 18 }, '& .MuiSlider-track, & .MuiSlider-rail': { height: 5 } }} />
         <Typography aria-hidden="true" sx={{ color: 'var(--awm-muted)', fontFamily: 'var(--font-sans), sans-serif', fontSize: 24, lineHeight: 1, fontWeight: 700, textAlign: 'center' }}>A</Typography>
@@ -162,7 +177,17 @@ export default function BookReaderSettingsDialog({
   </>
   const audioContent = hasAudio ? <AudioSection language={language} onLanguageChange={onLanguageChange} audioLanguages={audioLanguages} audioRate={audioRate} onAudioRateChange={onAudioRateChange} audioMode={audioMode} onAudioModeChange={onAudioModeChange} canBilingual={canBilingual} structured={structured} /> : null
   return (
-    <Dialog open={open} onClose={onClose} slotProps={{ paper: { sx: { width: '100%', maxWidth: 480, m: 2, borderRadius: '16px' } } }}>
+    <Dialog open={open} onClose={onClose} slotProps={{ paper: { sx: {
+      width: '100%',
+      maxWidth: 480,
+      m: 2,
+      mb: { xs: 'var(--awm-mobile-bottom-clearance, 96px)', sm: 2 },
+      maxHeight: {
+        xs: 'calc(100dvh - var(--awm-mobile-bottom-clearance, 96px) - 32px)',
+        sm: 'calc(100dvh - 64px)',
+      },
+      borderRadius: '16px',
+    } } }}>
       <DialogTitle sx={{ p: 0 }}>
         <Divider textAlign="center" sx={{ color: 'var(--awm-muted)', fontFamily: 'var(--font-sans), sans-serif', fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', p: 2 }}><UiText>{"Reading settings"}</UiText></Divider>
       </DialogTitle>
@@ -170,7 +195,7 @@ export default function BookReaderSettingsDialog({
         <Tab value="general" label={awmT("General settings")} />
         <Tab value="audio" label={awmT("Audio settings")} disabled={!hasAudio} />
       </Tabs>}
-      <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '8px!important' }}>
+      <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, pt: '8px!important' }}>
         {mobile ? mobileTab === 'general' ? generalContent : audioContent : <>
           {generalContent}
           {hasAudio && <Divider textAlign="center" sx={{ color: 'var(--awm-muted)', fontFamily: 'var(--font-sans), sans-serif', fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}><UiText>{"Audio settings"}</UiText></Divider>}
