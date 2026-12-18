@@ -1,7 +1,7 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 import { installYouTubeFixture } from './helpers/youtube'
 
-const backend = 'https://localhost:4377'
+const backend = `https://localhost:${process.env.AWM_TEST_BACKEND_PORT ?? '4377'}`
 async function account(context: BrowserContext, kind: 'free' | 'admin' = 'free', expired = false) {
   const id = kind === 'admin' ? '44444444-4444-4444-8444-444444444444' : '11111111-1111-4111-8111-111111111111'
   const exp = Math.floor(Date.now() / 1000) + (expired ? -60 : 3600)
@@ -169,8 +169,8 @@ test('expired session refresh and background resume keep Featured public', async
   await account(context, 'free', true)
   await page.goto('/'); await featured(page)
   await expect(page.getByRole('button', { name: 'Open menu', exact: true })).toBeVisible()
-  await page.goto('/grammar')
-  await expect(page.getByRole('heading', { name: 'Naḥw', exact: true })).toBeVisible()
+  await page.goto('/profile')
+  await expect(page).toHaveURL(/\/profile\/11111111-1111-4111-8111-111111111111/)
   await page.goto('/'); await featured(page)
   await page.evaluate(() => { window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange')) })
   await page.goto('/learn'); await healthy(page)

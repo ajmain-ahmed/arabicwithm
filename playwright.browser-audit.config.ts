@@ -3,7 +3,7 @@ import base from './playwright.full-reliability.config'
 
 export default defineConfig({
   ...base,
-  testMatch: ['**/full-reliability.pw.ts', '**/book-actions-quality.pw.ts'],
+  testMatch: ['**/full-reliability.pw.ts', '**/book-actions-quality.pw.ts', '**/home-startup.pw.ts'],
   reporter: [['list']],
   use: {...base.use, viewport: {width: 390, height: 844}},
   projects: [

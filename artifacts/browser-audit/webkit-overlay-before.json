@@ -1,0 +1,505 @@
+[
+  {
+    "path": "/",
+    "recovery": {
+      "assetStatus": 200,
+      "overlayCount": 1
+    },
+    "status": 200,
+    "elapsed": 3499,
+    "finalPath": "/",
+    "errors": [],
+    "failed": [],
+    "hydrated": "true",
+    "overflow": false,
+    "text": "ArabicWithM\nLearn Arabic through cartoons and books\nFeatured Show 1 of 3: Naruto\n\nFEATURED\n\nNaruto\nPlay\nEpisodes\nFeatured Show 1 of 3: Naruto\n\nFEATURED\n\nArcane\nPlay\nEpisodes\nFeatured Show 1 of 3: Naruto\n\nFEATURED\n\nBreaking Bad\nPlay\nEpisodes\nLatest Ep",
+    "navigation": [
+      {
+        "ttfb": 278,
+        "dom": 503
+      }
+    ],
+    "trace": [
+      {
+        "stage": "document-start",
+        "at": 436
+      },
+      {
+        "stage": "inline-recovery-loaded",
+        "at": 436
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 437,
+        "asset": "/_next/static/chunks/DJsGoHlj.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 437,
+        "asset": "/_next/static/chunks/1QuWOstI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 437,
+        "asset": "/_next/static/chunks/Bo_8bNSI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 437,
+        "asset": "/_next/static/chunks/B1b49RVE.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 441,
+        "asset": "/_next/static/chunks/CuTLgTH1.js"
+      },
+      {
+        "stage": "html-complete",
+        "at": 502
+      },
+      {
+        "stage": "react-start",
+        "at": 673
+      },
+      {
+        "stage": "hydration-start",
+        "at": 694
+      },
+      {
+        "stage": "pageshow",
+        "at": 919
+      },
+      {
+        "stage": "hydration-complete",
+        "at": 1027
+      },
+      {
+        "stage": "auth-start",
+        "at": 1028
+      },
+      {
+        "stage": "auth-complete",
+        "at": 1042
+      },
+      {
+        "stage": "homepage-ready",
+        "at": 1479
+      },
+      {
+        "stage": "module-error",
+        "at": 3277,
+        "asset": "/_next/static/chunks/DJsGoHlj.js"
+      },
+      {
+        "stage": "application-chunk-failed",
+        "at": 3277,
+        "asset": "/_next/static/chunks/DJsGoHlj.js"
+      }
+    ]
+  },
+  {
+    "path": "/books",
+    "status": 200,
+    "elapsed": 2908,
+    "finalPath": "/books",
+    "errors": [],
+    "failed": [],
+    "hydrated": "true",
+    "overflow": false,
+    "text": "ArabicWithM\nBrowse by level:\nA1\nB1\nB2\nC1\n​\nRead\nListen\nFilters\nAll Books\n\n99 Souls\n\nA Debt of Silence\n\nA Secret in Amman\n\nAdvanced Morphology\n\nBetween People & Days\n\nBlackwood Manor\n\nBolder Deeds\n\nExoria\n\nHalf of The Water\n\nLayla & the Shadow\n\nLord o",
+    "navigation": [
+      {
+        "ttfb": 158,
+        "dom": 299
+      }
+    ],
+    "trace": [
+      {
+        "stage": "document-start",
+        "at": 258
+      },
+      {
+        "stage": "inline-recovery-loaded",
+        "at": 258
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 259,
+        "asset": "/_next/static/chunks/DJsGoHlj.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 259,
+        "asset": "/_next/static/chunks/1QuWOstI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 259,
+        "asset": "/_next/static/chunks/Bo_8bNSI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 259,
+        "asset": "/_next/static/chunks/B1b49RVE.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 264,
+        "asset": "/_next/static/chunks/CuTLgTH1.js"
+      },
+      {
+        "stage": "html-complete",
+        "at": 299
+      },
+      {
+        "stage": "react-start",
+        "at": 472
+      },
+      {
+        "stage": "pageshow",
+        "at": 639
+      },
+      {
+        "stage": "hydration-start",
+        "at": 660
+      },
+      {
+        "stage": "hydration-complete",
+        "at": 856
+      },
+      {
+        "stage": "auth-start",
+        "at": 858
+      },
+      {
+        "stage": "auth-complete",
+        "at": 872
+      }
+    ]
+  },
+  {
+    "path": "/cartoons",
+    "status": 200,
+    "elapsed": 2912,
+    "finalPath": "/cartoons",
+    "errors": [],
+    "failed": [],
+    "hydrated": "true",
+    "overflow": false,
+    "text": "ArabicWithM\nArabic cartoons\nEpisodes\nShows\n​\nFilters\n\nThe Neighbour\n\nJulaibib\n\nSaffānah bint Ḥātim\n\nDriving Test\n\nAre We Ready?\n\nThe New Graduates\n\nThe Yougest Sister\n\nAang and The Guru\n\nThe Only One Who Failed\n\nIt's all just chance.\n\nRoku's Advice\n\n",
+    "navigation": [
+      {
+        "ttfb": 156,
+        "dom": 410
+      }
+    ],
+    "trace": [
+      {
+        "stage": "document-start",
+        "at": 216
+      },
+      {
+        "stage": "inline-recovery-loaded",
+        "at": 216
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 216,
+        "asset": "/_next/static/chunks/DJsGoHlj.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 216,
+        "asset": "/_next/static/chunks/1QuWOstI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 216,
+        "asset": "/_next/static/chunks/Bo_8bNSI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 216,
+        "asset": "/_next/static/chunks/B1b49RVE.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 220,
+        "asset": "/_next/static/chunks/CuTLgTH1.js"
+      },
+      {
+        "stage": "html-complete",
+        "at": 410
+      },
+      {
+        "stage": "react-start",
+        "at": 487
+      },
+      {
+        "stage": "hydration-start",
+        "at": 547
+      },
+      {
+        "stage": "pageshow",
+        "at": 810
+      },
+      {
+        "stage": "hydration-complete",
+        "at": 867
+      },
+      {
+        "stage": "auth-start",
+        "at": 869
+      },
+      {
+        "stage": "auth-complete",
+        "at": 883
+      }
+    ]
+  },
+  {
+    "path": "/explore?view=foryou",
+    "status": 200,
+    "elapsed": 2616,
+    "finalPath": "/explore",
+    "errors": [],
+    "failed": [],
+    "hydrated": "true",
+    "overflow": false,
+    "text": "ArabicWithM\n\n57%\n\nFor You\nExplore\nWatch\nRead\nLearn",
+    "navigation": [
+      {
+        "ttfb": 84,
+        "dom": 141
+      }
+    ],
+    "trace": [
+      {
+        "stage": "document-start",
+        "at": 135
+      },
+      {
+        "stage": "inline-recovery-loaded",
+        "at": 135
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 135,
+        "asset": "/_next/static/chunks/DJsGoHlj.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 136,
+        "asset": "/_next/static/chunks/1QuWOstI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 136,
+        "asset": "/_next/static/chunks/Bo_8bNSI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 136,
+        "asset": "/_next/static/chunks/B1b49RVE.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 139,
+        "asset": "/_next/static/chunks/CuTLgTH1.js"
+      },
+      {
+        "stage": "html-complete",
+        "at": 141
+      },
+      {
+        "stage": "pageshow",
+        "at": 319
+      },
+      {
+        "stage": "react-start",
+        "at": 378
+      },
+      {
+        "stage": "hydration-start",
+        "at": 422
+      },
+      {
+        "stage": "hydration-complete",
+        "at": 585
+      },
+      {
+        "stage": "auth-start",
+        "at": 587
+      },
+      {
+        "stage": "auth-complete",
+        "at": 601
+      }
+    ]
+  },
+  {
+    "path": "/learn",
+    "status": 200,
+    "elapsed": 2803,
+    "finalPath": "/learn",
+    "errors": [],
+    "failed": [],
+    "hydrated": "true",
+    "overflow": false,
+    "text": "ArabicWithM\nA little Arabic, every day\n\nChoose an activity and start practising at your own pace.\n\nWord Search\n\nFind hidden Arabic words and build your vocabulary.\n\nStart\nMemory Practice\n\nRevise vocabulary from a random episode or short.\n\nStart\nWord ",
+    "navigation": [
+      {
+        "ttfb": 168,
+        "dom": 215
+      }
+    ],
+    "trace": [
+      {
+        "stage": "document-start",
+        "at": 209
+      },
+      {
+        "stage": "inline-recovery-loaded",
+        "at": 209
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 210,
+        "asset": "/_next/static/chunks/DJsGoHlj.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 210,
+        "asset": "/_next/static/chunks/1QuWOstI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 210,
+        "asset": "/_next/static/chunks/Bo_8bNSI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 210,
+        "asset": "/_next/static/chunks/B1b49RVE.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 214,
+        "asset": "/_next/static/chunks/CuTLgTH1.js"
+      },
+      {
+        "stage": "html-complete",
+        "at": 215
+      },
+      {
+        "stage": "pageshow",
+        "at": 381
+      },
+      {
+        "stage": "react-start",
+        "at": 418
+      },
+      {
+        "stage": "hydration-start",
+        "at": 482
+      },
+      {
+        "stage": "hydration-complete",
+        "at": 740
+      },
+      {
+        "stage": "auth-start",
+        "at": 743
+      },
+      {
+        "stage": "auth-complete",
+        "at": 763
+      }
+    ]
+  },
+  {
+    "path": "/profile",
+    "status": 200,
+    "elapsed": 2660,
+    "finalPath": "/profile",
+    "errors": [],
+    "failed": [],
+    "hydrated": "true",
+    "overflow": false,
+    "text": "ArabicWithM\nMy Profile\n\nSign in to view your learning profile.\n\nSign in",
+    "navigation": [
+      {
+        "ttfb": 95,
+        "dom": 135
+      }
+    ],
+    "trace": [
+      {
+        "stage": "document-start",
+        "at": 130
+      },
+      {
+        "stage": "inline-recovery-loaded",
+        "at": 130
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 131,
+        "asset": "/_next/static/chunks/DJsGoHlj.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 131,
+        "asset": "/_next/static/chunks/1QuWOstI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 131,
+        "asset": "/_next/static/chunks/Bo_8bNSI.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 131,
+        "asset": "/_next/static/chunks/B1b49RVE.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 134,
+        "asset": "/_next/static/chunks/CuTLgTH1.js"
+      },
+      {
+        "stage": "entry-module-requested",
+        "at": 134,
+        "asset": "/_next/static/chunks/CuTLgTH1.js"
+      },
+      {
+        "stage": "html-complete",
+        "at": 135
+      },
+      {
+        "stage": "pageshow",
+        "at": 327
+      },
+      {
+        "stage": "react-start",
+        "at": 396
+      },
+      {
+        "stage": "hydration-start",
+        "at": 426
+      },
+      {
+        "stage": "hydration-complete",
+        "at": 619
+      },
+      {
+        "stage": "auth-start",
+        "at": 622
+      },
+      {
+        "stage": "auth-complete",
+        "at": 631
+      }
+    ]
+  }
+]

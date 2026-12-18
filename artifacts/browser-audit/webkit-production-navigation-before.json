@@ -1,0 +1,177 @@
+[
+  {
+    "width": 390,
+    "status": "PASS",
+    "errors": [],
+    "assetFailures": [
+      {
+        "stage": "/cartoons",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/CDnDH-cE.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/CIAXJqY6.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/BjZqtSGI.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/C4LgU6OS.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/DjrgzQw3.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/CqLGT8yf.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/jVGc81Q6.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/DlQkNNCx.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "status": "PASS",
+    "errors": [],
+    "assetFailures": [
+      {
+        "stage": "/books",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/DLt0QwpP.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/cartoons",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/DLt0QwpP.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/DlQkNNCx.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/C4LgU6OS.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/CIAXJqY6.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/DjrgzQw3.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/BjZqtSGI.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/CqLGT8yf.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "status": "PASS",
+    "errors": [],
+    "assetFailures": [
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/CIAXJqY6.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/BjZqtSGI.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/DlQkNNCx.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/C4LgU6OS.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/DjrgzQw3.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      },
+      {
+        "stage": "/explore",
+        "url": "https://www.arabicwithm.com/_next/static/chunks/CqLGT8yf.js",
+        "error": {
+          "errorText": "Load request cancelled"
+        }
+      }
+    ]
+  }
+]
