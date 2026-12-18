@@ -24,19 +24,20 @@ const accountSettings = await api(`/accounts/${account}/workers/account-settings
 console.log(JSON.stringify({accountUsageModel: accountSettings?.result?.default_usage_model ?? null}));
 const subscriptions = await api(`/accounts/${account}/subscriptions`);
 console.log(JSON.stringify({subscriptionProducts: subscriptions?.result?.map(row => ({product: row.rate_plan?.public_name ?? row.rate_plan?.id, state: row.state})) ?? null}));
-for (const routeFamily of ['/books', '/cartoons', '/explore', '/learn', '/profile', '/api/', '/auth/']) {
+const resourceStart = new Date(Date.now() - 86400000).toISOString();
+for (const routeFamily of ['all', '/books', '/cartoons', '/explore', '/learn', '/profile', '/api/', '/auth/']) {
   const routeTelemetry = await api(`/accounts/${account}/workers/observability/telemetry/query`, {
     queryId: 'awm-resource-route-read-only', dry: true, view: 'calculations',
-    timeframe: {from: Date.parse(historicalStart), to: Date.parse(end)}, ignoreSeries: true,
+    timeframe: {from: Date.parse(resourceStart), to: Date.parse(end)}, ignoreSeries: true,
     parameters: {
       filterCombination: 'and',
       filters: [
         {key: '$workers.scriptName', operation: 'eq', type: 'string', value: 'arabicwithm'},
-        {key: '$metadata.trigger', operation: 'includes', type: 'string', value: routeFamily},
+        ...(routeFamily === 'all' ? [] : [{key: '$metadata.trigger', operation: 'includes', type: 'string', value: routeFamily}]),
       ],
       calculations: [{operator: 'count', alias: 'invocations'}, {key: '$workers.cpuTimeMs', keyType: 'number', operator: 'p99', alias: 'cpuP99Ms'}],
       groupBys: [{type: 'string', value: '$workers.outcome'}], limit: 20,
     },
   });
-  console.log(JSON.stringify({routeFamily, calculations: routeTelemetry?.result?.calculations?.map(({alias, aggregates}) => ({alias, aggregates})) ?? null}));
+  console.log(JSON.stringify({resourceWindow: {start: resourceStart, end}, routeFamily, calculations: routeTelemetry?.result?.calculations?.map(({alias, aggregates}) => ({alias, aggregates})) ?? null}));
 }
