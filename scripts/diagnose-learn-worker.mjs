@@ -3,7 +3,7 @@ const token=process.env.CLOUDFLARE_API_TOKEN, account=process.env.CLOUDFLARE_ACC
 if(!token||!account){console.log('Cloudflare telemetry unavailable: missing existing CI credentials.');process.exit(0)}
 async function api(path,body){const r=await fetch('https://api.cloudflare.com/client/v4'+path,{method:body?'POST':'GET',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});const d=await r.json();if(!r.ok||d.success===false||d.errors?.length){console.log(JSON.stringify({available:false,http:r.status,codes:d.errors?.map(e=>e.code)}));return null}return d}
 const settings=await api(`/accounts/${account}/workers/scripts/arabicwithm/settings`);
-console.log(JSON.stringify({limits:settings?.result?.limits,observability:settings?.result?.observability}));
+console.log(JSON.stringify({checkedAt:new Date().toISOString(),hasExplicitCpuLimit:Number.isFinite(settings?.result?.limits?.cpu_ms),limits:settings?.result?.limits,observability:settings?.result?.observability}));
 const deploymentResult=await api(`/accounts/${account}/workers/scripts/arabicwithm/deployments`);
 const deploymentRows=deploymentResult?.result?.deployments??[];
 console.log(JSON.stringify({activeDeployments:deploymentRows.slice(0,1).map(({created_on,versions})=>({created_on,versions}))}));
