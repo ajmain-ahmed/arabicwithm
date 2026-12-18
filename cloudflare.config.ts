@@ -5,9 +5,6 @@ export default defineConfig({
     name: "arabicwithm",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-12",
-    // SSR requests exceeded the implicit 10ms allowance in production telemetry.
-    // Make the standard HTTP CPU budget explicit; this does not change the plan.
-    limits: { cpuMs: 30_000 },
     /* Keep the site off workers.dev: the *.workers.dev hostname is not on our
        zone, so zone-level WAF/bot/rate rules do not apply there — scrapers
        could bypass them entirely. */

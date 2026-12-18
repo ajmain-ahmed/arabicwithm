@@ -1,0 +1,628 @@
+{
+  "run": "https://github.com/ajmain-ahmed/arabicwithm/actions/runs/50402785970",
+  "records": [
+    {
+      "checkedAt": "2026-12-18T22:35:17.123Z",
+      "hasExplicitCpuLimit": false,
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "redact_query_string": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "persist": true,
+          "invocation_logs": true
+        },
+        "traces": {
+          "enabled": false,
+          "persist": true,
+          "head_sampling_rate": 1
+        }
+      }
+    },
+    {
+      "activeDeployments": [
+        {
+          "created_on": "2026-12-18T17:22:07.158772Z",
+          "versions": [
+            {
+              "version_id": "9c2d8344-0644-4803-83b0-8c50bb4d4059",
+              "percentage": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "historicalWindow": {
+        "start": "2026-12-18T21:35:18.173Z",
+        "end": "2026-12-18T22:35:17.418Z"
+      },
+      "historicalWorkerMetrics": [
+        {
+          "dimensions": {
+            "status": "success"
+          },
+          "quantiles": {
+            "cpuTimeP50": 20447,
+            "cpuTimeP99": 378879,
+            "memoryUsageBytesP50": 28213464,
+            "memoryUsageBytesP99": 43698520
+          },
+          "sum": {
+            "errors": 0,
+            "requests": 243,
+            "subrequests": 878
+          }
+        }
+      ],
+      "note": "Last-hour Worker-wide samples can include previous deployments. CPU quantiles are microseconds, memory quantiles are bytes."
+    },
+    {
+      "window": {
+        "start": "2026-12-18T21:35:17.418Z",
+        "end": "2026-12-18T22:35:17.418Z"
+      },
+      "workerMetrics": [
+        {
+          "dimensions": {
+            "status": "success"
+          },
+          "quantiles": {
+            "cpuTimeP50": 20344,
+            "cpuTimeP99": 378879,
+            "memoryUsageBytesP50": 28194068,
+            "memoryUsageBytesP99": 43698520
+          },
+          "sum": {
+            "errors": 0,
+            "requests": 241,
+            "subrequests": 878
+          }
+        }
+      ],
+      "note": "Worker-wide sampled aggregates, not Learn-only measurements. CPU units are microseconds. Memory quantiles describe shared isolate usage in bytes."
+    },
+    {
+      "resourceWindow": {
+        "start": "2026-12-17T22:35:20.144Z",
+        "end": "2026-12-18T22:35:17.418Z"
+      },
+      "routeFamily": "all",
+      "calculations": [
+        {
+          "alias": "invocations",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 1617,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 1617
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "exceededCpu"
+                }
+              ],
+              "groupKey": "exceededCpu",
+              "value": 121,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 121
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "canceled"
+                }
+              ],
+              "groupKey": "canceled",
+              "value": 32,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 32
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "exception"
+                }
+              ],
+              "groupKey": "exception",
+              "value": 8,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 8
+            }
+          ]
+        },
+        {
+          "alias": "cpuP99Ms",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 505,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 1617
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "exceededCpu"
+                }
+              ],
+              "groupKey": "exceededCpu",
+              "value": 11,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 121
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "canceled"
+                }
+              ],
+              "groupKey": "canceled",
+              "value": 482,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 32
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "exception"
+                }
+              ],
+              "groupKey": "exception",
+              "value": 10,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceWindow": {
+        "start": "2026-12-17T22:35:20.144Z",
+        "end": "2026-12-18T22:35:17.418Z"
+      },
+      "routeFamily": "/books",
+      "calculations": [
+        {
+          "alias": "invocations",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 260,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 260
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "exception"
+                }
+              ],
+              "groupKey": "exception",
+              "value": 8,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 8
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "exceededCpu"
+                }
+              ],
+              "groupKey": "exceededCpu",
+              "value": 4,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 4
+            }
+          ]
+        },
+        {
+          "alias": "cpuP99Ms",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 242,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 260
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "exception"
+                }
+              ],
+              "groupKey": "exception",
+              "value": 10,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 8
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "exceededCpu"
+                }
+              ],
+              "groupKey": "exceededCpu",
+              "value": 11,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceWindow": {
+        "start": "2026-12-17T22:35:20.144Z",
+        "end": "2026-12-18T22:35:17.418Z"
+      },
+      "routeFamily": "/cartoons",
+      "calculations": [
+        {
+          "alias": "invocations",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 165,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 165
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "exceededCpu"
+                }
+              ],
+              "groupKey": "exceededCpu",
+              "value": 8,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 8
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "canceled"
+                }
+              ],
+              "groupKey": "canceled",
+              "value": 2,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 2
+            }
+          ]
+        },
+        {
+          "alias": "cpuP99Ms",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 811,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 165
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "exceededCpu"
+                }
+              ],
+              "groupKey": "exceededCpu",
+              "value": 10,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 8
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "canceled"
+                }
+              ],
+              "groupKey": "canceled",
+              "value": 364,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceWindow": {
+        "start": "2026-12-17T22:35:20.144Z",
+        "end": "2026-12-18T22:35:17.418Z"
+      },
+      "routeFamily": "/explore",
+      "calculations": [
+        {
+          "alias": "invocations",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 66,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 66
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "canceled"
+                }
+              ],
+              "groupKey": "canceled",
+              "value": 15,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 15
+            }
+          ]
+        },
+        {
+          "alias": "cpuP99Ms",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 402,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 66
+            },
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "canceled"
+                }
+              ],
+              "groupKey": "canceled",
+              "value": 38,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceWindow": {
+        "start": "2026-12-17T22:35:20.144Z",
+        "end": "2026-12-18T22:35:17.418Z"
+      },
+      "routeFamily": "/learn",
+      "calculations": [
+        {
+          "alias": "invocations",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 38,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 38
+            }
+          ]
+        },
+        {
+          "alias": "cpuP99Ms",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 542,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 38
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceWindow": {
+        "start": "2026-12-17T22:35:20.144Z",
+        "end": "2026-12-18T22:35:17.418Z"
+      },
+      "routeFamily": "/profile",
+      "calculations": [
+        {
+          "alias": "invocations",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 17,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 17
+            }
+          ]
+        },
+        {
+          "alias": "cpuP99Ms",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 193,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 17
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceWindow": {
+        "start": "2026-12-17T22:35:20.144Z",
+        "end": "2026-12-18T22:35:17.418Z"
+      },
+      "routeFamily": "/api/",
+      "calculations": [
+        {
+          "alias": "invocations",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 1,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 1
+            }
+          ]
+        },
+        {
+          "alias": "cpuP99Ms",
+          "aggregates": [
+            {
+              "groups": [
+                {
+                  "key": "$workers.outcome",
+                  "value": "ok"
+                }
+              ],
+              "groupKey": "ok",
+              "value": 17,
+              "interval": 1,
+              "sampleInterval": 1,
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceWindow": {
+        "start": "2026-12-17T22:35:20.144Z",
+        "end": "2026-12-18T22:35:17.418Z"
+      },
+      "routeFamily": "/auth/",
+      "calculations": [
+        {
+          "alias": "invocations",
+          "aggregates": []
+        },
+        {
+          "alias": "cpuP99Ms",
+          "aggregates": []
+        }
+      ]
+    }
+  ]
+}

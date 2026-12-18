@@ -1,0 +1,12 @@
+--- a/cloudflare.config.ts
++++ b/cloudflare.config.ts
+@@ -5,6 +5,9 @@ export default defineConfig({
+     name: "arabicwithm",
+     entrypoint: "vinext/server/fetch-handler",
+     compatibilityDate: "2026-11-12",
++    // Requires an explicitly approved Workers Paid subscription first.
++    // Cloudflare rejected this setting on Free with API error 100328.
++    limits: { cpuMs: 30_000 },
+     /* Keep the site off workers.dev: the *.workers.dev hostname is not on our
+        zone, so zone-level WAF/bot/rate rules do not apply there — scrapers
+        could bypass them entirely. */
