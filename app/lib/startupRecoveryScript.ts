@@ -53,15 +53,19 @@ export const startupRecoveryScript = String.raw`(function () {
   function chunkFailure(message, asset) {
     if (departing) return;
     if (asset && failedAssets.indexOf(asset) < 0) { failedAssets.unshift(asset); failedAssets.length=Math.min(failedAssets.length,24); }
-    failed = true; mark('application-chunk-failed',asset);
-    show('An application update could not load. Getting the current version.');
+    function confirmFailure() {
+      if (departing) return;
+      failed = true; mark('application-chunk-failed',asset);
+      show('An application update could not load. Getting the current version.');
+      retry();
+    }
     // Leave the original error/rejection visible to diagnostics; never preventDefault.
-    if (!asset) { retry(); return; }
+    if (!asset) { confirmFailure(); return; }
     // Resource error events also occur for navigation cancellations. Confirm
     // a missing immutable asset before redirecting an already-rendered page.
     var controller = new AbortController(), limit = window.setTimeout(function () { controller.abort(); },3000);
     window.fetch(asset,{method:'HEAD',cache:'no-store',signal:controller.signal}).then(function (response) {
-      if (response.status === 404 || response.status === 410) retry();
+      if (response.status >= 400) confirmFailure();
     }).catch(function () {}).finally(function () { window.clearTimeout(limit); });
   }
   function chunkMessage(value) { return /ChunkLoadError|Loading chunk|dynamically imported module|Importing a module script failed|Unable to preload CSS/.test(String(value)); }

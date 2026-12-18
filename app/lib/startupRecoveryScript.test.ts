@@ -105,6 +105,7 @@ it('does not redirect a navigation because a prefetch or departing document was 
   state.window.fetch.mockResolvedValue({ status: 200 })
   state.emit('error', missingChunk()); await vi.advanceTimersByTimeAsync(0)
   expect(state.location.replace).not.toHaveBeenCalled()
+  expect(document.getElementById('awm-startup-recovery')).toBeNull()
   state.emit('pagehide'); state.emit('error', missingChunk()); await vi.advanceTimersByTimeAsync(15000)
   expect(state.location.replace).not.toHaveBeenCalled()
 })

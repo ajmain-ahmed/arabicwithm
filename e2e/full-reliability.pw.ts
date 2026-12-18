@@ -5,6 +5,18 @@ const backend = `https://localhost:${process.env.AWM_TEST_BACKEND_PORT ?? '4368'
 const ids = { free:'11111111-1111-4111-8111-111111111111', premium:'22222222-2222-4222-8222-222222222222', admin:'44444444-4444-4444-8444-444444444444' }
 const note = '/grammar/notes/12345678-1234-4123-8123-123456789003'
 const episode = '/cartoons/test-show/clip-0'
+
+test('available startup assets do not leave a recovery overlay after a cancelled resource event', async ({page}) => {
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-awm-hydrated', 'true')
+  const script = page.locator('script[src*="/_next/static/"]').first()
+  const source = await script.getAttribute('src')
+  const checked = page.waitForResponse(response => response.request().method() === 'HEAD' && response.url() === new URL(source!, page.url()).href)
+  await script.evaluate(element => element.dispatchEvent(new Event('error')))
+  expect((await checked).status()).toBe(200)
+  await expect(page.locator('#awm-startup-recovery')).toHaveCount(0)
+  await expect(page.locator('main')).toBeVisible()
+})
 async function account(context: BrowserContext, kind: keyof typeof ids = 'free') {
   const id=ids[kind], expires=Math.floor(Date.now()/1000)+3600, encode=(value:unknown)=>Buffer.from(JSON.stringify(value)).toString('base64url')
   const user={id,aud:'authenticated',role:'authenticated',email:`${kind}@fixture.example`,created_at:'2026-01-01',app_metadata:{provider:'email'},user_metadata:{}}
@@ -58,7 +70,7 @@ for (const width of [390,1440]) test(`every public route direct and refreshed, s
 
 for(const width of [320,375,390,414,430,768,1024,1440]) test(`connected learner flows and hit testing at ${width}`,async({page,context})=>{
   test.setTimeout(150000)
-  await account(context);await page.setViewportSize({width,height:1000});await page.emulateMedia({reducedMotion:'reduce'})
+  await account(context,'admin');await page.setViewportSize({width,height:1000});await page.emulateMedia({reducedMotion:'reduce'})
   const runtime=await observeRuntime(page,test.info().project.name)
   await page.goto('/learn');await page.locator('main a[href="/grammar"]').first().click();await expect(page).toHaveURL('/grammar')
   await expect(page.getByRole('link',{name:'Grammar in Context',exact:true})).toHaveCount(0)
@@ -68,6 +80,7 @@ for(const width of [320,375,390,414,430,768,1024,1440]) test(`connected learner 
   await page.goForward();await expect(page).toHaveURL(/activity=rules/);await page.getByRole('link',{name:'Back to Grammar',exact:true}).click()
   await hit(page.getByRole('button',{name:'Word Type',exact:true}));await expect(page.locator('[data-grammar-question]')).toBeVisible();await page.getByRole('link',{name:'Back to Grammar',exact:true}).click()
   await hit(page.getByRole('button',{name:'Revise the Ten Forms',exact:true}));await hit(page.getByRole('button',{name:'Start',exact:true}));await hit(page.getByRole('button',{name:'Reveal answer',exact:true}));await expect(page.getByRole('button',{name:'Next Form',exact:true})).toBeVisible()
+  await context.clearCookies();await account(context)
   await page.goto('/cartoons?view=shows');await page.locator('main a[href="/cartoons/test-show"]').first().click();await expect(page).toHaveURL('/cartoons/test-show');await page.locator(`main a[href="${episode}"]`).first().click();await healthy(page)
   await expect(page.getByRole('tab',{name:'Grammar Notes',exact:true})).toHaveCount(0)
   await hit(page.getByRole(width<900?'tab':'button',{name:'Settings',exact:true}).filter({visible:true}));await expect(page.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -75,7 +88,7 @@ for(const width of [320,375,390,414,430,768,1024,1440]) test(`connected learner 
   await page.goBack();await expect(page).toHaveURL(episode);await healthy(page);await page.goBack();await expect(page).toHaveURL('/cartoons/test-show');await page.goForward();await expect(page).toHaveURL(episode)
   await page.goto('/books');await page.locator('main a[href="/books/test-book"]').filter({visible:true}).first().click();await page.locator('main a[href="/books/test-book/chapter-1"]').first().click();await expect(page.locator('#reader-content:visible')).toBeVisible()
   const pages=page.getByRole('navigation',{name:'Chapter pages'});await hit(pages.getByRole('button',{name:'Next Page',exact:true}));await hit(pages.getByRole('button',{name:'Previous Page',exact:true}))
-  await hit(page.getByRole('button',{name:'Settings',exact:true}).filter({visible:true}));await page.getByRole('button',{name:'Close reading settings',exact:true}).click()
+  await hit(page.getByRole('button',{name:'Settings',exact:true}).filter({visible:true}));await page.getByRole('button',{name:'Done',exact:true}).click()
   await expect(page.getByRole('dialog')).toHaveCount(0);await expect(pages).toBeVisible()
   await finishChapter(page)
   await page.getByRole('link',{name:'Next Chapter',exact:true}).click();await expect(page).toHaveURL(/\/chapter-6/);await expect(page.getByRole('heading',{name:'Sixth Chapter',exact:true})).toBeVisible()
@@ -134,10 +147,9 @@ for(const width of [390,1440])test(`Explore and For You playback, languages, fil
   const first=await page.locator('[data-for-you-source]').getAttribute('data-for-you-source')
   await hit(page.getByRole('button',{name:'Next video',exact:true}).filter({visible:true}));await expect(page.locator('[data-for-you-source]')).not.toHaveAttribute('data-for-you-source',first!)
   await hit(page.getByRole('button',{name:'Previous video',exact:true}).filter({visible:true}));await expect(page.locator('[data-for-you-source]')).toHaveAttribute('data-for-you-source',first!)
-  await hit(page.getByRole('button',{name:'Settings',exact:true}).filter({visible:true}));await expect(page.getByRole('switch').first()).toBeVisible();await page.keyboard.press('Escape')
-  if(width<900)await hit(page.locator('[data-mobile-language-toggle]').filter({visible:true}))
-  else await hit(page.getByRole('button',{name:'EN',exact:true}))
-  await expect(page.locator('[data-for-you-source]')).toBeVisible();await expect(page.locator('[data-for-you-source] [lang="en"]').filter({visible:true}).first()).toBeVisible()
+  if(width<900)await hit(page.getByRole('button',{name:'More',exact:true}))
+  await hit(page.getByRole('button',{name:'Settings',exact:true}).filter({visible:true}));await expect(page.getByRole('switch').first()).toBeVisible();await page.keyboard.press('Escape');await page.keyboard.press('Escape')
+  await expect(page.locator('[data-for-you-source] [lang=ar]').filter({visible:true}).first()).toBeVisible()
   await hit(page.getByRole('button',{name:'Filter content',exact:true}).filter({visible:true}));await expect(page.getByRole('checkbox',{name:'All groups',exact:true})).toBeVisible();await page.getByRole('button',{name:'Apply',exact:true}).click()
   await page.goBack();await expect(page).toHaveURL('/explore');await expect(page.locator('[data-explore-player="active"]').filter({visible:true}).first()).toBeVisible();await page.goForward();await expect(page).toHaveURL('/explore?view=foryou');await expect(page.locator('[data-for-you-source]')).toBeVisible();await page.reload();await healthy(page)
 })

@@ -17,7 +17,7 @@ for(const width of [320,390,1440])test(`matching book actions, blurb and existin
  const list=actions.getByRole('button',{name:'My List',exact:true})
  if(await list.getAttribute('aria-pressed')==='true')await list.click()
  await expect(list).toHaveAttribute('aria-pressed','false');await list.click();await expect(list).toHaveAttribute('aria-pressed','true')
- await page.reload();await expect(list).toHaveAttribute('aria-pressed','true');await list.click();await expect(list).toHaveAttribute('aria-pressed','false')
+ await expect(list).toBeEnabled();await page.reload();await expect(list).toHaveAttribute('aria-pressed','true');await list.click();await expect(list).toHaveAttribute('aria-pressed','false')
  await actions.getByRole('button',{name:'PDF',exact:true}).click()
  const pdf=page.getByRole('dialog',{name:'Download PDF',exact:true});await expect(pdf).toBeVisible()
  const downloaded=page.waitForEvent('download');await pdf.getByRole('button',{name:'English PDF',exact:true}).click()
