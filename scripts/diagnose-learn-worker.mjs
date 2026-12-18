@@ -18,3 +18,25 @@ console.log(JSON.stringify({window:{start,end},workerMetrics:metrics?.data?.view
 
 const telemetry=await api(`/accounts/${account}/workers/observability/telemetry/query`,{queryId:'awm-learn-read-only',dry:true,view:'calculations',timeframe:{from:Date.parse(start),to:Date.parse(end)},ignoreSeries:true,parameters:{filterCombination:'and',filters:[{key:'$workers.scriptName',operation:'eq',type:'string',value:'arabicwithm'},{key:'$metadata.trigger',operation:'includes',type:'string',value:'/learn'}],calculations:[{operator:'count',alias:'invocations'},{key:'$workers.cpuTimeMs',keyType:'number',operator:'p99',alias:'cpuP99Ms'}],groupBys:[{type:'string',value:'$workers.outcome'}],limit:20}});
 console.log(JSON.stringify({learnCalculations:telemetry?.result?.calculations?.map(({alias,aggregates})=>({alias,aggregates}))??null,statistics:telemetry?.result?.statistics??null}));
+
+// Separate route families without exposing individual request URLs or sessions.
+const accountSettings = await api(`/accounts/${account}/workers/account-settings`);
+console.log(JSON.stringify({accountUsageModel: accountSettings?.result?.default_usage_model ?? null}));
+const subscriptions = await api(`/accounts/${account}/subscriptions`);
+console.log(JSON.stringify({subscriptionProducts: subscriptions?.result?.map(row => ({product: row.rate_plan?.public_name ?? row.rate_plan?.id, state: row.state})) ?? null}));
+for (const routeFamily of ['/books', '/cartoons', '/explore', '/learn', '/profile', '/api/', '/auth/']) {
+  const routeTelemetry = await api(`/accounts/${account}/workers/observability/telemetry/query`, {
+    queryId: 'awm-resource-route-read-only', dry: true, view: 'calculations',
+    timeframe: {from: Date.parse(historicalStart), to: Date.parse(end)}, ignoreSeries: true,
+    parameters: {
+      filterCombination: 'and',
+      filters: [
+        {key: '$workers.scriptName', operation: 'eq', type: 'string', value: 'arabicwithm'},
+        {key: '$metadata.trigger', operation: 'includes', type: 'string', value: routeFamily},
+      ],
+      calculations: [{operator: 'count', alias: 'invocations'}, {key: '$workers.cpuTimeMs', keyType: 'number', operator: 'p99', alias: 'cpuP99Ms'}],
+      groupBys: [{type: 'string', value: '$workers.outcome'}], limit: 20,
+    },
+  });
+  console.log(JSON.stringify({routeFamily, calculations: routeTelemetry?.result?.calculations?.map(({alias, aggregates}) => ({alias, aggregates})) ?? null}));
+}
