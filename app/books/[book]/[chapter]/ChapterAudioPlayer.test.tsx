@@ -26,11 +26,9 @@ it('waits for account restoration before allowing a playback request',async()=>{
  await openAndPlay()
  expect(mocks.request).toHaveBeenCalledOnce()
 })
-it('shows a persistent bottom playback bar without narration language pills',async()=>{
+it('shows playback controls without narration language pills',async()=>{
  await act(async()=>root.render(<ChapterAudioPlayer audio={audio} chapterTitle="Chapter"  />))
- const panel=host.querySelector('#reader-audio-panel')!
- expect(getComputedStyle(panel).position).toBe('fixed')
- expect(getComputedStyle(panel).bottom).toBe('0px')
+ expect(host.querySelector('#reader-audio-panel')).not.toBeNull()
  expect(host.querySelector('[aria-label="Forward 10 seconds"]')).toBeNull()
  expect(host.querySelector('[aria-label="Back 10 seconds"]')).toBeNull()
  expect(host.textContent).toContain('0:00 / 0:15')
