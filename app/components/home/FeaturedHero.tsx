@@ -48,7 +48,7 @@ export function FeaturedShell({ loading = false }: { loading?: boolean }) {
    full-bleed; mobile is a tall card so the whole height of the artwork is
    visible. Deliberately shorter than a streaming billboard so the rows stay
    near the fold. */
-export default function FeaturedHero({ show, episode, featuredImage, featuredPosition, priority=true, loadImage=true, pagination=false, navigation }: FeaturedShow & {priority?:boolean;loadImage?:boolean;pagination?:boolean;navigation?:ReactNode}) {
+export default function FeaturedHero({ show, episode, featuredImage, featuredPosition, priority=true, pagination=false, navigation }: FeaturedShow & {priority?:boolean;pagination?:boolean;navigation?:ReactNode}) {
  const {t:awmT,locale}=useWebsiteLocale()
   return (
     <Box
@@ -75,7 +75,7 @@ export default function FeaturedHero({ show, episode, featuredImage, featuredPos
           boxShadow: 'none',
         }}
       >
-        {loadImage&&<Box
+        <Box
           component="img"
           ref={(image: HTMLImageElement | null) => {
             // A cached/unsupported image can fail before React attaches onError.
@@ -86,11 +86,11 @@ export default function FeaturedHero({ show, episode, featuredImage, featuredPos
           sizes="(max-width: 899px) calc(100vw - 32px), 100vw"
           alt={show.title}
           fetchPriority={priority?"high":"low"}
-          loading={priority?"eager":"lazy"}
+          loading="eager"
           decoding="async"
           onError={event => recoverArtwork(event.currentTarget, show.cover)}
           sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: featuredObjectPosition(featuredPosition) }}
-        />}
+        />
          <Box component={Link} prefetch={false} href={`/cartoons/${encodeURIComponent(show.slug)}`} aria-label={awmT('View {title}',{title:localisedText(locale,show.title,show.titleAr)})} sx={{position:'absolute',inset:0,zIndex:1}} />
         {navigation&&<Box data-featured-mobile-navigation sx={{display:{xs:'block',md:'none'},position:'absolute',top:12,right:12,zIndex:3}}>{navigation}</Box>}
         {/* Legibility: weighted to the left where the text sits. */}

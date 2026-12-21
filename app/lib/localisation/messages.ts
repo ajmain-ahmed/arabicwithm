@@ -2,6 +2,7 @@ import type {WebsiteLocale} from './locale'
 import {learnerMessages} from './learnerMessages'
 import {legalMessages} from './legalMessages'
 import {activityMessages} from './activityMessages'
+import {videoImportMessages} from './videoImportMessages'
 // English message IDs keep authored source labels readable. Namespaces can be
 // introduced per feature without changing the locale/persistence contract.
 export const arabicMessages:Record<string,string>={
@@ -13,7 +14,7 @@ export const arabicMessages:Record<string,string>={
  'Home':'الرئيسية','Explore':'استكشف','Watch':'شاهد','Read':'اقرأ','Learn':'تعلّم',
  'Memory':'الذاكرة','Profile':'الملف الشخصي','Library':'مكتبتي','Settings':'الإعدادات',
  'Grammar':'القواعد','Word Search':'البحث عن الكلمات','Naḥw':'النحو','Ṣarf':'الصرف',
- 'Phrase of the Day':'عبارة اليوم','Featured':'محتوى مميّز','Latest Episodes':'أحدث الحلقات',
+ 'Featured':'محتوى مميّز','Latest Episodes':'أحدث الحلقات',
  'Continue Reading':'تابع القراءة','Search':'بحث','Filter':'تصفية','Filters':'عوامل التصفية',
  'Back':'رجوع','Next':'التالي','Previous':'السابق','Continue':'متابعة','Back to Home':'العودة إلى الرئيسية',
  'Next Activity':'النشاط التالي','Check Answer':'تحقّق من الإجابة','Check answer':'تحقّق من الإجابة',
@@ -92,6 +93,7 @@ export const arabicMessages:Record<string,string>={
  ...learnerMessages,
  ...legalMessages,
  ...activityMessages,
+ ...videoImportMessages,
 }
 const normaliseQuotes=(value:string)=>value.replace(/[‘’]/g,"'").replace(/[“”]/g,'"')
 const normalisedMessages=Object.fromEntries(Object.entries(arabicMessages).map(([key,value])=>[normaliseQuotes(key),value]))

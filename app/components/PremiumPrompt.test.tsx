@@ -21,7 +21,7 @@ it('confirms real membership, derives only current web benefits and routes to th
  await render()
  expect(document.body.textContent).toContain('Your AWM Plus membership is active.')
  const benefits=[...document.querySelectorAll('[role="dialog"] li')].map(el=>el.textContent)
- expect(benefits).toEqual(['Offline books','Audiobooks','Unlimited For You viewing','Unlimited Memory Practice'])
+ expect(benefits).toEqual(['Offline books','Audiobooks','Unlimited For You viewing','Unlimited Memory Practice','AI YouTube transcripts'])
  expect(document.body.textContent).not.toMatch(/Upgrade|Subscribe|Choose Plan|flashcards|Explore|Grammar|Word Search/)
  await act(async()=>button('Go to Profile').click())
  expect(mocks.close).toHaveBeenCalledOnce();expect(mocks.drawerClose).toHaveBeenCalledOnce();expect(mocks.push).toHaveBeenCalledWith('/profile/member')

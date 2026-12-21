@@ -20,10 +20,10 @@ import { MAX_TRANSCRIPT_BYTES, normaliseManualTranscriptJson, serialiseTranscrip
 import {transcriptDatabaseError} from '@/app/lib/transcriptDatabaseError'
 import { MissingTranscriptDuration, parseVideoDuration } from '@/app/lib/transcriptTiming'
 
-export interface TranscriptRow {titleAr?:string;source_language?:SourceLanguage;id:string;youtube_id:string;canonical_url:string;title:string;channel:string|null;thumbnail:string;duration_seconds:number|null;provider:string;status:string;translation_status:string;searchable:boolean;explore_published?:boolean;created_at:string;updated_at:string;error_code:string|null;website_generation?:boolean;group_id?:string|null;draft_id?:string;draft_version?:string;source_origin?:string;has_saved_transcript?:boolean;can_edit?:boolean;enrichment_retry_kind?:'legacy'|'terminal'|null}
+export interface TranscriptRow {titleAr?:string;source_language?:SourceLanguage;id:string;youtube_id:string;canonical_url:string;title:string;channel:string|null;thumbnail:string;duration_seconds:number|null;provider:string;status:string;translation_status:string;searchable:boolean;explore_published?:boolean;created_at:string;updated_at:string;error_code:string|null;quality_notes?:string[];website_generation?:boolean;group_id?:string|null;draft_id?:string;draft_version?:string;source_origin?:string;has_saved_transcript?:boolean;can_edit?:boolean;enrichment_retry_kind?:'legacy'|'terminal'|null}
 export interface TranscriptSegment {id:number;position:number;original_text:string;english_text:string|null;start_seconds:number;end_seconds:number|null;start_ms?:number;end_ms?:number|null;canonical_paragraph?:Json|null;tokens?:import('@/app/lib/forYou').ForYouToken[];translation?:string|null}
 export interface TranscriptHit {segment_id:number;transcript_id:string;youtube_id:string;title:string;channel:string|null;thumbnail:string;start_seconds:number;end_seconds:number|null;original_text:string;english_text:string|null;matched_surfaces:string[];match_type:string;match_rank:number;previous_text:string|null;next_text:string|null}
-const columns='id,youtube_id,canonical_url,title,channel,thumbnail,duration_seconds,provider,status,translation_status,searchable,explore_published,created_at,updated_at,error_code,source_language:raw_transcript->>source_language'
+const columns='id,youtube_id,canonical_url,title,channel,thumbnail,duration_seconds,provider,status,translation_status,searchable,explore_published,created_at,updated_at,error_code,quality_notes,source_language:raw_transcript->>source_language'
 function missingGenerationColumn(error:{code?:string;message:string}|null):boolean{return Boolean(error&&['42703','PGRST204'].includes(error.code??'')&&error.message.includes('website_generation'))}
 async function adminIdentity():Promise<string> {const access=await getAuthenticatedAccess();if(!access?.admin) throw new Error('Forbidden');return access.userId}
 async function englishManualGroup(groupId:string|null|undefined):Promise<boolean>{
@@ -246,12 +246,20 @@ export async function searchTranscriptWord(word:string,after=0,rank=0):Promise<T
   if(error)throw new Error('Unable to search the shared transcript library.')
   return data as unknown as TranscriptHit[]
 }
-async function loadTranscript(id:string,after=-1,seconds?:number,admin=false):Promise<{video:TranscriptRow;segments:TranscriptSegment[]}|null> {
+type TranscriptReadMode='public'|'admin'|'owner'
+async function loadTranscript(id:string,after=-1,seconds?:number,mode:TranscriptReadMode='public',ownerId?:string):Promise<{video:TranscriptRow;segments:TranscriptSegment[]}|null> {
   z.string().uuid().parse(id);z.number().int().min(-1).parse(after)
   if(seconds!==undefined)z.number().finite().min(0).max(43200).parse(seconds)
+  if(mode==='owner'){
+   if(!ownerId)return null
+   const {data:membership,error:membershipError}=await serviceClient.from('user_video_library').select('transcript_id').eq('user_id',ownerId).eq('transcript_id',id).maybeSingle()
+   if(membershipError){console.error('[transcript ownership]',membershipError);throw new Error('Unable to verify transcript access.')}
+   if(!membership)return null
+  }
   // Service reads always explicitly enforce the existing public corpus boundary.
   let lookup=serviceClient.from('youtube_transcripts').select(columns).eq('id',id)
-  if(!admin)lookup=lookup.eq('status','ready').eq('searchable',true)
+  if(mode==='public')lookup=lookup.eq('status','ready').eq('searchable',true)
+  if(mode==='owner')lookup=lookup.eq('status','ready')
   const {data:video,error}=await lookup.maybeSingle()
   if(error){console.error('[transcript lookup]',error);throw new Error('Unable to load transcript.')}
   if(!video)return null
@@ -266,13 +274,24 @@ async function loadTranscript(id:string,after=-1,seconds?:number,admin=false):Pr
   let rawContent:unknown[]=[]
   if(language==='en'){
    let rawQuery=serviceClient.from('youtube_transcripts').select('raw_transcript').eq('id',id)
-   if(!admin)rawQuery=rawQuery.eq('status','ready').eq('searchable',true)
+   if(mode==='public')rawQuery=rawQuery.eq('status','ready').eq('searchable',true)
+   if(mode==='owner')rawQuery=rawQuery.eq('status','ready')
    const {data:source,error:rawError}=await rawQuery.maybeSingle()
    if(rawError||!source){console.error('[transcript English source]',rawError);throw new Error('Unable to load English transcript source.')}
    const raw=source.raw_transcript;rawContent=raw&&typeof raw==='object'&&!Array.isArray(raw)&&Array.isArray(raw.content)?raw.content:[]
   }
   const [localisedVideo]=await enrichEligibleMetadata('transcript',[video])
-  return {video:{...localisedVideo,source_language:language},segments:(segments??[]).map(segment=>({...(language==='en'?{tokens:forYouTokens(segment.canonical_paragraph,rawContent[segment.position]),translation:segment.canonical_paragraph&&typeof segment.canonical_paragraph==='object'&&!Array.isArray(segment.canonical_paragraph)&&typeof segment.canonical_paragraph.translation==='string'?segment.canonical_paragraph.translation:((rawContent[segment.position] as {translation?:string;english?:string}|undefined)?.translation??(rawContent[segment.position] as {english?:string}|undefined)?.english??null)}:{}),id:segment.id,position:segment.position,original_text:segment.original_text,english_text:segment.english_text,start_seconds:segment.start_seconds,end_seconds:segment.end_seconds,start_ms:segment.start_ms??Math.round(segment.start_seconds*1000),end_ms:segment.end_seconds===null?null:segment.end_ms??Math.round(segment.end_seconds*1000)}))}
+  return {video:{...localisedVideo,source_language:language},segments:(segments??[]).map(segment=>{
+   const source=rawContent[segment.position] as {translation?:string;english?:string}|undefined
+   const canonicalTranslation=segment.canonical_paragraph&&typeof segment.canonical_paragraph==='object'&&!Array.isArray(segment.canonical_paragraph)&&typeof segment.canonical_paragraph.translation==='string'?segment.canonical_paragraph.translation:null
+   return {
+    id:segment.id,position:segment.position,original_text:segment.original_text,english_text:segment.english_text,
+    start_seconds:segment.start_seconds,end_seconds:segment.end_seconds,start_ms:segment.start_ms??Math.round(segment.start_seconds*1000),end_ms:segment.end_seconds===null?null:segment.end_ms??Math.round(segment.end_seconds*1000),
+    canonical_paragraph:segment.canonical_paragraph,
+    tokens:forYouTokens(segment.canonical_paragraph,language==='en'?source:segment),
+    translation:language==='en'?canonicalTranslation??source?.translation??source?.english??null:segment.english_text,
+   }
+  })}
 }
 export async function importAdminManualTranscriptResult(input: Parameters<typeof importAdminManualTranscript>[0]): Promise<{ok:true;id:string;enrichment:ManualEnrichmentStatus}|{ok:false;error:string}> {
   try { return {ok:true,...await importManualSource(input)} }
@@ -289,7 +308,12 @@ export async function fetchPublicTranscriptSitemap(): Promise<Array<{id:string;u
  return rows
 }
 export async function loadPublicTranscript(id:string,after=-1,seconds?:number){return loadTranscript(id,after,seconds)}
-export async function loadAdminTranscript(id:string,after=-1,seconds?:number){await guardAdmin();return loadTranscript(id,after,seconds,true)}
+export async function loadAdminTranscript(id:string,after=-1,seconds?:number){await guardAdmin();return loadTranscript(id,after,seconds,'admin')}
+export async function loadUserTranscript(id:string,after=-1,seconds?:number){
+ const access=await getAuthenticatedAccess()
+ if(!access)return null
+ return loadTranscript(id,after,seconds,'owner',access.userId)
+}
 
 /** Export every stored segment, independently of the viewer's 100-row window. */
 export async function downloadAdminTranscriptJson(id: string): Promise<{ filename: string; json: string; updatedAt: string; durationSeconds: number | null; title: string; channel: string | null; searchable: boolean; explorePublished: boolean; youtubeId:string;groupId:string|null;sourceLanguage?:SourceLanguage }> {

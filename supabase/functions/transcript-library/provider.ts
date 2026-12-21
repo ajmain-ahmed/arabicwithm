@@ -25,6 +25,7 @@ export class ProviderError extends Error {
     public code: string,
     public uncertain = false,
     public terminal = false,
+    public diagnostic?: Record<string, unknown>,
   ) {
     super(code);
   }
@@ -179,4 +180,3 @@ export class SupadataTranscriptProvider implements TranscriptProvider {
     return result.raw;
   }
 }
-

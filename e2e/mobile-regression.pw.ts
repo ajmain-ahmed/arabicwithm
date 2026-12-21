@@ -179,7 +179,7 @@ test('premium audio plays inline and survives reading modes, settings, scrolling
   await page.getByRole('button', { name: 'Close reading settings', exact: true }).click()
   expect(await sameMedia()).toBe(true)
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  await expect(page.getByRole('dialog')).toContainText('Reading settings')
+  await expect(page.getByRole('dialog')).toContainText('General settings')
   await page.getByRole('button', { name: 'Modern', exact: true }).click()
   await page.getByRole('slider', { name: 'Book text size' }).focus()
   await page.keyboard.press('ArrowRight')

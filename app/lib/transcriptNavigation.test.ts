@@ -5,6 +5,8 @@ describe('transcript route origins and timestamps',()=>{
     expect(transcriptReturn('admin').href).toBe('/admin/transcripts')
     expect(transcriptReturn('explore').href).toBe('/explore')
     expect(transcriptReturn('search').href).toBe('/explore')
+    expect(transcriptReturn('imports')).toEqual({ href: '/imports', label: 'Back to My Imports' })
+    expect(transcriptOrigin('imports')).toBe('imports')
   })
   it('rejects arbitrary return destinations',()=>{
     expect(transcriptOrigin('https://example.com')).toBe('search')

@@ -30,6 +30,57 @@ test.beforeEach(async ({ page, request, browserName }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
 })
 
+for (const width of [390, 768]) test(`mobile language footer and navbar padding at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 })
+  await page.goto('/books')
+  const toolbar = page.locator('[data-site-toolbar]')
+  const expectedPadding = width < 600 ? 4 : 8
+  await expect(toolbar).toHaveCSS('padding-top', `${expectedPadding}px`)
+  await expect(toolbar).toHaveCSS('padding-bottom', `${expectedPadding}px`)
+  await page.getByRole('button', { name: 'Open menu', exact: true }).click()
+  const drawer = page.getByRole('dialog', { name: 'Site navigation', exact: true })
+  const footer = drawer.locator('[data-mobile-language-footer]')
+  const language = footer.getByRole('button', { name: 'Website language', exact: true })
+  await expect(language).toBeVisible()
+  await expect(drawer.locator('[data-mobile-menu-controls] [data-language-indicator]')).toHaveCount(0)
+  const drawerBox = (await drawer.boundingBox())!, footerBox = (await footer.boundingBox())!, languageBox = (await language.boundingBox())!
+  expect(footerBox.y + footerBox.height).toBeCloseTo(drawerBox.y + drawerBox.height, 0)
+  expect(languageBox.x).toBeCloseTo(footerBox.x + 16, 0)
+})
+
+for (const width of [390, 768]) test(`mobile home card levels at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Phrase of the Day', exact: true })).toHaveCount(0)
+  for (const label of ['Latest Episodes', 'Shows']) {
+    const row = page.getByRole('region', { name: label, exact: true })
+    await row.scrollIntoViewIfNeeded()
+    const level = row.locator('[data-level-placement="mobile"]:visible').first()
+    await expect(level).toBeVisible()
+    const card = level.locator('..')
+    const levelBox = (await level.boundingBox())!, cardBox = (await card.boundingBox())!
+    expect(levelBox.y).toBeCloseTo(cardBox.y + 8, 0)
+    expect(levelBox.x + levelBox.width).toBeCloseTo(cardBox.x + cardBox.width - 8, 0)
+    await expect(card.locator('[data-level-placement="desktop"]')).toBeHidden()
+  }
+})
+
+for (const signedIn of [false, true]) test(`shared mobile Quick Actions when signedIn=${signedIn}`, async ({ page, context }) => {
+  if (signedIn) await account(context)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const actions = page.getByRole('navigation', { name: 'Quick Actions', exact: true })
+  await expect(actions.getByRole('link')).toHaveText(['Memory', 'Word Search', 'Explore', 'Watch'])
+  expect(await actions.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(['/memory', '/word-search', '/explore', '/cartoons'])
+})
+
+test('Read catalogue omits Browse by level navigation', async ({ page }) => {
+  await page.goto('/books')
+  await expect(page.getByRole('region', { name: 'All Books', exact: true })).toBeVisible()
+  await expect(page.getByText('Browse by level:', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Browse Arabic books by CEFR level', exact: true })).toHaveCount(0)
+})
+
 for (const width of [320, 375, 390, 414, 430, 768, 1024, 1440]) test(`Featured, Learn and navigation at ${width}`, async ({ page, context }) => {
   await page.setViewportSize({ width, height: 1000 })
   await account(context)
@@ -37,7 +88,7 @@ for (const width of [320, 375, 390, 414, 430, 768, 1024, 1440]) test(`Featured, 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
   await page.reload(); await featured(page)
   if (width < 900) await expect(page.getByRole('navigation', { name: 'Quick Actions' })).toBeVisible()
-  if (width < 600) await expect(page.getByRole('heading', { name: 'Phrase of the Day', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Phrase of the Day', exact: true })).toHaveCount(0)
   const destination = await page.locator('[data-featured-carousel]:visible [data-featured-slide]').first().getByRole('link', { name: /^View / }).getAttribute('href')
   await page.locator('[data-featured-carousel]:visible [data-featured-slide]').first().getByRole('link', { name: /^View / }).click()
   await expect(page).toHaveURL(destination!); await healthy(page)

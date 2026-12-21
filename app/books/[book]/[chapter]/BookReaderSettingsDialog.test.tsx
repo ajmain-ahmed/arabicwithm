@@ -17,7 +17,7 @@ beforeEach(() => {
 })
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.clearAllMocks() })
 
-async function renderDialog() {
+async function renderDialog(overrides: { view?: 'lines' | 'book'; language?: 'ar' | 'en' } = {}) {
   await act(async () => root.render(<BookReaderSettingsDialog
     open
     onClose={() => {}}
@@ -25,9 +25,9 @@ async function renderDialog() {
     onReaderFontChange={() => {}}
     textScale={1}
     onTextScaleChange={() => {}}
-    view="lines"
+    view={overrides.view ?? 'lines'}
     onViewChange={() => {}}
-    language="ar"
+    language={overrides.language ?? 'ar'}
     onLanguageChange={mocks.onLanguageChange}
     audioRate={1}
     onAudioRateChange={mocks.onAudioRateChange}
@@ -39,14 +39,23 @@ async function renderDialog() {
   />))
 }
 
-it('groups narration controls on desktop with speed icons and no restart button', async () => {
+async function selectAudioTab() {
+  const tab = Array.from(document.querySelectorAll<HTMLElement>('[role="tab"]')).find(item => item.textContent === 'Audio settings')!
+  await act(async () => tab.click())
+}
+
+it('groups narration controls in the audio tab with speed icons and no section headings', async () => {
   await renderDialog()
+  expect(document.body.textContent).not.toContain('Reading settings')
+  expect(document.querySelector('.MuiDivider-root')).toBeNull()
+  expect(document.querySelector('[aria-label="Audiobook playback speed"]')).toBeNull()
+  await selectAudioTab()
   expect(document.body.textContent).toContain('Audio settings')
   expect(document.body.textContent).toContain('Narration language')
   expect(document.body.textContent).not.toContain('Word hover help')
   expect(document.body.textContent).not.toContain('Restart chapter')
-  expect(document.querySelector('[data-testid="slower-audio-icon"]')).not.toBeNull()
-  expect(document.querySelector('[data-testid="faster-audio-icon"]')).not.toBeNull()
+  expect(document.querySelector('[data-testid="slower-audio-icon"]')).toBeNull()
+  expect(document.querySelector('[data-testid="faster-audio-icon"]')).toBeNull()
   const slider = document.querySelector('[aria-label="Audiobook playback speed"]')!
   await act(async () => slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })))
   expect(mocks.onAudioRateChange).toHaveBeenCalledWith(0.75)
@@ -56,6 +65,7 @@ it('groups narration controls on desktop with speed icons and no restart button'
 
 it('shows the bilingual narration option with a smooth transition and no close icon', async () => {
   await renderDialog()
+  await selectAudioTab()
   expect(document.querySelector('[aria-label="Close reading settings"]')).toBeNull()
   const button = Array.from(document.querySelectorAll('button')).find(button => button.textContent === 'English + العربية')!
   expect(button.closest('.MuiCollapse-root')).not.toBeNull()
@@ -63,12 +73,13 @@ it('shows the bilingual narration option with a smooth transition and no close i
   expect(mocks.onAudioModeChange).toHaveBeenCalledWith('bilingual')
 })
 
-it('uses separate general and audio tabs on mobile', async () => {
-  mocks.mobile = true
+it.each([false, true])('uses separate general and audio tabs when mobile=%s', async mobile => {
+  mocks.mobile = mobile
   await renderDialog()
+  expect(document.querySelector('[data-reader-font-options]')).not.toBeNull()
   expect(document.querySelector('[aria-label="Audiobook playback speed"]')).toBeNull()
-  const audioTab = Array.from(document.querySelectorAll<HTMLElement>('[role="tab"]')).find(tab => tab.textContent === 'Audio settings')!
-  await act(async () => audioTab.click())
+  await selectAudioTab()
+  expect(document.querySelector('[data-reader-font-options]')).toBeNull()
   expect(document.querySelector('[aria-label="Audiobook playback speed"]')).not.toBeNull()
   expect(document.body.textContent).toContain('Narration language')
   expect(document.body.textContent).not.toContain('Restart chapter')
@@ -77,5 +88,15 @@ it('uses separate general and audio tabs on mobile', async () => {
 it('unmounts unavailable bilingual controls so they cannot reserve row height', async () => {
   mocks.canBilingual = false
   await renderDialog()
+  await selectAudioTab()
   expect(document.querySelector('.MuiCollapse-root')).toBeNull()
+})
+
+it('slides Arabic font options out for English Book view and back for other reading modes', async () => {
+  await renderDialog({ view: 'book', language: 'en' })
+  expect(document.querySelector('[data-reader-font-options]')).toBeNull()
+  await renderDialog({ view: 'book', language: 'ar' })
+  expect(document.querySelector('[data-reader-font-options]')).not.toBeNull()
+  await renderDialog({ view: 'lines', language: 'en' })
+  expect(document.querySelector('[data-reader-font-options]')).not.toBeNull()
 })

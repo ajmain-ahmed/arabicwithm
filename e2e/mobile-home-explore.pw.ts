@@ -12,7 +12,7 @@ for (const viewport of [{width:320,height:740},{width:390,height:844},{width:430
     await page.goto('/')
     const actions = page.getByRole('navigation', {name:'Quick Actions',exact:true})
     await expect(actions).toBeVisible()
-    expect(await actions.getByRole('link').allTextContents()).toEqual(['Memory','Grammar','Word Search','Explore'])
+    expect(await actions.getByRole('link').allTextContents()).toEqual(['Memory','Word Search','Explore','Watch'])
     const sections = await page.getByRole('heading',{level:2}).allTextContents()
     expect(sections.indexOf('Quick Actions')).toBeGreaterThan(sections.indexOf('Books'))
     await page.goto('/explore')

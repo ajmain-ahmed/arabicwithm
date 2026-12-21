@@ -1,13 +1,9 @@
 'use client'
-import {useGrammarAvailability} from '@/app/lib/useGrammarAvailability'
-import {isGrammarDestination} from '@/app/lib/grammarAvailability'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 
-import PhraseOfTheDay from './PhraseOfTheDay'
-import type { DailyPhrase } from '@/app/lib/dailyPhrase'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -15,7 +11,7 @@ import {
   ExploreOutlined,
   GridOnRounded,
   ArrowForward,
-  AccountTreeOutlined,
+  Movie,
   PsychologyOutlined,
 } from '@mui/icons-material'
 import { Box, Container, Paper, Skeleton, Typography } from '@mui/material'
@@ -116,11 +112,10 @@ function DeferredRowPlaceholder() {
   )
 }
 
-export default function HomeDashboard({ books, homepageBooks = books, newShows, newEpisodes, featured, showFeatured = true, spotlight, spotlightArea, dailyPhrase = null }: { showFeatured?: boolean; spotlightArea?: React.ReactNode; dailyPhrase?: DailyPhrase | null; books: PublicBook[]; homepageBooks?: PublicBook[]; newShows: NewOnShow[]; newEpisodes: NewOnEpisode[]; spotlight?:{clip:ForYouClip|null;error:boolean}; featured?: import('./FeaturedHero').FeaturedShow | import('./FeaturedHero').FeaturedShow[] | null }) {
+export default function HomeDashboard({ books, homepageBooks = books, newShows, newEpisodes, featured, showFeatured = true, spotlight, spotlightArea }: { showFeatured?: boolean; spotlightArea?: React.ReactNode; books: PublicBook[]; homepageBooks?: PublicBook[]; newShows: NewOnShow[]; newEpisodes: NewOnEpisode[]; spotlight?:{clip:ForYouClip|null;error:boolean}; featured?: import('./FeaturedHero').FeaturedShow | import('./FeaturedHero').FeaturedShow[] | null }) {
  const {t:awmT}=useWebsiteLocale()
 
   const featuredItems=Array.isArray(featured)?featured:featured?[featured]:[]
-  const grammarAvailable=useGrammarAvailability()
   const auth=useAuth(),hydrated=useSyncExternalStore(subscribeHydration,()=>true,()=>false)
   // This Suspense boundary may hydrate after the parent has resolved Auth.
   // Match its server snapshot before inserting signed-in/guest-only sections.
@@ -253,7 +248,7 @@ export default function HomeDashboard({ books, homepageBooks = books, newShows, 
           )}
           <Container maxWidth={false} sx={user ? { mt: { xs: 2.5, md: 3.25 } } : undefined}>
             {newEpisodeItems.length > 0 && <>
-              <Typography component="h2" sx={{ mt: { xs: 2.5, md: 3.25 }, fontFamily: 'var(--font-heading)', fontSize: { xs: 20, md: 22 }, fontWeight: 600, color: 'var(--awm-bark)', lineHeight: 1.2 }}><UiText>{"Latest Episodes"}</UiText></Typography>
+              <Typography component="h2" sx={{ mt: { xs: 2.5, md: 2.5 }, fontFamily: 'var(--font-heading)', fontSize: { xs: 20, md: 22 }, fontWeight: 600, color: 'var(--awm-bark)', lineHeight: 1.2 }}><UiText>{"Latest Episodes"}</UiText></Typography>
               <DeferredSection placeholder={<DeferredRowPlaceholder />}>
                 <DeferredNewOnRow items={newEpisodeItems} ariaLabel="Latest Episodes" compact viewAllHref="/cartoons" />
               </DeferredSection>
@@ -278,14 +273,11 @@ export default function HomeDashboard({ books, homepageBooks = books, newShows, 
             <Box component="nav" aria-label={awmT("Quick Actions")} data-mobile-home-actions sx={{ display: 'grid', gridTemplateColumns:'repeat(2,minmax(0,1fr))',gridAutoRows:'1fr','& > :last-child:nth-child(odd)':{gridColumn:'1 / -1'},gap:1.5,mt:1.5 }}>
               {[
                 { title: "Memory", href: '/memory', Icon: PsychologyOutlined },
-                { title: "Grammar", href: '/grammar', Icon: AccountTreeOutlined },
                 { title: "Word Search", href: '/word-search', Icon: GridOnRounded },
                 { title: "Explore", href: '/explore', Icon: ExploreOutlined },
-              ].filter(item=>grammarAvailable||!isGrammarDestination(item.href)).map(({ title, href, Icon }) => <Paper key={href} component={Link} prefetch={false} href={href} elevation={0} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minHeight: 76, p: 2, borderRadius: '10px', textDecoration: 'none', color: 'var(--awm-bark)', bgcolor: 'var(--awm-white)', border: '1px solid color-mix(in srgb, var(--awm-gold) 25%, transparent)', '&:focus-visible': { outline: '2px solid var(--awm-gold)', outlineOffset: 2 } }}><Icon sx={{ color: 'var(--awm-gold)' }} /><Typography sx={{ fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: 14 }}><UiText>{title}</UiText></Typography></Paper>)}
+                { title: "Watch", href: '/cartoons', Icon: Movie },
+              ].map(({ title, href, Icon }) => <Paper key={href} component={Link} prefetch={false} href={href} elevation={0} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minHeight: 76, p: 2, borderRadius: '10px', textDecoration: 'none', color: 'var(--awm-bark)', bgcolor: 'var(--awm-white)', border: '1px solid color-mix(in srgb, var(--awm-gold) 25%, transparent)', '&:focus-visible': { outline: '2px solid var(--awm-gold)', outlineOffset: 2 } }}><Icon sx={{ color: 'var(--awm-gold)' }} /><Typography sx={{ fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: 14 }}><UiText>{title}</UiText></Typography></Paper>)}
             </Box>
-          </Container>
-          <Container maxWidth={false} sx={{ display: { xs: 'block', sm: 'none' } }}>
-            <PhraseOfTheDay phrase={dailyPhrase} />
           </Container>
           <Box sx={{order:{xs:1,md:-1}}}>
             {!authLoading && <AwmPromoSection key={user?.id??"guest"} userId={user?.id} placement="home" />}

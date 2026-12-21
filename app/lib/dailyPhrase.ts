@@ -2,12 +2,6 @@ export interface PhraseWordGloss {
   arabic: string
   english: string
 }
-export interface DailyPhrase {
-  id: string
-  arabic: string
-  english: string
-  words: PhraseWordGloss[]
-}
 
 const normalized = (value: string) =>
   value

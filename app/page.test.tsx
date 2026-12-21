@@ -11,7 +11,6 @@ vi.mock('@/app/lib/homeCatalogue', () => ({ fetchHomeEpisodes: catalogue.episode
 vi.mock('@/app/components/home/catalogueRows', () => ({ fetchNewOnShows: catalogue.newShows, fetchNewOnEpisodes: catalogue.newEpisodes }))
 vi.mock('@/app/components/home/HomeDashboard', () => ({ default: () => null }))
 vi.mock('next/server', () => ({ connection: vi.fn(async () => {}) }))
-vi.mock('@/app/lib/dailyPhrase.server', () => ({ loadDailyPhrase: vi.fn(async () => null) }))
 import HomePage from './page'
 import { CatalogueSection, FeaturedSection } from '@/app/components/home/HomeSections'
 

@@ -192,7 +192,7 @@ export default function Navbar() {
                 }}
             >
                 <Container maxWidth="xl">
-                    <Toolbar data-site-toolbar disableGutters sx={{ py: { xs: 0.5, md: 1 }, minHeight: { xs: 56, md: 64 } }}>
+                    <Toolbar data-site-toolbar disableGutters sx={{ py: 1, minHeight: { xs: 60, md: 64 } }}>
                         {/* CSS selects the correct header before hydration. A server
                             desktop default put the Home logo over Watch on phones. */}
                             <Box data-navbar-mobile dir="ltr" sx={{ display: { xs: 'grid', md: 'none' }, gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', alignItems: 'center', width: '100%' }}>

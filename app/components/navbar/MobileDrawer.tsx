@@ -27,7 +27,7 @@ import {isGrammarAvailable,isGrammarDestination} from '@/app/lib/grammarAvailabi
 import { LEARN_ITEMS, NAV_ROUTES, profileRoute, type NavigateFn } from './constants'
 
 const primaryIcons = { Home: HomeOutlined, Explore: ExploreOutlined, Watch: Movie, Read: BookOutlined, Learn: SchoolOutlined }
-const learningIcons = { Memory: PsychologyOutlined, Grammar: AccountTreeOutlined, 'Word Search': GridOnRounded }
+const learningIcons = { Memory: PsychologyOutlined, Grammar: AccountTreeOutlined, 'Word Search': GridOnRounded, 'Import Video': Movie }
 
 interface MobileDrawerProps {
     open: boolean
@@ -84,6 +84,8 @@ export default function MobileDrawer({
                     sx: {
                         width: 260,
                         maxWidth: 'calc(100vw - 32px)',
+                        display: 'flex',
+                        flexDirection: 'column',
                         '& .mobile-list-btn': { minHeight: 44, py: .75, px: 2.5 },
                         background: 'var(--awm-cream-light)',
                         borderRight: '1px solid color-mix(in srgb, var(--awm-gold) 15%, transparent)',
@@ -107,7 +109,6 @@ export default function MobileDrawer({
                         for navigation); the pair sizes itself to the drawer. */}
                     <Box data-mobile-menu-controls sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: .75, width: '100%', '& > .MuiBox-root':{gap:.75}, '& .MuiButton-root':{minHeight:44,px:.75}, '& .MuiBox-root > span':{height:44,px:.75} }}>
                         <MemberActions onProfileNavigate={onClose} />
-                        <WebsiteLanguageButton />
                     </Box>
                 </Box>
             ) : (
@@ -122,7 +123,6 @@ export default function MobileDrawer({
                         borderBottom: '1px solid color-mix(in srgb, var(--awm-gold) 15%, transparent)',
                     }}
                 >
-                    <Box data-mobile-menu-controls sx={{display:'flex',justifyContent:'center'}}><WebsiteLanguageButton /></Box>
                     <Button
                         onClick={() => {
                             onAuthOpen()
@@ -151,7 +151,7 @@ export default function MobileDrawer({
                 </Box>
             )}
 
-            <List disablePadding>
+            <List disablePadding sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
                 <GoldLine />
 
                 {[
@@ -213,6 +213,21 @@ export default function MobileDrawer({
 
 
             </List>
+            <Box
+                data-mobile-language-footer
+                dir="ltr"
+                sx={{
+                    flexShrink: 0,
+                    display: 'flex',
+                    justifyContent: 'flex-start',
+                    px: 2,
+                    pt: 1.5,
+                    pb: 'calc(12px + env(safe-area-inset-bottom))',
+                    borderTop: '1px solid color-mix(in srgb, var(--awm-gold) 15%, transparent)',
+                }}
+            >
+                <WebsiteLanguageButton />
+            </Box>
         </Drawer>
     )
 }

@@ -4,8 +4,9 @@ import {beforeEach,afterEach,it,expect,vi} from 'vitest'
 import type {TranscriptRow} from '@/app/actions/transcripts'
 const mocks=vi.hoisted(()=>({player:vi.fn(),seek:vi.fn(),load:vi.fn(),download:vi.fn()}))
 vi.mock('@/app/lib/useYouTubePlayer',()=>({default:mocks.player}))
-vi.mock('@/app/actions/transcripts',()=>({loadPublicTranscript:mocks.load,loadAdminTranscript:mocks.load,downloadAdminTranscriptJson:mocks.download}))
+vi.mock('@/app/actions/transcripts',()=>({loadPublicTranscript:mocks.load,loadAdminTranscript:mocks.load,loadUserTranscript:mocks.load,downloadAdminTranscriptJson:mocks.download}))
 vi.mock('next/link',()=>({default:({href,children,...props}:{href:string;children:React.ReactNode})=><a href={href} {...props}>{children}</a>}))
+vi.mock('@/app/components/vocab-tooltip/MobileDefinitionPopover',()=>({default:({entry}:{entry:{english:string;transliteration?:string}|null})=>entry?<div data-definition>{entry.english} {entry.transliteration}</div>:null}))
 import TranscriptViewer from './TranscriptViewer'
 let host:HTMLDivElement,root:Root
 const video={id:'11111111-1111-4111-8111-111111111111',youtube_id:'Dgj9fQYbCZY',title:'Stored video',channel:'Channel',translation_status:'ready'} as TranscriptRow
@@ -42,4 +43,30 @@ it('shows download failures and permits retry',async()=>{
 it('uses explicit English metadata in public and Admin viewers and retains timestamp seeking',async()=>{
  const example=(await import('@/e2e/source-language-data.json')).default
  for(const origin of ['search','admin'] as const){await act(async()=>root.render(<TranscriptViewer video={{...video,source_language:'en'}} initialSegments={[{...segments[0],tokens:example.tokens,translation:example.translation}]} start={300.18} origin={origin}/>));expect([...host.querySelectorAll('[data-english-token] [lang=en]')].map(el=>el.textContent)).toEqual(example.tokens.map(t=>t.english));expect(host.querySelector('[data-sentence-translation]')?.textContent).toBe(example.translation);expect(host.textContent).not.toContain('Stored source');await act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent==='05:00')!.click());expect(mocks.seek).toHaveBeenCalledWith(300.18)}
+})
+
+
+it('shows import quality notes and uses owner authorization for pagination',async()=>{
+ const imported={...video,provider:'gemini',searchable:false,quality_notes:['Sentence timestamps are estimates.'],source_language:'ar'} as TranscriptRow
+ const importedSegments=[{...segments[0],position:50}]
+ mocks.load.mockResolvedValue({video:imported,segments:[]})
+ await act(async()=>root.render(<TranscriptViewer video={imported} initialSegments={importedSegments} start={0} origin="imports"/>))
+ expect(host.textContent).toContain('Flags / Quality Notes')
+ expect(host.textContent).toContain('Sentence timestamps are estimates.')
+ expect(host.textContent).toContain('AI-generated draft')
+ const earlier=[...host.querySelectorAll('button')].find(button=>button.textContent==='Load earlier transcript')!
+ await act(async()=>earlier.click())
+ expect(mocks.load).toHaveBeenCalledWith(video.id,-1)
+ expect(host.querySelector('a[href="/imports"]')).not.toBeNull()
+})
+
+it('renders canonical Arabic import tokens with clickable word definitions',async()=>{
+ const imported={...video,provider:'gemini',searchable:false,source_language:'ar'} as TranscriptRow
+ const tokens=[{arabic:'مَرْحَبًا',english:'hello',transliteration:'marḥaban',pos:'interjection',entry_type:'word' as const,headword:null}]
+ const enriched=[{...segments[0],original_text:'مَرْحَبًا',canonical_paragraph:{tokens},tokens}]
+ await act(async()=>root.render(<TranscriptViewer video={imported} initialSegments={enriched} start={0} origin="imports"/>))
+ const token=host.querySelector<HTMLButtonElement>('button[aria-label="Definition: مَرْحَبًا — hello"]')!
+ await act(async()=>token.click())
+ expect(host.querySelector('[data-definition]')?.textContent).toContain('hello')
+ expect(host.textContent).toContain('marḥaban')
 })

@@ -23,8 +23,9 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const isExploreRoute = pathname === '/explore'
   /* Profile has its own fixed bottom tab bar on mobile. */
   const isProfileRoute = pathname?.startsWith('/profile') ?? false
+  const isChapterReaderRoute = /^\/books\/[^/]+\/[^/]+/.test(pathname ?? '')
 
-  const needsSession = /^\/(?:admin|reviewer|profile|memory|practice|word-search|listen)(?:\/|$)/.test(pathname ?? '') || pathname === '/grammar' || /^\/books\/[^/]+\/[^/]+/.test(pathname ?? '')
+  const needsSession = /^\/(?:admin|reviewer|profile|memory|practice|word-search|listen)(?:\/|$)/.test(pathname ?? '') || pathname === '/grammar' || isChapterReaderRoute
   if(authError && needsSession)return <AwmPageError message="We couldn't restore your session. Reload the page to reconnect."/>
 
   if (isAdminRoute) {
@@ -63,7 +64,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       </Box>
       {showFooter && <Footer homeMobileSpacing={pathname==='/'}/>}
       <SiteDialogs />
-      {!isProfileRoute && <MobileBottomNav />}
+      {!isProfileRoute && !isChapterReaderRoute && <MobileBottomNav />}
       {!isExploreRoute && <LazyFloatingVideoPlayer />}
     </Box>
   )

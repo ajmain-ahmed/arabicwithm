@@ -14,13 +14,15 @@ export async function fetchEntitlements(bookId?: string): Promise<Entitlements> 
   return resolveBookEntitlements(entitlements, book)
 }
 
-export async function requireEntitlement(feature: 'readBooks' | 'downloadBooks' | 'audiobooks', bookId?: string): Promise<Entitlements> {
+export async function requireEntitlement(feature: 'readBooks' | 'downloadBooks' | 'audiobooks' | 'videoImports', bookId?: string): Promise<Entitlements> {
   const entitlements = await fetchEntitlements(bookId)
   const allowed = feature === 'readBooks'
     ? entitlements.canReadBooks
     : feature === 'downloadBooks'
       ? entitlements.canDownloadBooks
-      : entitlements.canUseAudiobooks
+      : feature === 'audiobooks'
+        ? entitlements.canUseAudiobooks
+        : entitlements.canImportVideos
   if (!allowed) throw new Error(entitlements.signedIn ? 'AWM+ is required for this feature.' : 'Sign in to continue.')
   return entitlements
 }

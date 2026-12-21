@@ -6,7 +6,7 @@ vi.mock('@/app/AuthContext',()=>({useAuth:()=>({error:mocks.authError})}))
 vi.mock('next/navigation',()=>({usePathname:()=>mocks.path}))
 vi.mock('./navbar/index',()=>({default:()=>null}))
 vi.mock('./footer',()=>({default:()=> <footer>Footer</footer>}))
-vi.mock('./MobileBottomNav',()=>({default:()=>null}))
+vi.mock('./MobileBottomNav',()=>({default:()=> <div data-mobile-bottom-nav/>}))
 vi.mock('./LazyFloatingVideoPlayer',()=>({default:()=>null}))
 vi.mock('./LearningActivityTracker',()=>({default:()=>null}))
 vi.mock('./SiteDialogs',()=>({default:()=>null}))
@@ -32,4 +32,15 @@ it.each(['/','/learn','/memory','/grammar','/word-search','/books','/books/story
  mocks.path=path
  await act(async()=>root.render(<SiteShell><p>Page</p></SiteShell>))
  expect(Boolean(host.querySelector('footer'))).toBe(path==='/'||path==='/learn')
+})
+
+it.each([
+ ['/books/story/chapter', false],
+ ['/books/story', true],
+ ['/profile/user', false],
+ ['/cartoons', true],
+])('controls the floating mobile navigation for %s',async(path,expected)=>{
+ mocks.path=path
+ await act(async()=>root.render(<SiteShell><p>Page</p></SiteShell>))
+ expect(Boolean(host.querySelector('[data-mobile-bottom-nav]'))).toBe(expected)
 })

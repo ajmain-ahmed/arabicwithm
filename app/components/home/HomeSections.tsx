@@ -1,5 +1,4 @@
 import { dailyHomeOrder } from '@/app/lib/homeRotation'
-import { loadDailyPhrase } from '@/app/lib/dailyPhrase.server'
 import { fetchBooksForPublic } from '@/app/actions/books'
 import { fetchNewOnEpisodes, fetchNewOnShows } from '@/app/components/home/catalogueRows'
 import HomeDashboard from './HomeDashboard'
@@ -14,11 +13,11 @@ export async function FeaturedSection({ selection }: { selection: Promise<Featur
 }
 
 export async function CatalogueSection({ data, now }: {
-  data: Promise<[Awaited<ReturnType<typeof fetchBooksForPublic>>, Awaited<ReturnType<typeof fetchNewOnShows>>, Awaited<ReturnType<typeof fetchNewOnEpisodes>>, Awaited<ReturnType<typeof loadDailyPhrase>>]>
+  data: Promise<[Awaited<ReturnType<typeof fetchBooksForPublic>>, Awaited<ReturnType<typeof fetchNewOnShows>>, Awaited<ReturnType<typeof fetchNewOnEpisodes>>]>
   now: Date
 }) {
-  const [books, newShows, newEpisodes, dailyPhrase] = await data
-  return <HomeDashboard books={books} dailyPhrase={dailyPhrase}
+  const [books, newShows, newEpisodes] = await data
+  return <HomeDashboard books={books}
     homepageBooks={dailyHomeOrder(books.filter(book => book.isCompleted !== false), 'books', now)}
     newShows={dailyHomeOrder(newShows, 'shows', now)} newEpisodes={newEpisodes}
     showFeatured={false}

@@ -1,4 +1,3 @@
-import LocalisedRegion from '@/app/components/LocalisedRegion'
 import LocalisedContent from '@/app/components/LocalisedContent'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -14,7 +13,6 @@ import {
   fetchChaptersForBookReader,
 } from '@/app/actions/books'
 import ChapterReader from './ChapterReader'
-import ChapterListAccordion from './ChapterListAccordion'
 import { structuredChapterPages, StructuredChapterDiagnostic } from '@/app/components/books/structured/StructuredChapterRenderer'
 import { normalizeBookReaderLanguage } from '@/app/lib/bookReaderSettings'
 import SignInRequired from '@/app/components/SignInRequired'
@@ -120,9 +118,9 @@ export default async function ChapterPage({
       : undefined
 
   return (
-    <Box component="div" sx={{ minHeight: '100vh', bgcolor: 'var(--awm-cream-light)', pt: { xs: 2.5, md: 5 }, pb: { xs: 'var(--awm-mobile-bottom-clearance)', md: 5 } }}>
+    <Box component="div" sx={{ minHeight: '100vh', bgcolor: 'var(--awm-cream-light)', pt: { xs: 2.5, md: 5 }, pb: { xs: 4, md: 7 } }}>
       <Container maxWidth="xl">
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 3 }}>
+        <Box sx={{ display: { xs: 'none', md: 'flex' }, justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 3 }}>
           <Link href={`/books/${encodeURIComponent(book.slug)}`} style={{ color: 'inherit', textDecoration: 'none' }}>
             <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: 'var(--awm-muted)', fontFamily: 'var(--font-sans), sans-serif', '&:hover': { color: '#b8860b' } }}>
               <ArrowBack sx={{ fontSize: 18 }} /> <LocalisedContent original={book.title} arabic={book.titleAr}/>
@@ -133,13 +131,7 @@ export default async function ChapterPage({
           </Typography>
         </Box>
 
-        {admin && <LocalisedRegion component="nav" aria-label="Admin chapter navigation" sx={{ my: 2 }}>
-          {chapterIndex > 0 && <Button href={`/books/${encodeURIComponent(book.slug)}/${encodeURIComponent(chapters[chapterIndex - 1].slug)}`}><UiText>{"Previous chapter"}</UiText></Button>}
-          {nextChapter && <Button href={`/books/${encodeURIComponent(book.slug)}/${encodeURIComponent(nextChapter.slug)}`}><UiText>{"Next chapter"}</UiText></Button>}
-
-        </LocalisedRegion>}
-        <ChapterListAccordion key={chapter.id} bookSlug={book.slug} chapters={chapters} currentChapterId={chapter.id} />
-        <ChapterReader adminPreview={admin} structuredPages={structuredPages} key={chapter.id} initialBlock={initialBlock} previousChapterSlug={chapterIndex > 0 ? chapters[chapterIndex - 1].slug : undefined} nextChapterSlug={nextChapter?.slug} bookSlug={book.slug} bookTitle={book.title} bookTitleAr={book.titleAr} chapterTitle={chapter.title} chapterTitleAr={chapter.titleAr} chapterSlug={chapter.slug} content={chapter.content} initialLanguage={initialLanguage} initialPage={initialPage} audio={audio.filter((item): item is NonNullable<typeof item> => item !== null)} />
+        <ChapterReader adminPreview={admin} structuredPages={structuredPages} key={chapter.id} initialBlock={initialBlock} previousChapterSlug={chapterIndex > 0 ? chapters[chapterIndex - 1].slug : undefined} nextChapterSlug={nextChapter?.slug} bookSlug={book.slug} bookTitle={book.title} bookTitleAr={book.titleAr} chapterTitle={chapter.title} chapterTitleAr={chapter.titleAr} chapterSlug={chapter.slug} content={chapter.content} chapters={chapters} initialLanguage={initialLanguage} initialPage={initialPage} audio={audio.filter((item): item is NonNullable<typeof item> => item !== null)} />
 
 
       </Container>

@@ -3,8 +3,8 @@
    deliberately outside these component selectors. */
 @media (max-width: 599.95px) {
   :root:root {
-    --awm-phone-layout-version: v20261127-2;
-    --awm-navbar-height: calc(45px + env(safe-area-inset-top, 0px));
+    --awm-phone-layout-version: v20261221-1;
+    --awm-navbar-height: calc(53px + env(safe-area-inset-top, 0px));
     --awm-mobile-bottom-clearance: calc(78px + env(safe-area-inset-bottom));
     --awm-phone-gutter: 12px;
     --awm-phone-section: 18px;
@@ -13,7 +13,7 @@
     --awm-phone-featured: clamp(318px, 41.4dvh, 414px);
     --awm-phone-touch: 44px;
   }
-  [data-site-toolbar] { min-height: 44px; padding-block: 0; }
+  [data-site-toolbar] { min-height: 52px; padding-block: 4px; }
   main.awm-site-pages .MuiContainer-root { padding-inline: var(--awm-phone-gutter); }
   [data-featured-hero] { padding-top: 24px; padding-inline: var(--awm-phone-gutter); padding-bottom: 10px; }
   [data-featured-hero] > div { height: var(--awm-phone-featured); }

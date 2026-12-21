@@ -16,6 +16,7 @@ ArabicWithM is a Next.js 16 web application that helps users learn Arabic throug
 
 Key features:
 - **Cartoons**: Arabic-subtitled cartoon episodes with inline vocabulary lookup, synced to a YouTube player.
+- **Video Import**: Signed-in users generate private Arabic/English YouTube transcripts through the shared Supabase/Gemini pipeline, with free daily limits, higher AWM+ limits, a Cartoons-toolbar dialog, `/imports` library, owner-only playback, quality notes and interactive vocabulary.
 - **Books**: Graded Arabic books with a paginated chapter reader (Arabic/English), inline token definitions, PDF downloads (AWM+), and reading-progress tracking.
 - **Audiobooks**: Per-chapter Arabic/English audio playback (private Supabase Storage signed URLs or YouTube sources), entitlement-gated.
 - **AWM+ (billing)**: Stripe subscription for premium features; webhook-driven entitlement sync; one-time "Support Us" checkout.
@@ -255,7 +256,7 @@ All DB mutations and sensitive reads live in `app/actions/*.ts` with `"use serve
 4. Legacy markdown episodes still exist in `content/cartoons/` but are not used by the public site.
 
 ### Books & Audiobooks
-1. Chapter reading is free for signed-in users: `fetchChapterForPublic` gates on `isBookReleased` + sign-in (`canAccessBookChapter`). AWM+ gates PDF downloads, audiobooks, For You and Memory — not prose; `books.free_chapter_count` only controls the catalogue teaser/Explore preview window. The download route re-checks entitlements server-side.
+1. Chapter reading is free for signed-in users: `fetchChapterForPublic` gates on `isBookReleased` + sign-in (`canAccessBookChapter`). AWM+ gates PDF downloads, audiobooks, For You and Memory — not prose, previously imported transcripts, or the limited free video-import allowance; `books.free_chapter_count` only controls the catalogue teaser/Explore preview window. The download route re-checks entitlements server-side.
 2. Audiobook playback goes through the `audiobook-library` Edge Function (JWT-verified, premium-checked) or `requestChapterAudio` Server Action; files live in the private `audiobooks` bucket behind signed URLs.
 3. Reading progress is stored in user metadata (`book_progress`) plus the session store; resume links carry `?page=/&block=` (both bounds-checked).
 

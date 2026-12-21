@@ -10,6 +10,7 @@ export const LEARN_ITEMS = [
   { label: 'Memory', description: 'Build and review your saved vocabulary.', route: '/memory' },
   { label: 'Grammar', description: 'Practise Naḥw and Ṣarf.', route: '/grammar' },
   { label: 'Word Search', description: 'Find Arabic words in transcript puzzles.', route: '/word-search' },
+  { label: 'Import Video', description: 'Generate private AI transcripts from public YouTube videos.', route: '/imports' },
 ] as const
 
 /** Use the current identity instead of an authentication-dependent alias. */

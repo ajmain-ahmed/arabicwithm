@@ -13,9 +13,8 @@ let root:Root,host:HTMLDivElement
 const audio={chapterId:'11111111-1111-4111-8111-111111111111',language:'en' as const,narrator:null,durationSeconds:15}
 beforeEach(()=>{Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});vi.resetAllMocks();useAudiobookStore.setState({session:null,playbackCache:{},progressOutbox:{}});mocks.loading=false;mocks.save.mockResolvedValue(undefined);mocks.user={id:'listener'};mocks.request.mockResolvedValue({status:'ready',playback:{sourceType:'supabase_storage',url:'https://example.test/private',expiresIn:900,positionSeconds:3}});host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);vi.spyOn(HTMLMediaElement.prototype,'play').mockResolvedValue(undefined);vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(()=>{})})
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();vi.restoreAllMocks()})
-const openPanel=async()=>{await act(async()=>host.querySelector<HTMLButtonElement>('[data-reader-audio-trigger]')!.click())}
 const pressPlay=async()=>{await act(async()=>host.querySelector<HTMLButtonElement>('[aria-label="Play audio"]')!.click())}
-const openAndPlay=async()=>{await openPanel();await pressPlay()}
+const openAndPlay=pressPlay
 it('waits for account restoration before allowing a playback request',async()=>{
  mocks.loading=true
  await act(async()=>root.render(<ChapterAudioPlayer audio={audio} chapterTitle="Chapter"/>))
@@ -27,19 +26,18 @@ it('waits for account restoration before allowing a playback request',async()=>{
  await openAndPlay()
  expect(mocks.request).toHaveBeenCalledOnce()
 })
-it('reveals playback controls without narration language pills when the Audio trigger is pressed',async()=>{
+it('shows a persistent bottom playback bar without narration language pills',async()=>{
  await act(async()=>root.render(<ChapterAudioPlayer audio={audio} chapterTitle="Chapter"  />))
- const trigger=host.querySelector<HTMLButtonElement>('[data-reader-audio-trigger]')!
- expect(trigger.getAttribute('aria-expanded')).toBe('false')
+ const panel=host.querySelector('#reader-audio-panel')!
+ expect(getComputedStyle(panel).position).toBe('fixed')
+ expect(getComputedStyle(panel).bottom).toBe('0px')
  expect(host.querySelector('[aria-label="Forward 10 seconds"]')).toBeNull()
  expect(host.querySelector('[aria-label="Back 10 seconds"]')).toBeNull()
- await openPanel()
- expect(trigger.getAttribute('aria-expanded')).toBe('true')
  expect(host.textContent).toContain('0:00 / 0:15')
  expect(host.querySelector('[aria-label="Arabic audio"]')).toBeNull()
 })
 it('does not fetch or autoplay private audio when the reader opens',async()=>{await act(async()=>root.render(<ChapterAudioPlayer audio={audio} chapterTitle="Chapter"/>));expect(host.textContent).toContain('Audio');expect(mocks.request).not.toHaveBeenCalled();expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();expect(document.querySelector('audio')).toBeNull()})
-it('starts one inline player after pressing play in the expanded panel',async()=>{await act(async()=>root.render(<ChapterAudioPlayer audio={audio} chapterTitle="Chapter"/>));await openAndPlay();expect(mocks.request).toHaveBeenCalledWith(audio.chapterId,'en');const element=document.querySelector('audio')!;expect(element.src).toBe('https://example.test/private');expect(document.querySelector('[role=dialog]')).toBeNull();expect(element.controls).toBe(false);expect(element.autoplay).toBe(false);Object.defineProperty(element,'duration',{value:15});await act(async()=>element.dispatchEvent(new Event('loadedmetadata')));expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();await act(async()=>element.dispatchEvent(new Event('pause')));expect(mocks.save).toHaveBeenCalledWith(audio.chapterId,3,false,'en','listener')})
+it('starts one media element after pressing play in the bottom bar',async()=>{await act(async()=>root.render(<ChapterAudioPlayer audio={audio} chapterTitle="Chapter"/>));await openAndPlay();expect(mocks.request).toHaveBeenCalledWith(audio.chapterId,'en');const element=document.querySelector('audio')!;expect(element.src).toBe('https://example.test/private');expect(document.querySelector('[role=dialog]')).toBeNull();expect(element.controls).toBe(false);expect(element.autoplay).toBe(false);Object.defineProperty(element,'duration',{value:15});await act(async()=>element.dispatchEvent(new Event('loadedmetadata')));expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();await act(async()=>element.dispatchEvent(new Event('pause')));expect(mocks.save).toHaveBeenCalledWith(audio.chapterId,3,false,'en','listener')})
 it('offers a private URL refresh after playback errors',async()=>{await act(async()=>root.render(<ChapterAudioPlayer audio={audio} chapterTitle="Chapter"/>));await openAndPlay();await act(async()=>document.querySelector('audio')!.dispatchEvent(new Event('error')));expect(document.body.textContent).toContain('Retry audio')})
 it.each([100,101,150])('explains unavailable/private or disabled YouTube embeds (%s)',async(code)=>{
  mocks.youtube.mockReturnValue({wrapRef:{current:null},errorCode:code,retry:vi.fn(),playWithSound:vi.fn(),pauseVideo:vi.fn(),isPlaying:false})
@@ -117,13 +115,12 @@ it('invalidates an outstanding URL request on language selection',async()=>{
  expect(host.querySelector('audio')).toBeNull()
  expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
 })
-it('keeps the control panel open when the narration language changes',async()=>{
+it('keeps the bottom bar mounted when the narration language changes',async()=>{
  const arabicAudio={...audio,language:'ar' as const}
  await act(async()=>root.render(<ChapterAudioPlayer audio={audio} chapterTitle="Chapter"  />))
- await openPanel()
- expect(host.querySelector<HTMLButtonElement>('[data-reader-audio-trigger]')!.getAttribute('aria-expanded')).toBe('true')
+ const panel=host.querySelector('#reader-audio-panel')!
  await act(async()=>root.render(<ChapterAudioPlayer audio={arabicAudio} chapterTitle="Chapter"  />))
- expect(host.querySelector<HTMLButtonElement>('[data-reader-audio-trigger]')!.getAttribute('aria-expanded')).toBe('true')
+ expect(host.querySelector('#reader-audio-panel')).toBe(panel)
 })
 it('reuses the same DOM when the narration language changes',async()=>{
  const arabicAudio={...audio,language:'ar' as const,durationSeconds:20}
@@ -155,8 +152,7 @@ it('reports timed playback positions and applies reader page seeks',async()=>{
  const element=host.querySelector('audio')!;Object.defineProperty(element,'duration',{value:15})
  await act(async()=>element.dispatchEvent(new Event('loadedmetadata')))
  expect(onPosition).toHaveBeenLastCalledWith(3,timings)
- expect(host.querySelector('.MuiSlider-markLabel')?.textContent).toBe('P1')
- expect(host.textContent).toContain('P2')
+ expect(host.querySelector('.MuiSlider-mark')).toBeNull()
  await act(async()=>root.render(<ChapterAudioPlayer audio={audio} chapterTitle="Chapter" onPositionChange={onPosition} pageStarts={[0,12]} blockCount={13} seekRequest={{revision:1,seconds:7}}/>))
  expect(element.currentTime).toBe(7)
  expect(onPosition).toHaveBeenLastCalledWith(7,timings)

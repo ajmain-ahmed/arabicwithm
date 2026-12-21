@@ -4,7 +4,6 @@ import { Suspense } from 'react'
 import { connection } from 'next/server'
 import type { Metadata, ResolvingMetadata } from 'next'
 import { Typography } from '@mui/material'
-import { loadDailyPhrase } from '@/app/lib/dailyPhrase.server'
 import { fetchBooksForPublic } from '@/app/actions/books'
 import { fetchShowsForPublic } from '@/app/actions/cartoons'
 import { fetchHomeFeatured } from '@/app/lib/homeFeatured'
@@ -44,7 +43,7 @@ export default async function HomePage() {
   })
   const data = withDataDeadline(8000, () => Promise.all([
     fetchBooksForPublic().catch(() => []), fetchNewOnShows().catch(() => []),
-    fetchNewOnEpisodes().catch(() => []), loadDailyPhrase(now),
+    fetchNewOnEpisodes().catch(() => []),
   ]))
   return <>
     <Typography component="h1" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}><UiText>{"Learn Arabic through cartoons and books"}</UiText></Typography>

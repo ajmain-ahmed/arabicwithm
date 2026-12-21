@@ -2,6 +2,7 @@ import {expect,it} from 'vitest'
 import {translateMessage} from './messages'
 import {learnerMessages} from './learnerMessages'
 import {legalMessages} from './legalMessages'
+import {videoImportMessages} from './videoImportMessages'
 import {formatMembershipDate} from '@/app/lib/display'
 
 it('covers the actual Book and Show category variants without changing English keys',()=>{
@@ -13,7 +14,9 @@ it('translates complete promotional, footer and legal copy with intact brands',(
  expect(translateMessage('ar','Upgrade to AWM+')).toBe('ترقَّ إلى AWM+')
  expect(translateMessage('ar','Modern Standard Arabic made accessible — through immersive cartoons with interactive subtitles.')).toContain('الترجمات التفاعلية')
  expect(translateMessage('ar','10. Changes and governing law')).toContain('القانون')
- for(const value of [...Object.values(learnerMessages),...Object.values(legalMessages)]){expect(value.trim()).not.toBe('');expect(value).not.toContain('??')}
+ for(const value of [...Object.values(learnerMessages),...Object.values(legalMessages),...Object.values(videoImportMessages)]){expect(value.trim()).not.toBe('');expect(value).not.toContain('??')}
+ expect(translateMessage('ar','Import your video')).toBe('استيراد الفيديو الخاص بك')
+ expect(translateMessage('en','Import your video')).toBe('Import your video')
 })
 it('handles typographic quote variants and UI counts while leaving unknown learning text alone',()=>{
  expect(translateMessage('ar',"You've used today's free Memory session.")).toBe('لقد استخدمت جلسة الذاكرة المجانية لهذا اليوم.')

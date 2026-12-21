@@ -46,14 +46,18 @@ describe('website Home shortcuts',()=>{
   })
 })
 
-it('renders role-appropriate mobile Quick Actions and no Admin entry on the homepage',()=>{
-  for(const isAdmin of [true,false]){
-    home.isAdmin=isAdmin
-    const host=document.createElement('div')
-    host.innerHTML=renderToStaticMarkup(<HomeDashboard books={[]} newShows={[]} newEpisodes={[]}/>)
-    expect(host.querySelectorAll('nav[aria-label="Quick Actions"]')).toHaveLength(1)
-    expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.textContent)).toEqual(['Memory',...(isAdmin?['Grammar']:[]),'Word Search','Explore'])
-    expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.getAttribute('href'))).toEqual(['/memory',...(isAdmin?['/grammar']:[]),'/word-search','/explore'])
-    expect(host.querySelectorAll('a[href="/admin/users"]')).toHaveLength(0)
-  }
+it('renders the same mobile Quick Actions for guests and signed-in users without an Admin entry',()=>{
+  const previousUser=home.user
+  try {
+    for(const signedIn of [false,true])for(const isAdmin of [true,false]){
+      home.isAdmin=isAdmin
+      home.user=signedIn?{id:'user-id',user_metadata:{}}:null
+      const host=document.createElement('div')
+      host.innerHTML=renderToStaticMarkup(<HomeDashboard books={[]} newShows={[]} newEpisodes={[]}/>)
+      expect(host.querySelectorAll('nav[aria-label="Quick Actions"]')).toHaveLength(1)
+      expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.textContent)).toEqual(['Memory','Word Search','Explore','Watch'])
+      expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.getAttribute('href'))).toEqual(['/memory','/word-search','/explore','/cartoons'])
+      expect(host.querySelectorAll('a[href="/admin/users"]')).toHaveLength(0)
+    }
+  } finally { home.user=previousUser;home.isAdmin=false }
 })

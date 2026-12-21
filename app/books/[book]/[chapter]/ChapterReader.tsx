@@ -1,5 +1,4 @@
 'use client'
-import Link from 'next/link'
 import LocalisedContent from '@/app/components/LocalisedContent'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
@@ -7,7 +6,7 @@ import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type CSSProperties } from 'react'
-import { Box, Button, ButtonGroup, Paper, Typography, useMediaQuery } from '@mui/material'
+import { Box, Button, ButtonGroup, IconButton, Paper, Typography, useMediaQuery } from '@mui/material'
 import { ChevronLeft, ChevronRight, Settings } from '@mui/icons-material'
 import { HtmlTooltip, MobileDefinitionSheet, WordTooltip, type VocabEntry } from '@/app/components/vocab-tooltip'
 import type { PublicBookBlock, PublicBookToken } from '@/app/actions/books'
@@ -31,9 +30,10 @@ import {
 import {useContentPageTop} from '@/app/lib/useContentPageTop'
 import ChapterNavigation from './ChapterNavigation'
 import BookReaderSettingsDialog from './BookReaderSettingsDialog'
+import ChapterListButton, { type ReaderChapter } from './ChapterListButton'
 import ChapterAudioPlayer, { type ChapterAudioSeekRequest } from './ChapterAudioPlayer'
 import TranscriptBlock from '@/app/components/transcript/TranscriptBlock'
-import { BOOK_READER_FONT_FAMILIES as READER_FONT_FAMILIES, bookReaderHref, BOOK_LANGUAGE_STOP_EVENT } from '@/app/lib/bookReaderSettings'
+import { BOOK_READER_FONT_FAMILIES as READER_FONT_FAMILIES, BOOK_LANGUAGE_STOP_EVENT } from '@/app/lib/bookReaderSettings'
 import { chapterAudioBlockAtTime, chapterAudioSegmentForPage, type ChapterAudioTimings } from '@/app/lib/chapterAudioTimings'
 import type { ChapterAudioSummary } from '@/app/actions/audiobooks'
 
@@ -47,6 +47,16 @@ const READER_FONT_CHANGE_EVENT = 'awm-book-reader-font-change'
 const READER_LANGUAGE_STORAGE_KEY = 'awm-book-reader-language'
 const READER_LANGUAGE_CHANGE_EVENT = 'awm-book-reader-language-change'
 
+
+function paginationItems(current: number, total: number): Array<number | string> {
+  if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1)
+  const pages = [...new Set([1, total, current - 1, current, current + 1])]
+    .filter(value => value >= 1 && value <= total)
+    .sort((a, b) => a - b)
+  return pages.flatMap((value, index) => index > 0 && value - pages[index - 1] > 1
+    ? [`gap-${pages[index - 1]}-${value}`, value]
+    : [value])
+}
 
 function isReaderView(value: string | null): value is ReaderView {
   return value === 'lines' || value === 'book'
@@ -243,10 +253,9 @@ export default function ChapterReader({
   initialLanguage,
   initialPage,
   initialBlock,
-  nextChapterSlug,
-  previousChapterSlug,
   adminPreview = false,
   audio = [],
+  chapters = [],
 }: {
   bookSlug: string
   bookTitle: string
@@ -263,6 +272,7 @@ export default function ChapterReader({
   nextChapterSlug?: string
   adminPreview?: boolean
   audio?: ChapterAudioSummary[]
+  chapters?: ReaderChapter[]
 }) {
  const {t:awmT}=useWebsiteLocale()
 
@@ -426,7 +436,7 @@ export default function ChapterReader({
   const [audioMode,setAudioMode] = useState<'single'|'bilingual'>('single')
   const canBilingual = view === 'lines' && audio.length > 1 && audio.every(item => item.timings)
   const effectiveAudioMode = canBilingual ? audioMode : 'single'
-  const selectedAudio = audio.find(item => item.language === language) ?? audio[0]
+  const selectedAudio = audio.find(item => item.language === language) ?? (view === 'book' ? undefined : audio[0])
   const audioStartByBlock=useMemo(()=>new Map((selectedAudio?.timings?.segments??[]).map(segment=>[segment.blockIndex,segment.startMs/1000])),[selectedAudio?.timings])
   const seekAudioToBlock=useCallback((blockIndex:number)=>{
     const seconds=audioStartByBlock.get(blockIndex)
@@ -439,8 +449,8 @@ export default function ChapterReader({
           (outside this render-prop subtree): a dialog mounted inside the audio
           player's changing subtree would unmount/remount (blink) when narration
           becomes unavailable or the reader language changes. */}
-      <Paper elevation={0} sx={{ borderRadius: '14px', border: '1px solid rgba(44,26,14,0.08)', bgcolor: 'var(--awm-white)', overflow: 'hidden' }}>
-      <Box data-reader-heading sx={{ px: { xs: 2, md: 4 }, py: { xs: 2.25, md: 2.75 }, bgcolor: '#0e2e1f', backgroundImage: `url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z' fill='%23d4a843' fill-opacity='.08'/%3E%3C/svg%3E")` }}>
+      <Paper elevation={0} sx={{ borderRadius: '14px', border: '1px solid rgba(44,26,14,0.08)', bgcolor: 'var(--awm-white)', overflow: { xs: 'hidden', md: 'visible' } }}>
+      <Box data-reader-heading sx={{ position: { xs: 'static', md: 'sticky' }, top: { md: 'var(--awm-navbar-height)' }, zIndex: 1100, borderRadius: '14px 14px 0 0', px: { xs: 2, md: 4 }, py: { xs: 2.25, md: 2.75 }, bgcolor: '#0e2e1f', backgroundImage: `url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z' fill='%23d4a843' fill-opacity='.08'/%3E%3C/svg%3E")` }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 2 }}>
           <Box sx={{ textAlign: 'center', minWidth: 0 }}>
             <Typography sx={{ color: '#d4a843', fontFamily: 'var(--font-sans), sans-serif', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', mb: 0.45 }}>
@@ -454,32 +464,33 @@ export default function ChapterReader({
           </Box>
 
           <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 1 }}>
-            {/* Audio + Settings joined as one pill; the reading-view toggle
-               lives in the settings dialog. */}
+            {/* Audio, Chapters and Settings joined as one pill; the
+               reading-view toggle lives in the settings dialog. */}
             <ButtonGroup
               aria-label={awmT("Reader controls")}
               sx={{
                 borderRadius: '9999px',
-                width: 'min(100%, 280px)',
+                width: { xs: 'min(100%, 280px)', md: `min(100%, ${chapters.length > 0 ? 420 : 280}px)` },
                 maxWidth: '100%',
                 '& .MuiButton-root': { flex: '1 1 0%', minWidth: 0, minHeight: 44, px: 2, textTransform: 'none', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 600, whiteSpace: 'nowrap', '& .MuiButton-startIcon': { mr: 0.5, ml: 0 } },
               }}
             >
               {button}
+              {chapters.length > 0 && <ChapterListButton bookSlug={bookSlug} chapters={chapters} currentChapterSlug={chapterSlug} language={language} hasAudio={Boolean(selectedAudio)} adminPreview={adminPreview} />}
               <Button
                 onClick={() => setSettingsOpen(true)}
                 startIcon={<Settings sx={{ fontSize: 17 }} />}
                 aria-expanded={settingsOpen}
-                sx={{ color: { xs: 'var(--awm-bark)', md: '#fff' }, bgcolor: { xs: 'var(--awm-white)', md: 'transparent' }, borderColor: { xs: 'var(--awm-gold)', md: 'rgba(255,255,255,.25)' }, '&:hover': { bgcolor: { xs: 'var(--awm-white)', md: 'rgba(255,255,255,0.1)' } } }}
+                sx={{ borderRadius: '0 9999px 9999px 0 !important', color: { xs: 'var(--awm-bark)', md: '#fff' }, bgcolor: { xs: 'var(--awm-white)', md: 'transparent' }, borderColor: { xs: 'var(--awm-gold)', md: 'rgba(255,255,255,.25)' }, '&:hover': { bgcolor: { xs: 'var(--awm-white)', md: 'rgba(255,255,255,0.1)' } } }}
               >
                 <UiText>{"Settings"}</UiText></Button>
             </ButtonGroup>
 
           </Box>
         </Box>
+        {player}
       </Box>
 
-      {player}
       {structuredPages ? (
         <Box ref={contentRef} id="reader-content" data-reader-mode="structured" style={{ '--structured-scale': textScale, '--structured-arabic-font': READER_FONT_FAMILIES[readerFont] } as CSSProperties} sx={{ minWidth: 0, px: { xs: 2, md: 6 }, py: { xs: 3, md: 5 }, scrollMarginTop: '80px' }}>
           <div id={`sentence-${position.block}`} data-reader-block={position.block}>{structuredPages[page - 1]}</div>
@@ -537,38 +548,47 @@ export default function ChapterReader({
           </Box>
         </Box>
       )}
-      <Box sx={{px:{xs:2,md:4},pb:3}}>          {(totalPages > 1 || previousChapterSlug || nextChapterSlug) && (
-            <Box component="nav" aria-label={awmT("Chapter pages")} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: { xs: 1, sm: 2 }, mt: { xs: 3, md: 4 } }}>
-              <Button
-                component={page === 1 && previousChapterSlug ? Link : 'button'}
-                {...(page === 1 && previousChapterSlug ? { prefetch: false } : {})}
-                aria-label={awmT(page === 1 && previousChapterSlug ? "Previous Chapter" : "Previous Page")}
-                href={page === 1 && previousChapterSlug ? bookReaderHref(bookSlug, previousChapterSlug, language) : undefined}
-                onClick={page > 1 ? () => goToPage(page - 1) : undefined}
-                disabled={page <= 1 && !previousChapterSlug}
-                startIcon={<ChevronLeft sx={{ display: { xs: 'none', md: 'inline-flex' } }} />}
-                variant="outlined"
-                sx={{ minHeight: 44, px: { xs: 1.5, sm: 2.5 }, textTransform: 'none', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 600, borderColor: 'rgba(44,26,14,0.15)', color: 'var(--awm-bark)', '&:hover': { borderColor: 'var(--awm-gold)', background: 'color-mix(in srgb, var(--awm-gold) 6%, transparent)' }, '&.Mui-disabled': { color: 'var(--awm-muted-light)', borderColor: 'color-mix(in srgb, var(--awm-muted) 40%, transparent)' } }}
-              >
-                <UiText>{page === 1 && previousChapterSlug ? "Previous Chapter" : "Prev"}</UiText></Button>
-              <Typography aria-live="polite" sx={{ fontFamily: 'var(--font-sans), sans-serif', fontSize: { xs: 12.5, sm: 13.5 }, fontWeight: 600, color: 'var(--awm-muted)', minWidth: 84, textAlign: 'center' }}>
-                <UiText>{"Page"}</UiText>{' '}{page}{' '}<UiText>{"of"}</UiText>{' '}{totalPages}
-              </Typography>
-              {(page < totalPages || nextChapterSlug) && <Button
-                component={page === totalPages && nextChapterSlug ? Link : 'button'}
-                {...(page === totalPages && nextChapterSlug ? { prefetch: false } : {})}
-                aria-label={awmT(page === totalPages ? "Next Chapter" : "Next Page")}
-                href={page === totalPages && nextChapterSlug ? bookReaderHref(bookSlug, nextChapterSlug, language) : undefined}
-                onClick={page < totalPages ? () => goToPage(page + 1) : undefined}
-                disabled={page >= totalPages && !nextChapterSlug}
-                endIcon={<ChevronRight sx={{ display: { xs: 'none', md: 'inline-flex' } }} />}
-                variant="contained"
-                sx={{ minHeight: 44, px: { xs: 1.5, sm: 2.5 }, textTransform: 'none', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 700, bgcolor: '#b8860b', color: '#fff', boxShadow: 'none', '&:hover': { bgcolor: '#946c08', boxShadow: 'none' }, '&.Mui-disabled': { bgcolor: 'color-mix(in srgb, var(--awm-muted) 28%, transparent)', color: 'var(--awm-muted-light)' } }}
-              >
-                <UiText>{page === totalPages ? "Next Chapter" : "Next"}</UiText></Button>}
+      <Box sx={{ px: { xs: 2, md: 4 }, pb: { xs: 1, md: 3 } }}>
+        {(
+          <Box component="nav" aria-label={awmT("Chapter pages")} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: { xs: 1, sm: 2 }, mt: { xs: 2, md: 4 } }}>
+            <IconButton
+              aria-label={awmT("Previous Page")}
+              onClick={() => goToPage(page - 1)}
+              disabled={page <= 1}
+              sx={{ justifySelf: 'start', width: 36, height: 36, color: 'var(--awm-bark)' }}
+            >
+              <ChevronLeft />
+            </IconButton>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minWidth: 0 }}>
+              {totalPages > 1 && <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 0.25, mt: 0.5 }}>
+                {paginationItems(page, totalPages).map(item => typeof item === 'number' ? (
+                  <Button
+                    key={item}
+                    size="small"
+                    variant={item === page ? 'contained' : 'text'}
+                    aria-label={`${awmT("Page")} ${item}`}
+                    aria-current={item === page ? 'page' : undefined}
+                    onClick={() => goToPage(item)}
+                    sx={{ minWidth: 28, width: 28, height: 28, p: 0, borderRadius: '6px', fontFamily: 'var(--font-sans), sans-serif', fontSize: 12, color: item === page ? '#fff' : 'var(--awm-muted)', bgcolor: item === page ? 'var(--awm-gold)' : 'transparent', '&:hover': { bgcolor: item === page ? 'var(--awm-gold)' : 'color-mix(in srgb, var(--awm-gold) 8%, transparent)' } }}
+                  >
+                    {item}
+                  </Button>
+                ) : <Typography key={item} sx={{ px: 0.5, color: 'var(--awm-muted)', fontSize: 12 }}>…</Typography>)}
+              </Box>}
             </Box>
-          )}</Box>
+            <IconButton
+              aria-label={awmT("Next Page")}
+              onClick={() => goToPage(page + 1)}
+              disabled={page >= totalPages}
+              sx={{ justifySelf: 'end', width: 36, height: 36, color: 'var(--awm-bark)' }}
+            >
+              <ChevronRight />
+            </IconButton>
+          </Box>
+        )}
+      </Box>
       </Paper>
+      {selectedAudio && <Box aria-hidden="true" data-reader-playback-clearance sx={{ height: { xs: 'calc(60px + env(safe-area-inset-bottom))', md: 0 } }} />}
       {!adminPreview&&page===totalPages&&<ChapterNavigation bookSlug={bookSlug} />}
       <MobileDefinitionSheet
         open={mobileWordPopup && definitionOpen}
@@ -600,7 +620,7 @@ export default function ChapterReader({
       onLanguageChange={selectLanguage}
       audioRate={audioRate}
       onAudioRateChange={setAudioRate}
-      hasAudio={audio.length > 0}
+      hasAudio={Boolean(selectedAudio)}
       audioLanguages={audio.map(item => item.language)}
       audioMode={effectiveAudioMode}
       onAudioModeChange={setAudioMode}

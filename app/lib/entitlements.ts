@@ -9,6 +9,7 @@ export const PREMIUM_BENEFITS = [
   { id: 'audiobooks', label: 'Audiobooks' },
   { id: 'for-you', label: 'Unlimited For You viewing' },
   { id: 'memory', label: 'Unlimited Memory Practice' },
+  { id: 'video-transcripts', label: 'AI YouTube transcripts' },
 ] as const
 export const MEMORY = { dailyFreeCards: 30, dailyFreeSessions: 1, sessionCards: 50, xpPerCard: 1, timeZone: 'Europe/London' } as const
 
@@ -28,6 +29,7 @@ export interface Entitlements {
   canReadBooks: boolean
   canDownloadBooks: boolean
   canUseAudiobooks: boolean
+  canImportVideos: boolean
   memoryDailyLimit: number | null
   forYouDailyMs: number | null
 }
@@ -51,6 +53,7 @@ export function resolveEntitlements(signedIn: boolean, premium: boolean, role: '
     canReadBooks: signedIn,
     canDownloadBooks: paid,
     canUseAudiobooks: paid,
+    canImportVideos: signedIn,
     forYouDailyMs: paid ? null : 15 * 60 * 1000,
     memoryDailyLimit: paid ? null : MEMORY.dailyFreeSessions,
   }

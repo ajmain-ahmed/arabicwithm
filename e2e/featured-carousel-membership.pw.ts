@@ -75,7 +75,10 @@ test('genuine touch swipe stays on Home, keyboard navigation and viewport resize
  test.skip(browserName!=='chromium','CDP supplies actual touch input in Chromium; pointer/keyboard coverage is shared.')
  await installYouTubeFixture(page);await page.setViewportSize({width:390,height:1000});await page.goto('/')
  const carousel=page.locator('[data-featured-carousel]'),viewport=carousel.locator('[aria-label="Swipe Featured Shows"]'),slides=carousel.locator('[data-featured-slide]')
- await expect(slides).toHaveCount(3);const box=(await viewport.boundingBox())!,cdp=await context.newCDPSession(page)
+ await expect(slides).toHaveCount(3)
+ await expect(slides.locator('img')).toHaveCount(3)
+ expect(await slides.locator('img').evaluateAll(images=>images.every(image=>image.getAttribute('loading')==='eager'))).toBe(true)
+ const box=(await viewport.boundingBox())!,cdp=await context.newCDPSession(page)
  const y=box.y+150
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width*.8,y}]})
  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:box.x+box.width*.2,y}]})

@@ -13,7 +13,7 @@ vi.mock('@/app/lib/supabase',()=>{let state={importId:'99999999-9999-4999-8999-9
  },from:mocks.from}}})
 vi.mock('@/app/lib/youtubeVideoDuration',()=>({getYouTubeVideoDuration:mocks.duration}))
 vi.mock('next/cache',()=>({revalidatePath:mocks.revalidate}))
-import {saveAdminGeneratedTranscript,saveAdminTranscriptSourceLanguage,retryAdminGeminiEnrichment,previewAdminTranscript,addAdminYouTubeTranscript,importAdminManualTranscript,importAdminManualTranscriptResult,validateAdminManualTranscript,listAdminTranscripts,searchTranscriptWord,loadPublicTranscript,generateAdminTranscript,deleteAdminTranscript,loadAdminTranscript,downloadAdminTranscriptJson,saveAdminTranscriptJson,moveAdminTranscriptGroup,saveAdminManualDraft,loadAdminManualDraft,deleteAdminManualDraft} from './transcripts'
+import {saveAdminGeneratedTranscript,saveAdminTranscriptSourceLanguage,retryAdminGeminiEnrichment,previewAdminTranscript,addAdminYouTubeTranscript,importAdminManualTranscript,importAdminManualTranscriptResult,validateAdminManualTranscript,listAdminTranscripts,searchTranscriptWord,loadPublicTranscript,loadUserTranscript,generateAdminTranscript,deleteAdminTranscript,loadAdminTranscript,downloadAdminTranscriptJson,saveAdminTranscriptJson,moveAdminTranscriptGroup,saveAdminManualDraft,loadAdminManualDraft,deleteAdminManualDraft} from './transcripts'
 beforeEach(()=>{vi.resetAllMocks();mocks.groupTree.mockResolvedValue([]);mocks.duration.mockResolvedValue(null);mocks.guard.mockResolvedValue(undefined);mocks.access.mockResolvedValue({admin:true,userId:'11111111-1111-4111-8111-111111111111'})})
 
 describe('manual form drafts',()=>{
@@ -275,6 +275,40 @@ describe('canonical app imports in normal Admin management',()=>{
   expect(result.total).toBe(35);expect(result.rows[0].id).toBe(id)
   expect(mocks.rpc).toHaveBeenCalledWith('admin_list_manual_transcripts',expect.objectContaining({p_page:1,p_group:group}))
   expect(result.groups).toContainEqual(expect.objectContaining({id:group,system_key:'app_imports'}))
+ })
+})
+
+describe('owner-only video import viewing',()=>{
+ const id='88888888-8888-4888-8888-888888888888'
+ const video={id,youtube_id:'Dgj9fQYbCZY',canonical_url:'https://www.youtube.com/watch?v=Dgj9fQYbCZY',title:'Private import',channel:'Channel',thumbnail:'',duration_seconds:null,provider:'gemini',status:'ready',translation_status:'ready',searchable:false,explore_published:false,created_at:'2026-11-01T00:00:00Z',updated_at:'2026-11-01T00:00:00Z',error_code:null,quality_notes:['Review timing'],source_language:'ar'}
+ const membership={select:vi.fn().mockReturnThis(),eq:vi.fn().mockReturnThis(),maybeSingle:vi.fn()}
+ beforeEach(()=>{
+  mocks.access.mockResolvedValue({admin:false,userId:'owner'})
+  membership.select.mockReturnThis();membership.eq.mockReturnThis()
+  membership.maybeSingle.mockResolvedValue({data:{transcript_id:id},error:null})
+ })
+ it('requires a current library link and keeps publication disabled',async()=>{
+  const videos={select:vi.fn().mockReturnThis(),eq:vi.fn().mockReturnThis(),maybeSingle:vi.fn().mockResolvedValue({data:video,error:null})}
+  const segments={select:vi.fn().mockReturnThis(),eq:vi.fn().mockReturnThis(),gt:vi.fn().mockReturnThis(),order:vi.fn().mockReturnThis(),limit:vi.fn().mockResolvedValue({data:[{id:1,position:0,original_text:'مَرْحَبًا',english_text:'Hello',start_seconds:0,end_seconds:1,canonical_paragraph:{tokens:[{arabic:'مَرْحَبًا',english:'hello',transliteration:'marhaban',pos:'interjection',entry_type:'word',headword:null}]}}],error:null})}
+  mocks.from.mockImplementation((table:string)=>table==='user_video_library'?membership:table==='youtube_transcripts'?videos:segments)
+  const result=await loadUserTranscript(id)
+  expect(result?.video.quality_notes).toEqual(['Review timing'])
+  expect(result?.video.searchable).toBe(false)
+  expect(result?.segments[0].tokens).toEqual([expect.objectContaining({arabic:'مَرْحَبًا',english:'hello'})])
+  expect(membership.eq).toHaveBeenCalledWith('user_id','owner')
+  expect(videos.eq).toHaveBeenCalledWith('status','ready')
+  expect(videos.eq).not.toHaveBeenCalledWith('searchable',true)
+ })
+ it('denies a non-owner before reading the video or its segments',async()=>{
+  membership.maybeSingle.mockResolvedValue({data:null,error:null})
+  mocks.from.mockReturnValue(membership)
+  expect(await loadUserTranscript(id)).toBeNull()
+  expect(mocks.from).toHaveBeenCalledExactlyOnceWith('user_video_library')
+ })
+ it('does not query when signed out',async()=>{
+  mocks.access.mockResolvedValue(null)
+  expect(await loadUserTranscript(id)).toBeNull()
+  expect(mocks.from).not.toHaveBeenCalled()
  })
 })
 

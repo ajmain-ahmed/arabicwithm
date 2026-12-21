@@ -33,7 +33,6 @@ afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi
 
 it('plays Arabic then English for each sentence', async () => {
   await act(async () => root.render(<BilingualAudioPlayer arabic={arabic} english={english} />))
-  await act(async () => document.querySelector<HTMLButtonElement>('[data-reader-audio-trigger]')!.click())
   await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="Play audio"]')!.click())
   await vi.waitFor(() => expect(document.querySelectorAll('audio')).toHaveLength(2))
   const [arabicAudio, englishAudio] = [...document.querySelectorAll('audio')]
@@ -46,4 +45,5 @@ it('plays Arabic then English for each sentence', async () => {
   await act(async () => englishAudio.dispatchEvent(new Event('ended')))
   expect(arabicAudio.currentTime).toBe(5)
   expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(3)
+  expect(document.querySelector('[aria-label^="Audiobook playback speed:"]')).toBeNull()
 })

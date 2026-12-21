@@ -36,41 +36,41 @@ for (const role of ['free', 'admin'])
                 await expect(dialog.locator(`[data-reader-font="${font}"]`)).toHaveAttribute('aria-pressed', 'true');
                 expect(await page.locator('#reader-content [lang="ar"]').first().evaluate(el => getComputedStyle(el).fontFamily)).toContain(families[index]);
             }
-            if (width === 390) {
-                const done = await dialog.getByRole('button', { name: 'Done', exact: true }).boundingBox();
-                expect(done!.y + done!.height).toBeLessThan(820);
-            }
-            await dialog.getByRole('button', { name: 'Done', exact: true }).click();
+            await page.keyboard.press('Escape');
             for (const mode of ['Line by line', 'Book view']) {
                 await page.getByRole('button', { name: 'Settings', exact: true }).click();
                 await dialog.getByRole('button', { name: mode, exact: true }).click();
-                await dialog.getByRole('button', { name: 'Done', exact: true }).click();
+                await page.keyboard.press('Escape');
                 const nav = page.getByRole('navigation', { name: 'Chapter pages', exact: true });
+                const chooseChapter = async (slug: string) => {
+                    await page.getByRole('button', { name: 'Chapters', exact: true }).click();
+                    await page.locator(`#reader-chapters-list a[href*="/${slug}?"]`).click();
+                };
                 await expect(nav.getByRole('button', { name: 'Previous Page', exact: true })).toBeDisabled();
                 while (await nav.getByRole('button', { name: 'Next Page', exact: true }).count())
                     await nav.getByRole('button', { name: 'Next Page', exact: true }).click();
-                await expect(nav.getByRole('link', { name: 'Next Chapter', exact: true })).toBeVisible();
-                await nav.getByRole('link', { name: 'Next Chapter', exact: true }).click();
+                await expect(nav.getByRole('link', { name: 'Next Chapter', exact: true })).toHaveCount(0);
+                await chooseChapter('chapter-3');
                 await expect(page).toHaveURL(/chapter-3\?lang=ar(?:&block=0)?$/);
                 await page.getByRole('button', { name: 'Settings', exact: true }).click();
                 await expect(dialog.locator('.MuiCollapse-root')).toHaveCount(0);
                 if (width === 390 && role === 'free' && mode === 'Line by line' && test.info().project.name === 'chrome') {
                     await page.screenshot({ path: 'artifacts/reader-improvements/after-no-audio-390.png' });
                 }
-                await dialog.getByRole('button', { name: 'Done', exact: true }).click();
-                await expect(nav.getByRole('link', { name: 'Previous Chapter', exact: true })).toBeVisible();
+                await page.keyboard.press('Escape');
+                await expect(nav.getByRole('link', { name: 'Previous Chapter', exact: true })).toHaveCount(0);
                 while (await nav.getByRole('button', { name: 'Next Page', exact: true }).count())
                     await nav.getByRole('button', { name: 'Next Page', exact: true }).click();
-                await nav.getByRole('link', { name: 'Next Chapter', exact: true }).click();
+                await chooseChapter('chapter-6');
                 await expect(page).toHaveURL(/chapter-6\?lang=ar(?:&block=0)?$/);
                 await expect(nav).toContainText('Page 1 of');
-                await expect(nav.getByRole('link', { name: 'Previous Chapter', exact: true })).toBeVisible();
+                await expect(nav.getByRole('link', { name: 'Previous Chapter', exact: true })).toHaveCount(0);
                 expect(await page.evaluate(() => localStorage.getItem('awm-book-reader-font'))).toBe('amiri');
                 while (await nav.getByRole('button', { name: 'Next Page', exact: true }).count())
                     await nav.getByRole('button', { name: 'Next Page', exact: true }).click();
                 await expect(nav.getByRole('link', { name: 'Next Chapter', exact: true })).toHaveCount(0);
                 await page.goto('/books/test-book/chapter-3?lang=ar');
-                await nav.getByRole('link', { name: 'Previous Chapter', exact: true }).click();
+                await chooseChapter('chapter-1');
                 await expect(page).toHaveURL(/chapter-1\?lang=ar(?:&block=0)?$/);
                 await expect(nav).toContainText('Page 1 of');
             }
@@ -79,3 +79,33 @@ for (const role of ['free', 'admin'])
             await page.getByRole('button', { name: 'Settings', exact: true }).click();
             await expect(dialog.locator('[data-reader-font="amiri"]')).toHaveAttribute('aria-pressed', 'true');
         });
+
+for (const width of [390, 1440])
+    test(`chapter picker and unified settings tabs ${width}`, async ({ page, context }) => {
+        const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
+        const expires = Math.floor(Date.now() / 1000) + 3600;
+        const user = { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated', role: 'authenticated', email: 'free@fixture.example', app_metadata: { provider: 'email' }, user_metadata: {} };
+        const access_token = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: user.id, aud: 'authenticated', exp: expires, role: 'authenticated' })}.fixture-signature`;
+        await context.addCookies([{ name: 'sb-localhost-auth-token', value: `base64-${encode({ access_token, refresh_token: 'fixture-refresh', expires_at: expires, expires_in: 3600, token_type: 'bearer', user })}`, domain: '127.0.0.1', path: '/', sameSite: 'Lax' }]);
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/books/test-book/chapter-1?block=1&lang=ar');
+        await expect(page.locator('.MuiAccordion-root')).toHaveCount(0);
+
+        await page.getByRole('button', { name: 'Chapters', exact: true }).click();
+        if (width < 900) await expect(page.getByRole('dialog', { name: 'Chapters', exact: true })).toBeVisible();
+        else await expect(page.getByRole('menu')).toBeVisible();
+        await expect(page.locator('#reader-chapters-list')).toContainText('Sixth Chapter');
+        await expect(page.locator('#reader-chapters-list [aria-current="page"]')).toBeVisible();
+        await page.keyboard.press('Escape');
+
+        await page.getByRole('button', { name: 'Settings', exact: true }).click();
+        const dialog = page.getByRole('dialog', { name: 'Reading settings', exact: true });
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByText('Reading settings', { exact: true })).toHaveCount(0);
+        await expect(dialog.locator('.MuiDivider-root')).toHaveCount(0);
+        await expect(dialog.getByRole('tab', { name: 'General settings', exact: true })).toHaveAttribute('aria-selected', 'true');
+        await expect(dialog.locator('[data-reader-font-options]')).toBeVisible();
+        await dialog.getByRole('tab', { name: 'Audio settings', exact: true }).click();
+        await expect(dialog.getByRole('slider', { name: 'Audiobook playback speed', exact: true })).toBeVisible();
+        await expect(dialog.locator('[data-reader-font-options]')).toHaveCount(0);
+    });

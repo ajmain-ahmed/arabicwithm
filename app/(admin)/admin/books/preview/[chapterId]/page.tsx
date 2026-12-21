@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { Alert, Box, Stack, Typography } from '@mui/material'
 import { guardAdmin } from '@/app/actions/auth'
 import { fetchChapterForAdminPreview } from '@/app/actions/books'
-import ChapterListAccordion from '@/app/books/[book]/[chapter]/ChapterListAccordion'
 import ChapterReader from '@/app/books/[book]/[chapter]/ChapterReader'
 import { structuredChapterPages, StructuredChapterDiagnostic } from '@/app/components/books/structured/StructuredChapterRenderer'
 
@@ -25,11 +24,10 @@ export default async function ChapterPreview({params,searchParams}:{params:Promi
   <Link href="/admin/books">Back to Admin Books</Link>
   <Typography component="h1" variant="h4">{book.title} — {chapter.title}</Typography>
   {format?.kind==='structured'&&structuredLearningWarnings(format.chapter).length>0&&<Alert severity="warning"><ul>{structuredLearningWarnings(format.chapter).map((message,i)=><li key={i}>{message}</li>)}</ul></Alert>}
-  <Box sx={{minWidth:0}}><ChapterReader key={chapter.id} adminPreview initialPage={Number.isInteger(page)&&page>=1&&page<=500?page:undefined} initialBlock={Number.isInteger(block)&&block>=0?block:undefined} bookSlug={book.slug} bookTitle={book.title} chapterTitle={chapter.title} chapterSlug={chapter.slug} content={chapter.content} structuredPages={pages}/></Box>
+  <Box sx={{minWidth:0}}><ChapterReader key={chapter.id} adminPreview initialPage={Number.isInteger(page)&&page>=1&&page<=500?page:undefined} initialBlock={Number.isInteger(block)&&block>=0?block:undefined} bookSlug={book.slug} bookTitle={book.title} chapterTitle={chapter.title} chapterSlug={chapter.slug} content={chapter.content} chapters={chapters} structuredPages={pages}/></Box>
   <Stack direction="row" spacing={2} useFlexGap sx={{flexWrap:'wrap'}}>
    {index>0&&<Link href={`/admin/books/preview/${chapters[index-1].id}`}>Previous chapter</Link>}
    {index>=0&&index<chapters.length-1&&<Link href={`/admin/books/preview/${chapters[index+1].id}`}>Next chapter</Link>}
   </Stack>
-  <Box component="nav" aria-label="All Chapters"><ChapterListAccordion key={chapter.id} adminPreview bookSlug={book.slug} chapters={chapters} currentChapterId={chapter.id}/></Box>
  </Stack>
 }

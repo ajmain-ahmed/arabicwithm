@@ -23,6 +23,7 @@ export interface Database {
       for_you_candidates: Table<{segment_id:number;transcript_id:string;position:number;start_seconds:number}>
       admin_manual_transcripts: Table<{transcript_id:string;group_id:string|null;created_at:string}>
       youtube_transcripts: Table<import('@/app/actions/transcripts').TranscriptRow & {raw_transcript:Json|null;canonical_transcript:Json|null}>
+      user_video_library: Table<{user_id:string;transcript_id:string;added_at:string}>
       transcript_segments: Table<import('@/app/actions/transcripts').TranscriptSegment & {transcript_id:string}>
       account_roles: Table<{ user_id: string; role: 'user' | 'editor' | 'admin'; updated_at: string }>
       access_change_audit: Table<import('@/app/lib/reviews').AccessChange>
@@ -370,6 +371,7 @@ export interface Database {
       website_complete_memory_card_v2: {Args:{p_user_id:string;p_completion_id:string;p_card_id:string;p_rating:string;p_session:Json};Returns:Json}
       admin_record_transcript_origin: { Args:{p_actor:string;p_id:string};Returns:string }
       register_youtube_transcript: { Args:{p_user:string;p_youtube_id:string};Returns:string }
+      register_gemini_youtube_transcript: { Args:{p_user:string;p_youtube_id:string;p_source_url:string;p_duration_seconds:number;p_metadata:Json};Returns:string }
       admin_review_generated_transcript: {Args:{p_actor:string;p_id:string;p_raw:Json;p_title:string;p_searchable:boolean;p_updated_at:string};Returns:string}
       admin_generate_youtube_transcript: { Args:{p_actor:string;p_youtube_id:string};Returns:Json }
       admin_delete_youtube_transcript: { Args:{p_actor:string;p_id:string};Returns:boolean }

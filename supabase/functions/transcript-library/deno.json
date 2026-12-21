@@ -5,7 +5,7 @@
   },
   "tasks": {
     "check": "deno check index.ts",
-    "test": "deno test generation_test.ts",
+    "test": "deno test generation_test.ts provider_test.ts guest_test.ts translation_test.ts gladia_test.ts canonical_test.ts gemini_test.ts youtube_test.ts",
     "lint": "deno lint"
   }
 }

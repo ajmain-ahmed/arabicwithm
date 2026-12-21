@@ -45,6 +45,17 @@ it.each([false, true])('links to the Learn hub without listing individual learni
   expect(mocks.push).toHaveBeenCalledWith('/learn')
  } else expect(host.querySelector('nav a[href="/learn"]')).not.toBeNull()
 })
+it.each(['guest', 'user'])('places the website language control at the bottom left of the %s mobile drawer', async role => {
+  mocks.mobile = true; mocks.role = role === 'guest' ? 'user' : role
+  mocks.auth.user = role === 'guest' ? null : { id: 'user', email: 'user@example.com' }
+  await act(async () => root.render(<Navbar />))
+  await act(async () => (host.querySelector('[aria-label="Open menu"]') as HTMLElement).click())
+  const footer = document.querySelector('[data-mobile-language-footer]')
+  expect(footer?.getAttribute('dir')).toBe('ltr')
+  expect(footer?.querySelector('[aria-label="Website language"]')).not.toBeNull()
+  expect(document.querySelector('[data-mobile-menu-controls] [aria-label="Website language"]')).toBeNull()
+  expect(document.querySelector('[aria-label="Site navigation"]')?.lastElementChild).toBe(footer)
+})
 afterEach(async () => { await act(async () => root.unmount()); host.remove() })
 it.each(['admin', 'editor', 'user'])('shows the desktop Admin entry only for %s permissions and retains account navigation', async role => {
   mocks.role = role; mocks.pathname = '/books'
@@ -167,13 +178,13 @@ it.each(['admin','editor'])('groups existing %s tools after browsing without cha
  mocks.mobile=true;mocks.role=role
  await act(async()=>root.render(<Navbar/>))
  await act(async()=>(host.querySelector('[aria-label="Open menu"]') as HTMLElement).click())
- const management=[...(role==='admin'?['Admin','Featured']:[]),'Reviewer','Memory',...(role==='admin'?['Grammar']:[]),'Word Search']
+ const management=[...(role==='admin'?['Admin','Featured']:[]),'Reviewer','Memory',...(role==='admin'?['Grammar']:[]),'Word Search','Import Video']
  expect([...document.querySelectorAll('.mobile-list-btn')].map(node=>node.textContent)).toEqual([
   'My Profile','Home','Explore','Watch','Read','Learn',...management,'Contact Us','Support Us','Settings','Sign Out',
  ])
  const dividers=[...document.querySelectorAll('[data-nav-divider]')]
- expect(dividers.map(node=>node.getAttribute('data-nav-divider'))).toEqual(['My Profile','Learn','Word Search','Support Us'])
- expect(dividers.map(node=>node.previousElementSibling?.textContent)).toEqual(['My Profile','Learn','Word Search','Support Us'])
+ expect(dividers.map(node=>node.getAttribute('data-nav-divider'))).toEqual(['My Profile','Learn','Import Video','Support Us'])
+ expect(dividers.map(node=>node.previousElementSibling?.textContent)).toEqual(['My Profile','Learn','Import Video','Support Us'])
  const reviewer=[...document.querySelectorAll('.mobile-list-btn')].find(node=>node.textContent==='Reviewer') as HTMLElement
  await act(async()=>reviewer.click());expect(mocks.push).toHaveBeenCalledWith('/reviewer')
 })

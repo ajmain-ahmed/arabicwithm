@@ -36,6 +36,7 @@ import { CatalogueLayout, ContentCard, FilterSidebar } from '@/app/components/co
 import { deleteShow } from '@/app/actions/admin'
 import { useIsAdmin } from '@/app/lib/useIsAdmin'
 import { errorMessage } from '@/app/lib/errors'
+import VideoImportButton from '@/app/components/video-import/VideoImportButton'
 
 const BARK = 'var(--awm-bark)'
 const GOLD = 'var(--awm-gold)'
@@ -260,6 +261,8 @@ export default function CartoonsPage({
         </>
       )}
       headerSearch={(
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' }, gap: 1, width: { xs: '100%', sm: 'auto' } }}>
+        <VideoImportButton />
         <TextField
           value={searchInput}
           onChange={(event) => { setSearchInput(event.target.value); applySearch(event.target.value) }}
@@ -298,6 +301,7 @@ export default function CartoonsPage({
             },
           }}
         />
+        </Box>
       )}
       activeFilterCount={activeFilterCount}
       onClearFilters={resetFilters}

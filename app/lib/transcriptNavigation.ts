@@ -1,10 +1,10 @@
-export type TranscriptOrigin = 'admin' | 'search' | 'explore'
+export type TranscriptOrigin = 'admin' | 'search' | 'explore' | 'imports'
 export function transcriptOrigin(value?: string): TranscriptOrigin {
-  return value === 'admin' || value === 'explore' ? value : 'search'
+  return value === 'admin' || value === 'explore' || value === 'imports' ? value : 'search'
 }
 export function transcriptReturn(origin: TranscriptOrigin): { href: string; label: string } {
   if (origin === 'admin') return { href: '/admin/transcripts', label: 'Back to Transcripts' }
-  if (origin === 'explore') return { href: '/explore', label: 'Back to Explore' }
+  if (origin === 'imports') return { href: '/imports', label: 'Back to My Imports' }
   return { href: '/explore', label: 'Back to Explore' }
 }
 export function transcriptTime(milliseconds: number): string {

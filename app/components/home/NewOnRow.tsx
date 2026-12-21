@@ -166,6 +166,14 @@ function ArtworkTile({
       />
       )}
       <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(5,23,15,0) 42%, rgba(5,23,15,0.85) 100%)' }} />
+      {item.level && (
+        <CefrChip
+          data-level-placement="mobile"
+          size="small"
+          level={item.level}
+          sx={{ position: 'absolute', top: 8, right: 8, zIndex: 1, display: { xs: 'inline-flex', md: 'none' }, flexShrink: 0, height: compact ? 18 : 20, fontSize: compact ? '0.61rem' : '0.68rem' }}
+        />
+      )}
       <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, p: compact ? { xs: 0.9, md: 1.05 } : { xs: 1.25, md: 1.5 } }}>
         {item.meta && (
           <Typography sx={{ color: 'rgba(255,255,255,0.78)', fontFamily: 'var(--font-sans), sans-serif', fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', textShadow: '0 1px 8px rgba(0,0,0,0.6)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -178,9 +186,10 @@ function ArtworkTile({
           </Typography>
           {item.level && (
             <CefrChip
+              data-level-placement="desktop"
               size="small"
               level={item.level}
-              sx={{ flexShrink: 0, height: compact ? 18 : 20, fontSize: compact ? '0.61rem' : '0.68rem' }}
+              sx={{ display: { xs: 'none', md: 'inline-flex' }, flexShrink: 0, height: compact ? 18 : 20, fontSize: compact ? '0.61rem' : '0.68rem' }}
             />
           )}
         </Box>

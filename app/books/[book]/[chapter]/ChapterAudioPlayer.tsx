@@ -5,11 +5,11 @@ import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import {Alert,Box,Button,CircularProgress,Collapse,IconButton,Menu,MenuItem,Paper,Typography} from '@mui/material'
+import {Alert,Box,Button,CircularProgress,Collapse,IconButton,Paper,Typography,useMediaQuery} from '@mui/material'
 import LtrSlider from '@/app/components/LtrSlider'
 import { PauseRounded, PlayArrowRounded, RefreshRounded, VolumeUp } from '@mui/icons-material'
 import { requestChapterAudioResult, saveAudioProgress, type ChapterAudioPlayback, type ChapterAudioSummary } from '@/app/actions/audiobooks'
-import { chapterAudioPageMarkers, type ChapterAudioTimings } from '@/app/lib/chapterAudioTimings'
+import { type ChapterAudioTimings } from '@/app/lib/chapterAudioTimings'
 import PremiumPrompt from '@/app/components/PremiumPrompt'
 import { useAuth } from '@/app/AuthContext'
 import useYouTubePlayer from '@/app/lib/useYouTubePlayer'
@@ -20,9 +20,8 @@ import BilingualAudioPlayer from './BilingualAudioPlayer'
 
 type VideoControls = { play: () => void; pause: () => void; seek: (seconds: number) => void }
 
-function YouTubeAudio({ playback, controlsRef, onPlaying, onTime, onDuration, rate, onRates, hideFrame = false }: {
+function YouTubeAudio({ playback, controlsRef, onPlaying, onTime, onDuration, rate, hideFrame = false }: {
   rate: number
-  onRates: (rates: number[]) => void
   playback: Extract<ChapterAudioPlayback, { sourceType: 'youtube' }>
   controlsRef: RefObject<VideoControls | null>
   onDuration: (duration: number) => void
@@ -32,7 +31,6 @@ function YouTubeAudio({ playback, controlsRef, onPlaying, onTime, onDuration, ra
 }) {
   const { wrapRef, errorCode, retry, isReady, isPlaying, playWithSound, pauseVideo, seekToOnly, getDuration, setPlaybackRate, getPlaybackRates } = useYouTubePlayer(playback.videoId, onTime, playback.positionSeconds, { autoplay: true })
   useEffect(() => { if (isReady) setPlaybackRate(rate) }, [isReady, rate, setPlaybackRate])
-  useEffect(() => { if (isReady) onRates(getPlaybackRates()) }, [isReady, getPlaybackRates, onRates])
   const unsupportedRate = isReady && !(getPlaybackRates?.() ?? [1]).includes(rate)
   useEffect(() => { controlsRef.current = { play: playWithSound, pause: pauseVideo, seek: seekToOnly }; return () => { controlsRef.current = null } }, [controlsRef, pauseVideo, playWithSound, seekToOnly])
   useEffect(() => { onPlaying(isPlaying) }, [isPlaying, onPlaying])
@@ -68,12 +66,6 @@ interface Props {
 
 function currentEpochMs(): number { return Date.now() }
 
-const PAGE_MARKER_SX = {
-  '& .MuiSlider-mark': { width: 2, height: 8, borderRadius: 1, bgcolor: 'var(--awm-bark)', opacity: 0.3 },
-  '& .MuiSlider-markActive': { bgcolor: 'var(--awm-gold)', opacity: 0.9 },
-  '& .MuiSlider-markLabel': { top: 26, display: { xs: 'none', md: 'block' }, fontFamily: 'var(--font-sans), sans-serif', fontSize: 9, fontWeight: 600, color: 'var(--awm-muted)' },
-} as const
-
 const CONTROL_BUTTON_SX = {
   width: { xs: 32, md: 36 },
   height: { xs: 32, md: 36 },
@@ -91,31 +83,26 @@ const CONTROL_BUTTON_SX = {
 export default function ChapterAudioPlayer({ audio, chapterTitle, label = 'Play Audio', render, dedicated, bilingual, bilingualAudio, onPositionChange, seekRequest, pageStarts, blockCount }: Props) {
   const { user, loading: authLoading } = useAuth()
   const authKey = user?.id ?? 'signed-out'
-  /* Expanded lives here, above the AudioSession remount boundary. The inline
-     key intentionally excludes the narration language: a language switch
-     resets playback via BOOK_LANGUAGE_STOP_EVENT, and remounting here would
-     tear down (and visibly replay) the whole reader chrome, settings dialog
-     included. Dedicated Listen controls do not emit that reader event, so
-     their session key also includes language to replace the old source. */
-  const [expanded, setExpanded] = useState(false)
+  /* The reader session key intentionally excludes the narration language: a
+     language switch resets playback via BOOK_LANGUAGE_STOP_EVENT without
+     remounting the surrounding reader chrome. Dedicated Listen controls do
+     not emit that event, so their session key includes language. */
   if (bilingual && bilingualAudio) return <BilingualAudioPlayer arabic={bilingualAudio.arabic} english={bilingualAudio.english} render={render} onPositionChange={onPositionChange} seekRequest={seekRequest} pageStarts={pageStarts} blockCount={blockCount} preferredLanguage={audio?.language ?? 'ar'} />
   if (!audio) return render ? render({ button: null, player: null }) : null
-  return <AudioSession key={`${authKey}:${audio.chapterId}${dedicated ? `:${audio.language}` : ''}`} audio={audio} chapterTitle={chapterTitle} label={label} render={render} dedicated={dedicated} onPositionChange={onPositionChange} seekRequest={seekRequest} pageStarts={pageStarts} blockCount={blockCount} expanded={expanded} onExpandedChange={setExpanded} authKey={authKey} signedIn={Boolean(user)} authLoading={Boolean(authLoading)} />
+  return <AudioSession key={`${authKey}:${audio.chapterId}${dedicated ? `:${audio.language}` : ''}`} audio={audio} chapterTitle={chapterTitle} label={label} render={render} dedicated={dedicated} onPositionChange={onPositionChange} seekRequest={seekRequest} pageStarts={pageStarts} blockCount={blockCount} authKey={authKey} signedIn={Boolean(user)} authLoading={Boolean(authLoading)} />
 }
 
-function AudioSession({ audio, chapterTitle, label, render, dedicated, onPositionChange, seekRequest, pageStarts, blockCount, expanded, onExpandedChange, authKey, signedIn, authLoading }: Omit<Props, 'audio'> & { audio: ChapterAudioSummary; expanded: boolean; onExpandedChange: (next: boolean) => void; authKey: string; signedIn: boolean; authLoading: boolean }) {
+function AudioSession({ audio, chapterTitle, label, render, dedicated, onPositionChange, seekRequest, authKey, signedIn, authLoading }: Omit<Props, 'audio'> & { audio: ChapterAudioSummary; authKey: string; signedIn: boolean; authLoading: boolean }) {
  const {t:awmT}=useWebsiteLocale()
+  const desktop = useMediaQuery('(min-width:900px)')
+  const [expanded, setExpanded] = useState(false)
 
   const rate = usePlayerStore(state => state.audiobookRate)
-  const setRate = usePlayerStore(state => state.setAudiobookRate)
   const cachePlayback = useAudiobookStore(state => state.cachePlayback)
   const readCachedPlayback = useAudiobookStore(state => state.readCachedPlayback)
   const recordProgress = useAudiobookStore(state => state.recordProgress)
   const markProgressSynced = useAudiobookStore(state => state.markProgressSynced)
   const flushProgressOutbox = useAudiobookStore(state => state.flushProgressOutbox)
-  const [speedAnchor, setSpeedAnchor] = useState<HTMLElement | null>(null)
-  const [pageAnchor, setPageAnchor] = useState<HTMLElement | null>(null)
-  const [youtubeRates, setYoutubeRates] = useState<number[]>([1])
   const [source, setSource] = useState<{ authKey: string; playback: ChapterAudioPlayback; expiresAt: number | null } | null>(null)
   const playback = source?.authKey === authKey ? source.playback : null
   const [position, setPosition] = useState(0)
@@ -123,8 +110,6 @@ function AudioSession({ audio, chapterTitle, label, render, dedicated, onPositio
   const [durationState, setDurationState] = useState({ key: audioDurationKey, value: audio.durationSeconds ?? 0 })
   const duration = durationState.key === audioDurationKey ? durationState.value : audio.durationSeconds ?? 0
   const setDuration = (value: number) => setDurationState({ key: audioDurationKey, value })
-  const pageMarkers = chapterAudioPageMarkers(playback?.timings ?? audio.timings ?? null, pageStarts ?? [], blockCount ?? 0, duration)
-  const currentPage = [...pageMarkers].reverse().find(marker => marker.seconds <= position + 0.001)?.page ?? pageMarkers[0]?.page ?? 1
   const [loading, setLoading] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState('')
@@ -154,23 +139,6 @@ function AudioSession({ audio, chapterTitle, label, render, dedicated, onPositio
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = rate
   }, [rate, playback])
-
-  const speedControl = <>
-    <Button aria-label={awmT('Audiobook playback speed: {rate}\u00d7',{rate})} aria-haspopup="menu" aria-expanded={Boolean(speedAnchor)} onClick={event => setSpeedAnchor(event.currentTarget)} sx={{order:8,width:{xs:32,md:52},minWidth:{xs:32,md:52},height:{xs:32,md:36},minHeight:{xs:32,md:36},p:0,borderRadius:{xs:'50%',md:'9999px'},border:'1px solid var(--awm-gold)',color:'inherit',fontSize:{xs:11,md:13},lineHeight:1,fontWeight:600,textTransform:'none',alignSelf:'center'}}>{rate}×</Button>
-    <Menu anchorEl={speedAnchor} open={Boolean(speedAnchor)} onClose={() => setSpeedAnchor(null)} slotProps={{list:{'aria-label':awmT("Audiobook playback speed")}}}>
-      {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map(value => <MenuItem key={value} disabled={playback?.sourceType==='youtube'&&!youtubeRates.includes(value)} selected={rate === value} onClick={() => { setRate(value); setSpeedAnchor(null) }}>{value}×</MenuItem>)}
-    </Menu>
-  </>
-
-  const timedMeta = pageMarkers.length > 0 ? <Box sx={{ order: { xs: 2, md: 3 }, flex: { xs: '1 1 100%', md: '0 0 auto' }, display: 'flex', alignItems: 'center', justifyContent: { xs: 'space-between', md: 'flex-start' }, gap: 1, minWidth: 0 }}>
-    <Button aria-label={awmT("Choose audiobook page")} aria-haspopup="menu" aria-expanded={Boolean(pageAnchor)} onClick={event => setPageAnchor(event.currentTarget)} sx={{ display: { xs: 'inline-flex', md: 'none' }, minHeight: 26, px: 0.75, py: 0.25, borderRadius: '6px', color: 'var(--awm-muted)', fontFamily: 'var(--font-sans), sans-serif', fontSize: 10.5, fontWeight: 600, textTransform: 'none' }}>
-      <UiText>{"Page"}</UiText>{' '}{currentPage}{' '}<UiText>{"of"}</UiText>{' '}{pageStarts?.length ?? pageMarkers.length}
-    </Button>
-    <Menu anchorEl={pageAnchor} open={Boolean(pageAnchor)} onClose={() => setPageAnchor(null)} slotProps={{ list: { 'aria-label': awmT("Audiobook pages") } }}>
-      {pageMarkers.map(marker => <MenuItem key={marker.page} selected={marker.page === currentPage} onClick={() => { seekTo(marker.seconds); persistSeek(marker.seconds); setPageAnchor(null) }}><UiText>{"Page"}</UiText>{' '}{marker.page}</MenuItem>)}
-    </Menu>
-    <Typography sx={{ fontFamily: 'var(--font-sans), sans-serif', fontSize: { xs: 11.5, md: 13 }, fontWeight: 600, color: 'var(--awm-muted)', whiteSpace: 'nowrap' }}>{formatTime(position)} / {formatTime(duration)}</Typography>
-  </Box> : null
 
   useEffect(() => {
     const request = requestRef.current
@@ -306,15 +274,14 @@ function AudioSession({ audio, chapterTitle, label, render, dedicated, onPositio
         sx={{ minHeight: 44, width: '100%', px: 2, color: 'var(--awm-white)', bgcolor: 'var(--awm-forest)', textTransform: 'none', fontFamily: 'var(--font-sans), sans-serif' }}>
         {authLoading ? awmT("Checking account…") : loading ? awmT("Preparing audio…") : playing ? awmT("Pause Audio") : label}
       </Button>
-    : <Button data-reader-audio-trigger aria-expanded={expanded} aria-controls="reader-audio-panel" disabled={loading || authLoading} onClick={() => onExpandedChange(!expanded)}
+    : <Button data-reader-audio-trigger aria-expanded={expanded} aria-controls="reader-audio-panel" disabled={loading || authLoading} onClick={() => setExpanded(value => !value)}
         startIcon={<VolumeUp />}
         sx={{
-          minHeight: 44, px: 2,
-          /* Gold highlight while the control panel is open. */
-          color: expanded ? '#fff' : { xs: 'var(--awm-bark)', md: '#fff' },
-          bgcolor: expanded ? '#b8860b' : { xs: 'var(--awm-white)', md: 'rgba(255,255,255,.08)' },
+          display: { xs: 'none', md: 'inline-flex' }, borderRadius: '9999px 0 0 9999px !important', minHeight: 44, px: 2,
+          color: expanded ? '#fff' : '#fff',
+          bgcolor: expanded ? '#b8860b' : 'rgba(255,255,255,.08)',
           border: '1px solid',
-          borderColor: expanded ? '#b8860b' : { xs: 'var(--awm-gold)', md: 'rgba(255,255,255,.25)' },
+          borderColor: expanded ? '#b8860b' : 'rgba(255,255,255,.25)',
           textTransform: 'none', fontFamily: 'var(--font-sans), sans-serif',
         }}>
         {authLoading ? awmT("Checking account…") : awmT("Audio")}
@@ -342,7 +309,7 @@ function AudioSession({ audio, chapterTitle, label, render, dedicated, onPositio
         onError={() => { setPlaying(false); setError('Audio couldn\'t be loaded. Tap to retry.') }} style={{ display: 'none' }} />
     : null
   const mediaYouTube = playback?.sourceType === 'youtube'
-    ? <YouTubeAudio playback={playback} rate={rate} onRates={setYoutubeRates} hideFrame={!dedicated} controlsRef={videoRef} onPlaying={setPlaying} onDuration={setDuration} onTime={time => {
+    ? <YouTubeAudio playback={playback} rate={rate} hideFrame={!dedicated} controlsRef={videoRef} onPlaying={setPlaying} onDuration={setDuration} onTime={time => {
         setPosition(time)
         onPositionChange?.(time, playback.timings)
         if (Math.abs(time - lastSavedRef.current) >= 10) { lastSavedRef.current = time; queueProgress(time, false) }
@@ -353,66 +320,59 @@ function AudioSession({ audio, chapterTitle, label, render, dedicated, onPositio
     ? (playback || error) ? <Paper component="section" aria-label={awmT("Chapter audio")} elevation={0} sx={{ p: 1.5, minWidth: 0, borderRadius: 0, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'var(--awm-white)' }}>
         {mediaAudio}
         {mediaYouTube}
-        {speedControl}
         {dedicated && <Box sx={{ px: 1, pt: 1 }}>
-          <LtrSlider aria-label={awmT("Audiobook position")} min={0} max={duration || 1} step={1} marks={pageMarkers.map(marker=>({value:marker.seconds,label:`P${marker.page}`}))} value={Math.min(position, duration || 1)} disabled={!playback || !duration} onChange={(_, value) => {
+          <LtrSlider aria-label={awmT("Audiobook position")} min={0} max={duration || 1} step={1} value={Math.min(position, duration || 1)} disabled={!playback || !duration} onChange={(_, value) => {
             seekTo(value as number)
-          }} onChangeCommitted={(_, value) => persistSeek(value as number)} sx={{ color: 'var(--awm-gold)', py: 2, ...(pageMarkers.length ? PAGE_MARKER_SX : {}) }} />
+          }} onChangeCommitted={(_, value) => persistSeek(value as number)} sx={{ color: 'var(--awm-gold)', py: 2 }} />
           <Box sx={{ display: 'flex', justifyContent: 'space-between' }}><Typography sx={{ fontSize: 13 }}>{formatTime(position)}</Typography><Typography sx={{ fontSize: 13 }}>{formatTime(duration)}</Typography></Box>
         </Box>}
         {error && <Alert severity="info" action={<Button startIcon={<RefreshRounded />} onClick={() => { playRequestedRef.current = true; void loadPlayback() }}><UiText>{"Retry audio"}</UiText></Button>}><UiText>{error}</UiText></Alert>}
       </Paper> : null
-    : <Collapse in={expanded} timeout={260} unmountOnExit={false}>
-        {/* Compact control bar under the reader controls. Mobile: two tidy
-           rows (transport + slider, then skip/time/language); desktop: one
-           translucent pill. Media lives inside the collapse so playback
-           survives the panel closing (Collapse keeps children mounted). */}
-        <Box
-          id="reader-audio-panel"
-          component="section"
-          aria-label={awmT("Chapter audio")}
-          sx={{
-            mt: 1.5, mb: 0.5, mx: { xs: 0.75, md: 1.5 }, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: { xs: 0.75, md: 1.25 },
-            rowGap: { xs: 1, md: 1.25 },
-            justifyContent: { xs: 'space-between', md: 'flex-start' },
-            px: { xs: 1, md: 1.25 }, py: { xs: 1.25, md: 1 }, borderRadius: { xs: '10px', md: '9999px' },
-            color: 'var(--awm-bark)',
-            bgcolor: 'var(--awm-white)',
-            border: 0,
-          }}
-        >
-          {/* Transport trio grouped as one control on mobile (contents on
-              desktop so each button joins the single pill row). */}
-          <Box sx={{ order: { xs: 4, md: 0 }, display: { xs: 'inline-flex', md: 'contents' }, gap: { xs: 1, md: 0 }, alignItems: 'center', alignSelf: 'center' }}>
-            <IconButton aria-label={playing ? awmT("Pause audio") : awmT("Play audio")} onClick={togglePlayback} disabled={loading || authLoading} sx={{ ...CONTROL_BUTTON_SX, order: { xs: 4, md: 1 } }}>
-              {loading ? <CircularProgress size={16} sx={{ color: 'currentColor' }} /> : playing ? <PauseRounded /> : <PlayArrowRounded />}
-            </IconButton>
+    : <Collapse in={!desktop || expanded} timeout={260} unmountOnExit={false}>
+      <Box
+        id="reader-audio-panel"
+        component="section"
+        aria-label={awmT("Chapter audio")}
+        sx={{
+          position: { xs: 'fixed', md: 'static' }, transform: { xs: 'none', md: 'translateY(4px)' }, left: { xs: 0, md: 'auto' }, right: { xs: 0, md: 'auto' }, bottom: { xs: 0, md: 'auto' }, zIndex: 1201,
+          mt: { xs: 0, md: 1.5 }, mb: { xs: 0, md: 0.25 }, mx: { xs: 0, md: 1.5 },
+          px: { xs: 1.5, sm: 3, md: 3 }, pt: { xs: 1, md: 1 },
+          pb: { xs: 'calc(8px + env(safe-area-inset-bottom))', md: 1 },
+          color: 'var(--awm-bark)', bgcolor: 'var(--awm-white)',
+          backgroundImage: { xs: 'none', md: `url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z' fill='%23d4a843' fill-opacity='.08'/%3E%3C/svg%3E")` },
+          borderTop: { xs: '1px solid color-mix(in srgb, var(--awm-gold) 28%, transparent)', md: 0 },
+          borderRadius: { xs: 0, md: '9999px' },
+          boxShadow: { xs: '0 -8px 30px rgba(44,26,14,0.12)', md: 'none' },
+        }}
+      >
+        <Box sx={{ width: '100%', maxWidth: 'none', mx: 'auto', display: 'flex', alignItems: 'center', gap: { xs: 1.5, md: 2.5 }, minWidth: 0 }}>
+          <IconButton aria-label={playing ? awmT("Pause audio") : awmT("Play audio")} onClick={togglePlayback} disabled={loading || authLoading} sx={{ ...CONTROL_BUTTON_SX, width: { xs: 32, md: 40 }, height: { xs: 32, md: 40 }, minWidth: { xs: 32, md: 40 } }}>
+            {loading ? <CircularProgress size={16} sx={{ color: 'currentColor' }} /> : playing ? <PauseRounded /> : <PlayArrowRounded />}
+          </IconButton>
+          <Box sx={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', height: { xs: 32, md: 40 } }}>
+            <LtrSlider
+              aria-label={awmT("Audio position")}
+              min={0}
+              max={duration || 1}
+              step={1}
+                value={Math.min(position, duration || 1)}
+              disabled={!playback || !duration}
+              onChange={(_, value) => seekTo(value as number)}
+              onChangeCommitted={(_, value) => persistSeek(value as number)}
+              sx={{ width: '100%', minWidth: 60, height: 8, py: 0, alignSelf: 'center', marginBottom: 0, color: '#b8860b', '& .MuiSlider-thumb': { width: 14, height: 14 }, '& .MuiSlider-track, & .MuiSlider-rail': { height: 4 } }}
+            />
+            <Typography sx={{ display: 'block', position: 'absolute', right: 0, top: 'calc(50% + 6px)', fontFamily: 'var(--font-sans), sans-serif', fontSize: { xs: 9, md: 12 }, lineHeight: 1, color: 'var(--awm-muted)', whiteSpace: 'nowrap' }}>
+              {formatTime(position)} / {formatTime(duration)}
+            </Typography>
           </Box>
-          {timedMeta}
-          <LtrSlider
-            aria-label={awmT("Audio position")}
-            min={0}
-            max={duration || 1}
-            step={1}
-            marks={pageMarkers.map(marker=>({value:marker.seconds,label:`P${marker.page}`}))}
-            value={Math.min(position, duration || 1)}
-            disabled={!playback || !duration}
-            onChange={(_, value) => seekTo(value as number)}
-            onChangeCommitted={(_, value) => persistSeek(value as number)}
-            sx={{ order: { xs: 3, md: 4 }, mx: { xs: 1, md: 0 }, ml: { md: 2 }, flex: { xs: '1 1 100%', md: '1 1 210px' }, color: '#b8860b', py: { xs: 0.25, md: 0.5 }, ...(pageMarkers.length ? PAGE_MARKER_SX : {}), '& .MuiSlider-thumb': { width: 14, height: 14 }, '& .MuiSlider-track, & .MuiSlider-rail': { height: 4 } }}
-          />
-          {pageMarkers.length === 0 && <Typography sx={{ order: { xs: 7, md: 5 }, ml: { xs: 'auto', md: 0 }, fontFamily: 'var(--font-sans), sans-serif', fontSize: { xs: 11.5, md: 13 }, fontWeight: 600, minWidth: { xs: 68, md: 84 }, height: { xs: 32, md: 36 }, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-            {formatTime(position)} / {formatTime(duration)}
-          </Typography>}
-          {error && (
-            <Box sx={{ flexBasis: '100%', minWidth: 0 }}>
-              <Alert severity="info" sx={{ py: 0, alignItems: 'center' }} action={<Button startIcon={<RefreshRounded />} onClick={() => { playRequestedRef.current = true; void loadPlayback() }}><UiText>{"Retry audio"}</UiText></Button>}><UiText>{error}</UiText></Alert>
-            </Box>
-          )}
         </Box>
+        {error && <Box sx={{ position: 'absolute', left: { xs: 1, md: 2 }, right: { xs: 1, md: 2 }, bottom: '100%' }}>
+          <Alert severity="info" sx={{ py: 0, alignItems: 'center' }} action={<Button startIcon={<RefreshRounded />} onClick={() => { playRequestedRef.current = true; void loadPlayback() }}><UiText>{"Retry audio"}</UiText></Button>}><UiText>{error}</UiText></Alert>
+        </Box>}
         {mediaAudio}
         {mediaYouTube}
-      </Collapse>
+      </Box>
+    </Collapse>
   return <>
     {render ? render({ button, player }) : <Box>{button}{player}</Box>}
     <PremiumPrompt key={authKey} open={upgrade} onClose={() => setUpgrade(false)} reason="Audiobook playback is available with AWM+." />
