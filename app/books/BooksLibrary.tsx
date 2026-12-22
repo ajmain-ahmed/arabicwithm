@@ -7,7 +7,7 @@ import {UiText} from '@/app/components/WebsiteLocaleProvider'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import LibraryBookCard, { LIBRARY_GRID_SX } from '@/app/books/LibraryBookCard'
-import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, InputAdornment, TextField, Typography, ToggleButton, ToggleButtonGroup } from '@mui/material'
+import { Box, Button, Chip, Dialog, DialogActions, DialogContent, IconButton, InputAdornment, TextField, Typography, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import { Close, HeadphonesRounded, MenuBookRounded, Search, Tune } from '@mui/icons-material'
 import { thumbnailCropCss } from '@/app/lib/thumbnailCrop'
 import useBookCatalogueRefresh from '@/app/books/useBookCatalogueRefresh'
@@ -113,10 +113,11 @@ export default function BooksLibrary({ books, audioLanguagesByBook }: { books: L
   const audioDisabled = !comboHasResults(level, categories, { audio: true }) && !audioOnly
 
   const disabledSx = {
-    color: 'color-mix(in srgb, var(--awm-muted) 55%, transparent)',
-    backgroundColor: 'transparent',
-    border: '1px solid rgba(44,26,14,0.06)',
+    color: 'var(--awm-muted)',
+    backgroundColor: 'color-mix(in srgb, var(--awm-muted) 8%, transparent)',
+    border: '1px solid color-mix(in srgb, var(--awm-muted) 32%, transparent)',
     cursor: 'not-allowed',
+    opacity: 1,
   }
 
   return (
@@ -200,12 +201,7 @@ export default function BooksLibrary({ books, audioLanguagesByBook }: { books: L
         maxWidth="xs"
         slotProps={{ paper: { sx: { borderRadius: '16px', backgroundImage: 'none' } } }}
       >
-        <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontFamily: 'var(--font-heading)', fontWeight: 600, color: 'var(--awm-bark)', pb: 1 }}>
-          <UiText>{"Filters"}</UiText><IconButton onClick={() => setDialogOpen(false)} aria-label={awmT("Close filters")} sx={{ color: 'var(--awm-muted)' }}>
-            <Close />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent dividers sx={{ borderColor: 'color-mix(in srgb, var(--awm-gold) 18%, transparent)', py: 3 }}>
+        <DialogContent sx={{ py: 3 }}>
           <Box sx={{ mb: 4 }}>
             <SectionLabel><UiText>{"Difficulty"}</UiText></SectionLabel>
             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 0.75 }}>
@@ -290,7 +286,8 @@ export default function BooksLibrary({ books, audioLanguagesByBook }: { books: L
             <Button
               onClick={() => { setLevel(''); setCategories([]); setAudioOnly(false) }}
               disabled={activeFilterCount === 0}
-              sx={{ color: 'var(--awm-muted)', textTransform: 'none', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 600 }}
+              variant="outlined"
+              sx={{ color: 'var(--awm-bark)', borderColor: 'color-mix(in srgb, var(--awm-muted) 42%, transparent)', textTransform: 'none', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 600, '&:disabled': disabledSx }}
             >
               <UiText>{"Clear all"}</UiText></Button>
             <Button
@@ -304,7 +301,7 @@ export default function BooksLibrary({ books, audioLanguagesByBook }: { books: L
       </Dialog>
 
       <Box component="section" aria-label={mode === 'listen' ? awmT('Audiobook library') : awmT("All Books")} sx={LIBRARY_GRID_SX}>
-        {visible.map(book => <LibraryBookCard key={book.id} book={book} listen={mode === 'listen'} compact={mode === 'read'} audioLanguages={audioLanguagesByBook[book.id]} />)}
+        {visible.map(book => <LibraryBookCard key={book.id} book={book} listen={mode === 'listen'} compact={mode === 'read'} />)}
         {!visible.length && <Typography sx={{ gridColumn: '1 / -1' }}>{query.trim() ? `No books match "${query.trim()}".` : mode === 'listen' ? awmT("No audiobooks match these filters.") : awmT("No books match these filters.")}</Typography>}
       </Box>
     </Box>
