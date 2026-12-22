@@ -7,6 +7,7 @@ const isDev = process.env.NODE_ENV === "development"
 const nextConfig: NextConfig = {
   // Isolate browser fixtures from the real catalogue's server caches.
   distDir: process.env.AWM_BROWSER_TEST === '1' ? '.next-browser' : '.next',
+  devIndicators: process.env.AWM_BROWSER_TEST === '1' ? false : undefined,
   reactStrictMode: false,
   poweredByHeader: false,
   compress: true,
