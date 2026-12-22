@@ -8,7 +8,7 @@ import { useMemo, useState, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import LibraryBookCard, { LIBRARY_GRID_SX } from '@/app/books/LibraryBookCard'
 import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, InputAdornment, TextField, Typography, ToggleButton, ToggleButtonGroup } from '@mui/material'
-import { Close, Search, Tune } from '@mui/icons-material'
+import { Close, HeadphonesRounded, MenuBookRounded, Search, Tune } from '@mui/icons-material'
 import { thumbnailCropCss } from '@/app/lib/thumbnailCrop'
 import useBookCatalogueRefresh from '@/app/books/useBookCatalogueRefresh'
 import type { AudioLanguage } from '@/app/lib/audioUpload'
@@ -125,14 +125,16 @@ export default function BooksLibrary({ books, audioLanguagesByBook }: { books: L
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: { xs: 2, sm: 3 } }}>
         <Typography component="h1" sx={{ display: { xs: 'none', md: 'block' }, fontFamily: 'var(--font-heading)', fontSize: { xs: 24, md: 36 }, fontWeight: 600, color: 'var(--awm-bark)' }}>
           <UiText>{"Library"}</UiText></Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, width: { xs: '100%', sm: 'auto' }, flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, width: { xs: '100%', sm: 'auto' }, flexWrap: { xs: 'nowrap', sm: 'wrap' } }}>
         <TextField
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={awmT("Search books")}
           size="small"
           sx={{
-            width: { xs: '100%', sm: 210, md: 300, lg: 420 },
+            width: { xs: 'auto', sm: 210, md: 300, lg: 420 },
+            flex: { xs: '1 1 0', sm: '0 0 auto' },
+            minWidth: 0,
             '& .MuiOutlinedInput-root': {
               height: { xs: 40, md: 52 },
               borderRadius: { xs: '8px', md: '9999px' },
@@ -161,8 +163,8 @@ export default function BooksLibrary({ books, audioLanguagesByBook }: { books: L
             },
           }}
         />
-        <ToggleButtonGroup exclusive value={mode} onChange={(_, value) => { if (value) setMode(value) }} aria-label={awmT("Library mode")} sx={{ bgcolor: 'var(--awm-white)', border: {md:'1px solid color-mix(in srgb, var(--awm-bark) 16%, transparent)'}, boxSizing:'border-box', height:{md:52}, borderRadius: '999px', p: .5, '& .MuiToggleButton-root': { border: 0, borderRadius: '999px !important', px: { xs: 2.25, sm: 3 }, minHeight: 44, textTransform: 'none', color: 'var(--awm-muted)' }, '& .Mui-selected': { bgcolor: 'var(--awm-forest) !important', color: 'var(--awm-white) !important' } }}>
-          <ToggleButton value="read"><UiText>{"Read"}</UiText></ToggleButton><ToggleButton value="listen"><UiText>{"Listen"}</UiText></ToggleButton>
+        <ToggleButtonGroup exclusive value={mode} onChange={(_, value) => { if (value) setMode(value) }} aria-label={awmT("Library mode")} sx={{ bgcolor: 'var(--awm-white)', border: {md:'1px solid color-mix(in srgb, var(--awm-bark) 16%, transparent)'}, boxSizing:'border-box', height:{xs:40,md:52}, borderRadius: '999px', p: {xs:.25,md:.5}, '& .MuiToggleButton-root': { border: 0, borderRadius: '999px !important', px: { xs: 0, md: 3 }, width: {xs:34,md:'auto'}, minWidth: {xs:34,md:64}, minHeight: {xs:34,md:44}, textTransform: 'none', color: 'var(--awm-muted)' }, '& .Mui-selected': { bgcolor: 'var(--awm-forest) !important', color: 'var(--awm-white) !important' } }}>
+          <ToggleButton value="read" aria-label={awmT("Read")} title={awmT("Read")}><MenuBookRounded sx={{ display:{xs:'block',md:'none'},fontSize:19 }} /><Box component="span" sx={{display:{xs:'none',md:'block'}}}><UiText>{"Read"}</UiText></Box></ToggleButton><ToggleButton value="listen" aria-label={awmT("Listen")} title={awmT("Listen")}><HeadphonesRounded sx={{ display:{xs:'block',md:'none'},fontSize:19 }} /><Box component="span" sx={{display:{xs:'none',md:'block'}}}><UiText>{"Listen"}</UiText></Box></ToggleButton>
         </ToggleButtonGroup>
         <Button
           onClick={() => setDialogOpen(true)}
