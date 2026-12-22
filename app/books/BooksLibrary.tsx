@@ -303,7 +303,6 @@ export default function BooksLibrary({ books, audioLanguagesByBook }: { books: L
         </DialogActions>
       </Dialog>
 
-      {mode === 'read' && <Typography component="h2" sx={{ display: { xs: 'block', sm: 'none' }, fontFamily: 'var(--font-heading)', fontSize: 23, color: 'var(--awm-bark)', mb: 1 }}><UiText>{"All Books"}</UiText></Typography>}
       <Box component="section" aria-label={mode === 'listen' ? awmT('Audiobook library') : awmT("All Books")} sx={LIBRARY_GRID_SX}>
         {visible.map(book => <LibraryBookCard key={book.id} book={book} listen={mode === 'listen'} compact={mode === 'read'} audioLanguages={audioLanguagesByBook[book.id]} />)}
         {!visible.length && <Typography sx={{ gridColumn: '1 / -1' }}>{query.trim() ? `No books match "${query.trim()}".` : mode === 'listen' ? awmT("No audiobooks match these filters.") : awmT("No books match these filters.")}</Typography>}

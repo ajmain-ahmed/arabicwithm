@@ -5,6 +5,7 @@ test('mobile library renders one responsive catalogue and omits search', async (
   await page.goto('/books')
   const library = page.getByRole('region', { name: 'All Books', exact: true })
   await expect(library).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'All Books', exact: true })).toHaveCount(0)
   await expect(library.locator('a')).toHaveCount(6)
   await expect(page.locator('[data-mobile-read-sections]')).toHaveCount(0)
   await expect(library.locator('img').first()).toHaveAttribute('srcset', /(?:-640\.webp|w=640) 640w/)
