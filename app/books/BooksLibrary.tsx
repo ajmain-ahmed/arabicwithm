@@ -168,10 +168,13 @@ export default function BooksLibrary({ books, audioLanguagesByBook }: { books: L
         </ToggleButtonGroup>
         <Button
           onClick={() => setDialogOpen(true)}
-          startIcon={<Tune sx={{ fontSize: 18 }} />}
+          aria-label={awmT("Filters")}
           sx={{
             minHeight: { xs: 40, md: 52 },
-            px: { xs: 2, md: 3 },
+            minWidth: { xs: 40, md: 64 },
+            width: { xs: 40, md: 'auto' },
+            px: { xs: 0, md: 3 },
+            gap: { xs: 0, md: 1 },
             borderRadius: { xs: '8px', md: '9999px' },
             color: 'var(--awm-bark)',
             border: '1px solid color-mix(in srgb, var(--awm-bark) 16%, transparent)',
@@ -184,7 +187,7 @@ export default function BooksLibrary({ books, audioLanguagesByBook }: { books: L
             '&:focus-visible': { outline: '2px solid var(--awm-gold)', outlineOffset: 2 },
           }}
         >
-          <UiText>{"Filters"}</UiText>{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+          <Tune sx={{ fontSize: 18 }} /><Box component="span" sx={{ display: { xs: 'none', md: 'inline' } }}><UiText>{"Filters"}</UiText>{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</Box>
         </Button>
         </Box>
       </Box>
