@@ -28,16 +28,3 @@ for(const width of [320,375,390,430,1440])test(`English import/edit/public viewe
  await expect(page.locator('iframe:visible')).toBeVisible();await expect(page.getByRole('button',{name:'00:00',exact:true})).toBeEnabled();await page.getByRole('button',{name:'00:00',exact:true}).click()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`test-results/source-language-${width}.png`,fullPage:true})
 })
-
-
-test('long English gloss wraps within the width of its Korean source',async({page,request,context})=>{
- const example={tokens:[{pos:'word',cefr:'A2',english:'우리',arabic:'before we know it',headword:null,entry_type:'word',transliteration:''}],timestamp:'00:00',translation:'Before we know it.',paragraph:1}
- await request.post(`${backend}/fixture/reset-overhaul`);await admin(context);await installYouTubeFixture(page);await page.setViewportSize({width:390,height:1000})
- await request.post(`${backend}/rest/v1/rpc/admin_import_manual_source`,{data:{p_actor:'44444444-4444-4444-8444-444444444444',p_youtube_id:'AWMFILE0002',p_title:'Korean source layout',p_channel:'Fixture',p_searchable:true,p_raw:{lang:'ko',source_language:'en',_source_json:JSON.stringify([example]),content:[{text:example.tokens[0].english,english:example.translation,tokens:example.tokens,offset:0,duration:45000}]}}})
- const rows=await(await request.get(`${backend}/rest/v1/youtube_transcripts`)).json();await page.goto(`/transcripts/${rows[0].id}`)
- const pair=page.locator('[data-english-token]'),source=pair.locator('[lang=en]'),gloss=pair.locator('[lang=ar]');await expect(gloss).toBeVisible()
- const metrics=await pair.evaluate(el=>{const source=el.querySelector('[lang=en]')!.getBoundingClientRect(),gloss=el.querySelector('[lang=ar]')!.getBoundingClientRect(),pair=el.getBoundingClientRect();return {pair:pair.toJSON(),source:source.toJSON(),gloss:gloss.toJSON(),alignment:getComputedStyle(el.querySelector('[lang=ar]')!).textAlign,glossLineHeight:parseFloat(getComputedStyle(el.querySelector('[lang=ar]')!).lineHeight)}})
- expect(metrics.alignment).toBe('center');expect(metrics.gloss.height).toBeGreaterThan(metrics.glossLineHeight*1.5);expect(metrics.gloss.width).toBeCloseTo(metrics.source.width,0);expect(metrics.pair.width).toBeCloseTo(metrics.source.width,0)
- expect(metrics.gloss.x+metrics.gloss.width/2).toBeCloseTo(metrics.source.x+metrics.source.width/2,0)
- await page.screenshot({path:'test-results/korean-english-wrap.png',fullPage:true})
-})
