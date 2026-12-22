@@ -319,6 +319,9 @@ export default function ChapterReader({
   const initialOffset=()=>Math.min(Math.max(0,initialBlock??pageStarts[Math.min(Math.max(1,initialPage??1),totalPages)-1]??0),Math.max(0,sourceLength-1))
   const [position,setPosition]=useState(()=>({incoming,block:initialOffset()}))
   const [activeAudioBlock,setActiveAudioBlock]=useState<number|null>(null)
+  const [audioActive,setAudioActive]=useState(false)
+  const audioControlsRef=useRef<{playPause:()=>void}|null>(null)
+  const audioPositionRef=useRef(0)
   const [audioSeek,setAudioSeek]=useState<ChapterAudioSeekRequest|null>(null)
   const audioTimingsRef=useRef<ChapterAudioTimings|null>(null)
   if(position.incoming!==incoming)setPosition({incoming,block:initialOffset()})
@@ -326,6 +329,7 @@ export default function ChapterReader({
   const visibleParagraphs=pages[page-1]??[]
   const {ref:contentRef,requestScroll}=useContentPageTop(`${chapterSlug}:${page}`,true)
   const followAudio=useCallback((seconds:number,timings:ChapterAudioTimings|null)=>{
+    audioPositionRef.current=seconds
     audioTimingsRef.current=timings
     const block=chapterAudioBlockAtTime(timings,seconds)
     setActiveAudioBlock(block)
@@ -334,6 +338,26 @@ export default function ChapterReader({
     if(nextPage!==page)requestScroll()
     setPosition({incoming,block})
   },[incoming,page,pageStarts,position.block,requestScroll])
+  useEffect(()=>{
+    if(activeAudioBlock===null)return
+    const frame=window.requestAnimationFrame(()=>{
+      const sentence=document.getElementById(`sentence-${activeAudioBlock}`)
+      if(!sentence)return
+      const rect=sentence.getBoundingClientRect(),heading=document.querySelector('[data-reader-heading]')?.getBoundingClientRect()
+      const navbar=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--awm-navbar-height'))||0
+      const topOffset=desktopPages?(heading?.bottom??navbar)+12:navbar+12
+      const player=document.getElementById('reader-audio-panel')
+      const playerTop=player&&getComputedStyle(player).position==='fixed'?player.getBoundingClientRect().top:window.innerHeight
+      const bottomOffset=desktopPages?24:12
+      const bottomBound=(desktopPages?window.innerHeight:playerTop)-bottomOffset
+      if(rect.top>=topOffset&&rect.bottom<=bottomBound)return
+      const available=Math.max(120,bottomBound-topOffset)
+      const top=window.scrollY+rect.top-topOffset-Math.max(0,(available-rect.height)/2)
+      const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({top:Math.max(0,top),behavior:reduce?'instant':'smooth'})
+    })
+    return()=>window.cancelAnimationFrame(frame)
+  },[activeAudioBlock,desktopPages])
   const trackProgress = useReadingProgressStore((state) => state.track)
   useEffect(() => {
     if (user) useReadingProgressStore.getState().hydrateFromMetadata(user.user_metadata)
@@ -351,6 +375,11 @@ export default function ChapterReader({
      page/block change instead. */
   },[bookSlug,chapterSlug,page,totalPages,position.block,trackProgress,adminPreview])
   useEffect(() => () => { if (!adminPreview) void useReadingProgressStore.getState().flush() }, [bookSlug, chapterSlug, adminPreview])
+  const [audioMode,setAudioMode] = useState<'single'|'bilingual'>('single')
+  const canBilingual = view === 'lines' && audio.length > 1 && audio.every(item => item.timings)
+  const effectiveAudioMode = canBilingual ? audioMode : 'single'
+  const selectedAudio = audio.find(item => item.language === language) ?? (view === 'book' ? undefined : audio[0])
+  const audioStartByBlock=useMemo(()=>new Map((selectedAudio?.timings?.segments??[]).map(segment=>[segment.blockIndex,segment.startMs/1000])),[selectedAudio?.timings])
   const goToPage=useCallback((next:number)=>{
     const target=Math.min(Math.max(1,Math.trunc(next)||1),totalPages)
     const block=pageStarts[target-1]??0
@@ -361,16 +390,34 @@ export default function ChapterReader({
     if(/^#sentence-/.test(url.hash)){url.hash='';window.history.replaceState(window.history.state,'',url)}
     closeDefinition();requestScroll()
   },[totalPages,pageStarts,sourceLength,incoming,requestScroll,closeDefinition])
+  const seekAudioToBlock=useCallback((blockIndex:number)=>{
+    const segment=audioTimingsRef.current?.segments.find(item=>item.blockIndex===blockIndex)
+    const seconds=segment?segment.startMs/1000:audioStartByBlock.get(blockIndex)
+    if(seconds===undefined)return
+    setAudioSeek(current=>({revision:(current?.revision??0)+1,seconds}))
+  },[audioStartByBlock])
+  const stepAudio=useCallback((direction:-1|1)=>{
+    if(!audioActive)return
+    const segments=audioTimingsRef.current?.segments??selectedAudio?.timings?.segments??[]
+    const seconds=audioPositionRef.current
+    const segment=direction>0
+      ? segments.find(item=>item.startMs/1000>seconds+0.25)
+      : [...segments].reverse().find(item=>item.startMs/1000<seconds-0.25)
+    if(segment)seekAudioToBlock(segment.blockIndex)
+  },[audioActive,seekAudioToBlock,selectedAudio?.timings])
   useEffect(()=>{
     const onKeyDown=(event:KeyboardEvent)=>{
-      if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return
+      if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight'&&event.key!==' ')return
       if(structuredPages && (event.target as HTMLElement|null)?.closest('[role=region],summary'))return
       if((event.target as HTMLElement|null)?.closest('button,a,input,textarea,select,[role=dialog],[contenteditable="true"]'))return
+      if(event.key===' '&&audioActive){event.preventDefault();audioControlsRef.current?.playPause();return}
+      if(event.key===' ')return
+      if(audioActive){event.preventDefault();stepAudio(event.key==='ArrowRight'?1:-1);return}
       event.preventDefault();goToPage(page+(event.key==='ArrowRight'?1:-1))
     }
     window.addEventListener('keydown',onKeyDown)
     return()=>window.removeEventListener('keydown',onKeyDown)
-  },[page,goToPage,structuredPages])
+  },[page,goToPage,structuredPages,audioActive,stepAudio])
 
   useEffect(() => {
     if (!initialLanguage) return
@@ -433,16 +480,6 @@ export default function ChapterReader({
     }
   }
 
-  const [audioMode,setAudioMode] = useState<'single'|'bilingual'>('single')
-  const canBilingual = view === 'lines' && audio.length > 1 && audio.every(item => item.timings)
-  const effectiveAudioMode = canBilingual ? audioMode : 'single'
-  const selectedAudio = audio.find(item => item.language === language) ?? (view === 'book' ? undefined : audio[0])
-  const audioStartByBlock=useMemo(()=>new Map((selectedAudio?.timings?.segments??[]).map(segment=>[segment.blockIndex,segment.startMs/1000])),[selectedAudio?.timings])
-  const seekAudioToBlock=useCallback((blockIndex:number)=>{
-    const seconds=audioStartByBlock.get(blockIndex)
-    if(seconds===undefined)return
-    setAudioSeek(current=>({revision:(current?.revision??0)+1,seconds}))
-  },[audioStartByBlock])
   const renderReader = ({ button, player }: { button: ReactNode; player: ReactNode }) => (
     <>
       {/* The settings dialog deliberately lives in ChapterReader's own return
@@ -508,7 +545,9 @@ export default function ChapterReader({
                   blockIndex={sentenceIndex}
                   active={activeAudioBlock===sentenceIndex}
                   timestamp={audioStartByBlock.get(sentenceIndex)}
-                  onTimestampClick={audioStartByBlock.has(sentenceIndex)?()=>seekAudioToBlock(sentenceIndex):undefined}
+                  interactive={audioActive&&audioStartByBlock.has(sentenceIndex)}
+                  onClick={audioActive&&audioStartByBlock.has(sentenceIndex)?event=>{if(!(event.target as HTMLElement).closest('button,a'))seekAudioToBlock(sentenceIndex)}:undefined}
+                  onTimestampClick={audioActive&&audioStartByBlock.has(sentenceIndex)?()=>seekAudioToBlock(sentenceIndex):undefined}
                   scrollMarginTop="96px"
                 >
                   <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
@@ -635,6 +674,8 @@ export default function ChapterReader({
       bilingual={effectiveAudioMode === 'bilingual'}
       bilingualAudio={{ arabic: audio.find(item => item.language === 'ar')!, english: audio.find(item => item.language === 'en')! }}
       onPositionChange={followAudio}
+      onActiveChange={setAudioActive}
+      controlsRef={audioControlsRef}
       seekRequest={audioSeek}
       pageStarts={pageStarts}
       blockCount={sourceLength}

@@ -59,6 +59,8 @@ interface Props {
   bilingual?: boolean
   bilingualAudio?: { arabic: ChapterAudioSummary; english: ChapterAudioSummary }
   onPositionChange?: (seconds: number, timings: ChapterAudioTimings | null) => void
+  onActiveChange?: (active: boolean) => void
+  controlsRef?: RefObject<{ playPause: () => void } | null>
   seekRequest?: ChapterAudioSeekRequest | null
   pageStarts?: number[]
   blockCount?: number
@@ -80,19 +82,19 @@ const CONTROL_BUTTON_SX = {
 } as const
 
 /** One media element owned by the reader; presentation never owns playback. */
-export default function ChapterAudioPlayer({ audio, chapterTitle, label = 'Play Audio', render, dedicated, bilingual, bilingualAudio, onPositionChange, seekRequest, pageStarts, blockCount }: Props) {
+export default function ChapterAudioPlayer({ audio, chapterTitle, label = 'Play Audio', render, dedicated, bilingual, bilingualAudio, onPositionChange, onActiveChange, controlsRef, seekRequest, pageStarts, blockCount }: Props) {
   const { user, loading: authLoading } = useAuth()
   const authKey = user?.id ?? 'signed-out'
   /* The reader session key intentionally excludes the narration language: a
      language switch resets playback via BOOK_LANGUAGE_STOP_EVENT without
      remounting the surrounding reader chrome. Dedicated Listen controls do
      not emit that event, so their session key includes language. */
-  if (bilingual && bilingualAudio) return <BilingualAudioPlayer arabic={bilingualAudio.arabic} english={bilingualAudio.english} render={render} onPositionChange={onPositionChange} seekRequest={seekRequest} pageStarts={pageStarts} blockCount={blockCount} preferredLanguage={audio?.language ?? 'ar'} />
+  if (bilingual && bilingualAudio) return <BilingualAudioPlayer arabic={bilingualAudio.arabic} english={bilingualAudio.english} render={render} onPositionChange={onPositionChange} onActiveChange={onActiveChange} controlsRef={controlsRef} seekRequest={seekRequest} pageStarts={pageStarts} blockCount={blockCount} preferredLanguage={audio?.language ?? 'ar'} />
   if (!audio) return render ? render({ button: null, player: null }) : null
-  return <AudioSession key={`${authKey}:${audio.chapterId}${dedicated ? `:${audio.language}` : ''}`} audio={audio} chapterTitle={chapterTitle} label={label} render={render} dedicated={dedicated} onPositionChange={onPositionChange} seekRequest={seekRequest} pageStarts={pageStarts} blockCount={blockCount} authKey={authKey} signedIn={Boolean(user)} authLoading={Boolean(authLoading)} />
+  return <AudioSession key={`${authKey}:${audio.chapterId}${dedicated ? `:${audio.language}` : ''}`} audio={audio} chapterTitle={chapterTitle} label={label} render={render} dedicated={dedicated} onPositionChange={onPositionChange} onActiveChange={onActiveChange} controlsRef={controlsRef} seekRequest={seekRequest} pageStarts={pageStarts} blockCount={blockCount} authKey={authKey} signedIn={Boolean(user)} authLoading={Boolean(authLoading)} />
 }
 
-function AudioSession({ audio, chapterTitle, label, render, dedicated, onPositionChange, seekRequest, authKey, signedIn, authLoading }: Omit<Props, 'audio'> & { audio: ChapterAudioSummary; authKey: string; signedIn: boolean; authLoading: boolean }) {
+function AudioSession({ audio, chapterTitle, label, render, dedicated, onPositionChange, onActiveChange, controlsRef, seekRequest, authKey, signedIn, authLoading }: Omit<Props, 'audio'> & { audio: ChapterAudioSummary; authKey: string; signedIn: boolean; authLoading: boolean }) {
  const {t:awmT}=useWebsiteLocale()
   const desktop = useMediaQuery('(min-width:900px)')
   const [expanded, setExpanded] = useState(false)
@@ -213,6 +215,12 @@ function AudioSession({ audio, chapterTitle, label, render, dedicated, onPositio
     playRequestedRef.current = true
     void loadPlayback()
   }
+
+  useEffect(() => { onActiveChange?.(Boolean(playback)) }, [playback, onActiveChange])
+  useEffect(() => {
+    if (controlsRef) controlsRef.current = { playPause: togglePlayback }
+    return () => { if (controlsRef) controlsRef.current = null }
+  }, [controlsRef, playback, playing, togglePlayback])
 
   function seekTo(seconds: number) {
     if (audioRef.current) audioRef.current.currentTime = seconds

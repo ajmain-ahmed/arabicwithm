@@ -4,7 +4,7 @@ import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import {Alert,Box,Button,Collapse,IconButton,Paper,Typography,useMediaQuery} from '@mui/material'
 import LtrSlider from '@/app/components/LtrSlider'
 import { PauseRounded, PlayArrowRounded, RefreshRounded, VolumeUp } from '@mui/icons-material'
@@ -19,11 +19,13 @@ import { useAudiobookStore } from '@/store/audiobookStore'
 interface AudioLayout { button: ReactNode; player: ReactNode }
 type StoragePlayback = Extract<ChapterAudioPlayback, { sourceType: 'supabase_storage' }>
 
-export default function BilingualAudioPlayer({ arabic, english, render, onPositionChange, seekRequest, preferredLanguage = 'ar' }: {
+export default function BilingualAudioPlayer({ arabic, english, render, onPositionChange, onActiveChange, controlsRef, seekRequest, preferredLanguage = 'ar' }: {
   arabic: ChapterAudioSummary
   english: ChapterAudioSummary
   render?: (layout: AudioLayout) => ReactNode
   onPositionChange?: (seconds: number, timings: ChapterAudioTimings | null) => void
+  onActiveChange?: (active: boolean) => void
+  controlsRef?: RefObject<{ playPause: () => void } | null>
   seekRequest?: { revision: number; seconds: number } | null
   pageStarts?: number[]
   blockCount?: number
@@ -174,6 +176,12 @@ export default function BilingualAudioPlayer({ arabic, english, render, onPositi
     }
     void loadPlayback()
   }
+
+  useEffect(() => { onActiveChange?.(Boolean(sources)) }, [sources, onActiveChange])
+  useEffect(() => {
+    if (controlsRef) controlsRef.current = { playPause: togglePlayback }
+    return () => { if (controlsRef) controlsRef.current = null }
+  }, [controlsRef, sources, playing, togglePlayback])
 
   function seekTimeline(seconds: number) {
     if (!timeline) return

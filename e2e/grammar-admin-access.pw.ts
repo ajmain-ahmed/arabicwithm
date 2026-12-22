@@ -62,7 +62,7 @@ for (const width of [390, 1440]) for (const locale of ['en', 'ar']) {
     await page.goto('/')
     if (width < 900) {
       const quick = page.locator('[data-mobile-home-actions]')
-      await expect(quick.locator('a')).toHaveCount(role === 'admin' ? 4 : 3)
+      await expect(quick.locator('a')).toHaveCount(4)
       await quick.screenshot({ path: `${directory}-quick-actions.png` })
       await page.locator('[data-mobile-menu-trigger]').first().click()
       const grammarMenu = page.getByRole('button', { name: locale === 'en' ? 'Grammar' : 'القواعد', exact: true })
