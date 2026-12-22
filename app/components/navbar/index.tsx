@@ -60,11 +60,11 @@ export default function Navbar() {
 
     const showAdminLink = isAdmin && pathname !== '/'
 
-    /* / and /explore use the dark overlay treatment in BOTH themes — the
-       navbar is always presented in its dark-mode appearance. */
+    /* / and /explore retain their overlay in dark mode; light mode uses the
+       same white surface as every other route. */
     const supportsOverlay = pathname === '/' || pathname === '/explore'
-    const isOverlay = supportsOverlay && !drawerOpen && !userMenuAnchor && !authDialogOpen
-    const navColor = isOverlay ? '#fff' : '#f5ede0'
+    const isOverlay = mode === 'dark' && supportsOverlay && !drawerOpen && !userMenuAnchor && !authDialogOpen
+    const navColor = isOverlay ? '#fff' : 'var(--awm-bark)'
 
     useEffect(() => {
         hasAnimated = true
@@ -181,7 +181,7 @@ export default function Navbar() {
                 sx={{
                     pt: 'env(safe-area-inset-top)',
                     color: navColor,
-                    backgroundColor: isOverlay ? (pathname === '/explore' ? 'rgb(5,23,15)' : 'rgba(5,23,15,0.22)') : '#141416',
+                    backgroundColor: isOverlay ? (pathname === '/explore' ? 'rgb(5,23,15)' : 'rgba(5,23,15,0.22)') : 'var(--awm-white)',
                     backdropFilter: isOverlay ? 'blur(6px)' : 'blur(16px)',
                     WebkitBackdropFilter: isOverlay ? 'blur(6px)' : 'blur(16px)',
                     borderBottom: isOverlay ? '1px solid rgba(255,255,255,0.12)' : '1px solid color-mix(in srgb, var(--awm-gold) 15%, transparent)',

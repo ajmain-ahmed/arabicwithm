@@ -76,7 +76,7 @@ export default function BrandLogo({ isMobile, onClick, shouldAnimate, overlay = 
                         fontFamily: 'var(--font-decorative)',
                         fontSize: isMobile ? 'clamp(.88rem, 4.4vw, 1.28rem)' : '1.72rem',
                         fontWeight: 400,
-                        color: overlay ? '#fff' : '#f5ede0',
+                        color: overlay ? '#fff' : 'var(--awm-bark)',
                         textShadow: overlay ? '0 1px 8px rgba(0,0,0,0.48)' : 'none',
                         letterSpacing: '-0.025em',
                         lineHeight: 1,

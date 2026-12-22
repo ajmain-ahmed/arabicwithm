@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-const mocks = vi.hoisted(() => ({ pathname: '/', mobile: false, role: 'admin', push: vi.fn(), auth: { user: { id: 'admin', email: 'admin@example.com' } as { id: string; email: string } | null } }))
+const mocks = vi.hoisted(() => ({ pathname: '/', mobile: false, role: 'admin', mode: 'light', push: vi.fn(), auth: { user: { id: 'admin', email: 'admin@example.com' } as { id: string; email: string } | null } }))
 
 // Navigation tests exercise destinations rather than decorative icon rendering.
 vi.mock('@mui/icons-material', () => {
@@ -12,7 +12,7 @@ vi.mock('@/app/AuthContext', () => ({ useAuth: () => mocks.auth }))
 vi.mock('@/app/actions/profiles', () => ({ fetchMyDisplayName: vi.fn(() => Promise.resolve(null)) }))
 vi.mock('@/app/actions/premium', () => ({ fetchPremiumStatus: vi.fn(() => Promise.resolve({ premium: false, manageable: false })), managePremium: vi.fn(), startPremiumCheckout: vi.fn() }))
 vi.mock('@/app/lib/useAccountAccess', () => ({ useAccountAccess: () => ({ isAdmin: mocks.role === 'admin', isReviewer: ['admin','editor'].includes(mocks.role) }) }))
-vi.mock('@/app/components/ThemeProvider', () => ({ useColorMode: () => ({ mode: 'light', toggleColorMode: vi.fn() }) }))
+vi.mock('@/app/components/ThemeProvider', () => ({ useColorMode: () => ({ mode: mocks.mode, toggleColorMode: vi.fn() }) }))
 vi.mock('@/app/components/AuthDialog', () => ({ default: () => null }))
 vi.mock('./ContactDialog', () => ({ default: () => null }))
 vi.mock('./PremiumMemberMark', () => ({ default: () => null }))
@@ -25,7 +25,7 @@ import MobileBottomNav from '@/app/components/MobileBottomNav'
 let host: HTMLDivElement, root: Root
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
-  mocks.pathname = '/'; mocks.mobile = false; mocks.role = 'admin'; mocks.push.mockReset()
+  mocks.pathname = '/'; mocks.mobile = false; mocks.role = 'admin'; mocks.mode = 'light'; mocks.push.mockReset()
   mocks.auth.user = { id: 'admin', email: 'admin@example.com' }
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
 })
@@ -56,6 +56,22 @@ it.each(['guest', 'user'])('places the website language control at the bottom le
   expect(document.querySelector('[data-mobile-menu-controls] [aria-label="Website language"]')).toBeNull()
   expect(document.querySelector('[aria-label="Site navigation"]')?.lastElementChild).toBe(footer)
 })
+it.each(['/', '/cartoons', '/explore'])('uses the same white navbar in light mode for %s', async pathname => {
+  mocks.pathname = pathname
+  await act(async () => root.render(<Navbar />))
+  const navbar = host.querySelector('#main-navbar')!
+  expect(getComputedStyle(navbar).backgroundColor).toBe('var(--awm-white)')
+  expect(getComputedStyle(navbar).color).toBe('var(--awm-bark)')
+})
+
+it('retains the Home overlay in dark mode', async () => {
+  mocks.mode = 'dark'
+  await act(async () => root.render(<Navbar />))
+  const navbar = host.querySelector('#main-navbar')!
+  expect(getComputedStyle(navbar).backgroundColor).toMatch(/rgba\(5,\s*23,\s*15,\s*0\.22\)/)
+  expect(getComputedStyle(navbar).color).toBe('rgb(255, 255, 255)')
+})
+
 afterEach(async () => { await act(async () => root.unmount()); host.remove() })
 it.each(['admin', 'editor', 'user'])('shows the desktop Admin entry only for %s permissions and retains account navigation', async role => {
   mocks.role = role; mocks.pathname = '/books'
