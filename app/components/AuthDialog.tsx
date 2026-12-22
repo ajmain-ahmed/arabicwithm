@@ -27,7 +27,7 @@ import React, { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase/client'
 import { createClient } from '@supabase/supabase-js'
 import ClientStyles from '@/app/components/ClientStyles'
-import Turnstile, { type TurnstileHandle } from '@/app/components/Turnstile'
+import Turnstile, { isTurnstileEnabled, type TurnstileHandle } from '@/app/components/Turnstile'
 import { verifyTurnstileToken } from '@/app/actions/turnstile'
 import {useAuth} from '@/app/AuthContext'
 
@@ -123,7 +123,7 @@ export default function AuthDialog({ open, onClose, purpose, initialMode = 'sign
   const [confirmationNotice,setConfirmationNotice]=useState(false)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const turnstileRef = useRef<TurnstileHandle>(null)
-  const turnstileEnabled = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  const turnstileEnabled = isTurnstileEnabled()
 
   const showSnackbar = (severity: SnackbarMessage['severity'], text: string) =>
     setSnackbar({ severity, text })

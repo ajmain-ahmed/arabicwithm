@@ -29,12 +29,20 @@ afterEach(async () => {
   await act(async () => root.unmount())
   host.remove()
   delete window.turnstile
+  vi.unstubAllEnvs()
   if (originalSiteKey === undefined) delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   else process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = originalSiteKey
 })
 
 it('renders nothing when no site key is configured', async () => {
   delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  await act(async () => root.render(<Turnstile onToken={vi.fn()} />))
+  expect(host.firstChild).toBeNull()
+  expect(mocks.render).not.toHaveBeenCalled()
+})
+
+it('renders nothing during Next development even with a configured site key', async () => {
+  vi.stubEnv('NODE_ENV', 'development')
   await act(async () => root.render(<Turnstile onToken={vi.fn()} />))
   expect(host.firstChild).toBeNull()
   expect(mocks.render).not.toHaveBeenCalled()
