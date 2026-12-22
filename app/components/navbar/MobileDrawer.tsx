@@ -107,7 +107,7 @@ export default function MobileDrawer({
                 >
                     {/* Streak + AWM+ live here on mobile (the navbar is reserved
                         for navigation); the pair sizes itself to the drawer. */}
-                    <Box data-mobile-menu-controls sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: .75, width: '100%', '& > .MuiBox-root':{gap:.75}, '& .MuiButton-root':{minHeight:44,px:.75}, '& .MuiBox-root > span':{height:44,px:.75} }}>
+                    <Box data-mobile-menu-controls sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', width: '100%', py: .5, '& .MuiButton-root::after': { content: '""', position: 'absolute', inset: '-5px 0' } }}>
                         <MemberActions onProfileNavigate={onClose} />
                     </Box>
                 </Box>
