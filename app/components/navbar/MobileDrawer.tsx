@@ -224,7 +224,6 @@ export default function MobileDrawer({
                     px: 2,
                     pt: 1.5,
                     pb: 'calc(12px + env(safe-area-inset-bottom))',
-                    borderTop: '1px solid color-mix(in srgb, var(--awm-gold) 15%, transparent)',
                 }}
             >
                 <WebsiteLanguageButton />
