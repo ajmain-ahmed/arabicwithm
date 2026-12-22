@@ -218,6 +218,7 @@ export default function MobileDrawer({
                 dir="ltr"
                 sx={{
                     flexShrink: 0,
+                    mt: 'auto',
                     display: 'flex',
                     justifyContent: 'flex-start',
                     px: 2,
