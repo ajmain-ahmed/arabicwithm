@@ -6,12 +6,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Box, Button, Fab, Popover, useMediaQuery } from '@mui/material'
 import { Close, ExploreOutlined, Home, MenuBook, Menu, Movie, SchoolOutlined } from '@mui/icons-material'
-import { WATCH_ROUTE } from '@/app/lib/navigation'
+import { NAV_ROUTES, WATCH_ROUTE } from '@/app/lib/navigation'
 /* The floating bottom nav keeps direct one-tap destinations; the Learn
    grouping lives in the main navbar dropdown. */
 const destinations = [
   { label: 'Home', href: '/', Icon: Home },
-  { label: 'Explore', href: '/explore', Icon: ExploreOutlined },
+  { label: 'Explore', href: NAV_ROUTES.Explore, Icon: ExploreOutlined },
   { label: 'Watch', href: WATCH_ROUTE, Icon: Movie },
   { label: 'Read', href: '/books', Icon: MenuBook },
   { label: 'Learn', href: '/learn', Icon: SchoolOutlined },
@@ -89,7 +89,7 @@ export default function MobileBottomNav() {
     <Fab aria-label={anchor ? awmT("Close navigation") : awmT("Open navigation")} aria-expanded={Boolean(anchor)} aria-controls={anchor ? 'mobile-navigation' : undefined} onClick={event => {dismissIntro();setAnchor(anchor ? null : event.currentTarget)}} sx={{ position: 'fixed', right: 'max(16px, env(safe-area-inset-right))', bottom: 'calc(20px + env(safe-area-inset-bottom))', width: 44, height: 44, zIndex: 1301, color: 'var(--awm-bark)', background: floatingSurface, backdropFilter: 'blur(12px)', border: '1px solid var(--awm-gold)' ,'& .MuiSvgIcon-root':{fontSize:21} }}>{anchor ? <Close /> : <Menu />}</Fab>
     <Popover open={Boolean(anchor)} anchorEl={anchor} onClose={() => setAnchor(null)} anchorOrigin={{ vertical: 'top', horizontal: 'right' }} transformOrigin={{ vertical: 'bottom', horizontal: 'right' }} slotProps={{ paper: { sx: { mb: 1.5, borderRadius: '16px', p: 1, maxHeight: 'calc(100dvh - 110px)', width: 160 } } }}>
       <Box component="nav" id="mobile-navigation" aria-label={awmT("Mobile navigation")} sx={{ display: 'flex', flexDirection: 'column' }}>
-        {destinations.map(({href,label,Icon}) => <Button key={href} href={href===WATCH_ROUTE?WATCH_ROUTE:undefined} startIcon={<Icon />} aria-current={pathname === href ? 'page' : undefined} onClick={() => { setAnchor(null); if(href!==WATCH_ROUTE)router.push(href) }} sx={{ minHeight: 44, justifyContent: 'flex-start', color: 'var(--awm-bark)', bgcolor: pathname === href ? 'var(--awm-cream)' : undefined }}><UiText>{label}</UiText></Button>)}
+        {destinations.map(({href,label,Icon}) => <Button key={href} href={href===WATCH_ROUTE?WATCH_ROUTE:undefined} startIcon={<Icon />} aria-current={pathname === href.split('?')[0] ? 'page' : undefined} onClick={() => { setAnchor(null); if(href!==WATCH_ROUTE)router.push(href) }} sx={{ minHeight: 44, justifyContent: 'flex-start', color: 'var(--awm-bark)', bgcolor: pathname === href.split('?')[0] ? 'var(--awm-cream)' : undefined }}><UiText>{label}</UiText></Button>)}
       </Box>
     </Popover>
   </Box>

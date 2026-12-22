@@ -31,7 +31,7 @@ it('menu activation during the intro cancels automation and preserves the comple
  expect([...document.querySelectorAll('#mobile-navigation button,#mobile-navigation a')].map(el=>el.textContent)).toEqual(['Home','Explore','Watch','Read','Learn'])
  await advance(7000);expect(document.querySelector('#mobile-navigation')).not.toBeNull();expect(host.querySelector('[aria-expanded="true"]')).not.toBeNull()
 })
-it.each([['Explore','/explore'],['Watch','/cartoons'],['Read','/books'],['Learn','/learn']])('intro %s navigates to %s immediately and cancels the preview',async(label,href)=>{
+it.each([['Explore','/explore?view=foryou'],['Watch','/cartoons'],['Read','/books'],['Learn','/learn']])('intro %s navigates to %s immediately and cancels the preview',async(label,href)=>{
  await render();await advance(40)
  const button=[...host.querySelectorAll('nav button,nav a')].find(el=>el.textContent===label) as HTMLElement
  if(label==='Watch')button.addEventListener('click',event=>event.preventDefault(),{once:true})
@@ -44,6 +44,14 @@ it.each([['Explore','/explore'],['Watch','/cartoons'],['Read','/books'],['Learn'
 it('cancels on route changes and does not replay after remount within the session',async()=>{
  await render();await advance(40);state.path='/books';await render();await advance(40);expect(phase()).toBe('idle')
  await act(async()=>root.render(<div/>));await render();await advance(7000);expect(phase()).toBe('idle')
+})
+it('keeps Explore active on either feed and always requests For You from the menu',async()=>{
+ state.path='/explore';await render()
+ await act(async()=>host.querySelector<HTMLButtonElement>('[aria-label="Open navigation"]')!.click())
+ const explore=[...document.querySelectorAll<HTMLButtonElement>('#mobile-navigation button')].find(button=>button.textContent==='Explore')!
+ expect(explore.getAttribute('aria-current')).toBe('page')
+ await act(async()=>explore.click())
+ expect(state.push).toHaveBeenCalledExactlyOnceWith('/explore?view=foryou')
 })
 it('does not display or consume the introduction on desktop',async()=>{
  state.mobile=false;await render();await advance(7000)

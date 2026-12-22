@@ -11,7 +11,7 @@ import ClientStyles from '@/app/components/ClientStyles'
 import { useAuth } from '@/app/AuthContext'
 import { usePremiumStatus } from '@/app/lib/usePremiumStatus'
 import MemberBrandPlus from '@/app/components/MemberBrandPlus'
-import { WATCH_ROUTE } from '@/app/lib/navigation'
+import { NAV_ROUTES, WATCH_ROUTE } from '@/app/lib/navigation'
 
 /* ─────────────────────────────────────────────
    Types & data
@@ -21,7 +21,7 @@ const FOOTER_SECTIONS = () => [
     title: 'Explore',
     links: [
       { label: 'Home',     href: '/',         onClick: undefined },
-      { label: 'Explore',  href: '/explore',  onClick: undefined },
+      { label: 'Explore',  href: NAV_ROUTES.Explore,  onClick: undefined },
       { label: 'Watch',    href: WATCH_ROUTE, onClick: undefined },
       { label: 'Read',     href: '/books',    onClick: undefined },
     ],

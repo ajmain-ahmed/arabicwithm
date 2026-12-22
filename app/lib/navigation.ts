@@ -1,8 +1,9 @@
 export const NAV_ITEMS = ['Home', 'Explore', 'Watch', 'Read', 'Learn'] as const
 export const WATCH_ROUTE = '/cartoons'
 
+// Main navigation always enters For You; /explore remains the standard feed's direct URL.
 export const NAV_ROUTES: Record<(typeof NAV_ITEMS)[number], string> = {
-  Home: '/', Explore: '/explore', Watch: WATCH_ROUTE, Read: '/books', Learn: '/learn',
+  Home: '/', Explore: '/explore?view=foryou', Watch: WATCH_ROUTE, Read: '/books', Learn: '/learn',
 }
 
 /* Destinations inside the Learn dropdown. */

@@ -28,7 +28,9 @@ it('retains an unavailable source and retries its player without silently select
 it('starts with sound only from Play and ignores duplicate clicks',async()=>{
  await act(async()=>root.render(<SpotlightContent guest={false} initialClip={clip} onSound={()=>{}}/>))
  expect(mocks.playWithSound).not.toHaveBeenCalled()
- const play=Array.from(host.querySelectorAll('button')).find(b=>b.textContent==='Play')!
+ const play=host.querySelector<HTMLButtonElement>('button[aria-label="Play video"]')!
+ expect(play.textContent).toBe('')
+ expect(play.querySelector('svg')).not.toBeNull()
  await act(async()=>{play.click();play.click()})
  expect(mocks.playWithSound).toHaveBeenCalledOnce()
 })

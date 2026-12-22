@@ -6,7 +6,8 @@ import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 import EnglishForYouSegment from '@/app/explore/EnglishForYouSegment'
 import {useCallback,useEffect,useRef,useState} from 'react'
-import {Box,Button,Typography} from '@mui/material'
+import {Box,Button,IconButton,Typography} from '@mui/material'
+import {PlayArrow} from '@mui/icons-material'
 import {fetchHomeForYouSpotlight} from '@/app/actions/forYou'
 import useYouTubePlayer from '@/app/lib/useYouTubePlayer'
 import {segmentAtTime,type ForYouClip} from '@/app/lib/forYou'
@@ -17,6 +18,7 @@ import SpotlightPlayerFrame from './SpotlightPlayerFrame'
 export type SoundControl={muted:boolean;ready:boolean;toggle:()=>void}
 type SoundReporter=(control:SoundControl|null)=>void
 function SpotlightPlayer({clip,onSound}:{clip:ForYouClip;onSound:SoundReporter}){
+ const {t:awmT}=useWebsiteLocale()
  const [time,setTime]=useState(clip.clip_start_ms/1000)
  const sample=useForYouMeter()
  const [requested,setRequested]=useState(false),[started,setStarted]=useState(false),[timedOut,setTimedOut]=useState(false)
@@ -39,11 +41,19 @@ function SpotlightPlayer({clip,onSound}:{clip:ForYouClip;onSound:SoundReporter})
    <Typography lang="ar" dir="rtl" sx={{fontFamily:'var(--font-serif)',fontSize:{xs:22,md:26},lineHeight:1.6,textAlign:'center'}}>{line?.original_text??'\u00a0'}</Typography>
    {line?.english_text&&<Typography lang="en" sx={{fontSize:13,color:'var(--awm-muted)',mt:.5,textAlign:'center'}}>{line.english_text}</Typography>}
   </>}><Box ref={wrapRef} data-spotlight-ready={isReady} data-spotlight-playing={isPlaying} data-spotlight-time={time} data-spotlight-start={clip.clip_start_ms/1000} data-spotlight-end={clip.clip_end_ms/1000} sx={{position:'absolute',inset:0}}/>
-   {(!started||failed)&&<Box sx={{position:'absolute',inset:0,display:'grid',placeItems:'center',background:'var(--awm-cream)',zIndex:1}}>
+   {((!started&&!isPlaying)||failed)&&<Box sx={{position:'absolute',inset:0,display:'grid',placeItems:'center',background:'var(--awm-cream)',zIndex:1}}>
     <Box component="img" src={`https://i.ytimg.com/vi/${clip.video.youtube_id}/hqdefault.jpg`} alt={clip.video.title} data-spotlight-poster sx={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',opacity:failed ? 0.35 : 1}}/>
-    <Box sx={{position:'relative',textAlign:'center',p:1,bgcolor:'var(--awm-cream)',borderRadius:'10px'}}>
-     {failed?<><Typography role="alert"><UiText>{"The preview could not load. Please retry or explore For You."}</UiText></Typography><Button onClick={retryPlayer}><UiText>{"Retry player"}</UiText></Button></>:<Button variant="contained" disabled={!isReady||requested} onClick={play}><UiText>{requested?"Starting video...":isReady?"Play":"Loading player..."}</UiText></Button>}
-    </Box>
+    {failed?<Box sx={{position:'relative',textAlign:'center',p:1,bgcolor:'var(--awm-cream)',borderRadius:'10px'}}><Typography role="alert"><UiText>{"The preview could not load. Please retry or explore For You."}</UiText></Typography><Button onClick={retryPlayer}><UiText>{"Retry player"}</UiText></Button></Box>:<IconButton
+     aria-label={awmT("Play video")} aria-busy={!isReady||requested} disabled={!isReady||requested} onClick={play}
+     sx={{position:'relative',width:'14%',minWidth:44,maxWidth:80,aspectRatio:'1',p:0,borderRadius:'50%',color:'#fff',bgcolor:'rgba(0,0,0,0.32)',
+      transition:'transform 160ms ease, background-color 160ms ease',
+      '& svg':{width:'60%',height:'60%',transform:'translateX(3%)'},
+      '&.Mui-disabled':{color:'rgba(255,255,255,0.75)',bgcolor:'rgba(0,0,0,0.32)'},
+      '&:focus-visible':{outline:'2px solid #fff',outlineOffset:4},
+      '@media (hover: hover) and (pointer: fine)':{'&:hover':{transform:'scale(1.06)',bgcolor:'rgba(0,0,0,0.42)'}},
+      '&:active':{transform:'scale(0.94)',bgcolor:'rgba(0,0,0,0.46)'},
+      '@media (prefers-reduced-motion: reduce)':{transition:'none','&:hover, &:active':{transform:'none'}},
+     }}><PlayArrow aria-hidden="true"/></IconButton>}
    </Box>}
   </SpotlightPlayerFrame>
 

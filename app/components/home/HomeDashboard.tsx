@@ -17,6 +17,7 @@ import {
 import { Box, Container, Paper, Skeleton, Typography } from '@mui/material'
 import { useAuth } from '@/app/AuthContext'
 import HomeForYouSpotlight from './HomeForYouSpotlight'
+import { NAV_ROUTES } from '@/app/lib/navigation'
 import type {ForYouClip} from '@/app/lib/forYou'
 import NewOnRow, { COMPACT_HOME_CARD_WIDTH, type CatalogueRowItem } from './NewOnRow'
 import { useBookMyList } from '@/app/lib/bookMyList'
@@ -274,7 +275,7 @@ export default function HomeDashboard({ books, homepageBooks = books, newShows, 
               {[
                 { title: "Memory", href: '/memory', Icon: PsychologyOutlined },
                 { title: "Word Search", href: '/word-search', Icon: GridOnRounded },
-                { title: "Explore", href: '/explore', Icon: ExploreOutlined },
+                { title: "Explore", href: NAV_ROUTES.Explore, Icon: ExploreOutlined },
                 { title: "Watch", href: '/cartoons', Icon: Movie },
               ].map(({ title, href, Icon }) => <Paper key={href} component={Link} prefetch={false} href={href} elevation={0} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minHeight: 76, p: 2, borderRadius: '10px', textDecoration: 'none', color: 'var(--awm-bark)', bgcolor: 'var(--awm-white)', border: '1px solid color-mix(in srgb, var(--awm-gold) 25%, transparent)', '&:focus-visible': { outline: '2px solid var(--awm-gold)', outlineOffset: 2 } }}><Icon sx={{ color: 'var(--awm-gold)' }} /><Typography sx={{ fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: 14 }}><UiText>{title}</UiText></Typography></Paper>)}
             </Box>

@@ -56,7 +56,7 @@ it('renders the same mobile Quick Actions for guests and signed-in users without
       host.innerHTML=renderToStaticMarkup(<HomeDashboard books={[]} newShows={[]} newEpisodes={[]}/>)
       expect(host.querySelectorAll('nav[aria-label="Quick Actions"]')).toHaveLength(1)
       expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.textContent)).toEqual(['Memory','Word Search','Explore','Watch'])
-      expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.getAttribute('href'))).toEqual(['/memory','/word-search','/explore','/cartoons'])
+      expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.getAttribute('href'))).toEqual(['/memory','/word-search','/explore?view=foryou','/cartoons'])
       expect(host.querySelectorAll('a[href="/admin/users"]')).toHaveLength(0)
     }
   } finally { home.user=previousUser;home.isAdmin=false }

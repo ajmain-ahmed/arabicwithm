@@ -95,7 +95,7 @@ it.each(['admin', 'editor', 'user'])('offers the correct mobile destinations for
 })
 
 const expectedPrimary = ['Home', 'Explore', 'Watch', 'Read', 'Learn']
-const expectedPrimaryHrefs = ['/', '/explore', '/cartoons', '/books', '/learn']
+const expectedPrimaryHrefs = ['/', '/explore?view=foryou', '/cartoons', '/books', '/learn']
 const expectedFloating = ['Home', 'Explore', 'Watch', 'Read', 'Learn']
 it.each(['guest', 'user', 'admin', 'premium'])('keeps exactly five primary destinations for %s on Home and Word Search', async role => {
   mocks.role = role
@@ -140,7 +140,7 @@ it.each([false, true])('preserves authorised Home management navigation on mobil
 
 it('routes normal mobile entries and opens dialogs for Contact Us and Support Us',async()=>{
  mocks.mobile=true;mocks.role='user';mocks.pathname='/books'
- const entries=[['My Profile','/profile/admin'],['Home','/'],['Explore','/explore'],['Watch','/cartoons'],['Read','/books'],['Learn','/learn']]
+ const entries=[['My Profile','/profile/admin'],['Home','/'],['Explore','/explore?view=foryou'],['Watch','/cartoons'],['Read','/books'],['Learn','/learn']]
  await act(async()=>root.render(<Navbar/>))
  for(const [label,href] of entries){
   await act(async()=> (host.querySelector('[aria-label="Open menu"]') as HTMLElement).click())
