@@ -20,12 +20,13 @@ it('passes through without calling siteverify when Turnstile is not configured',
   expect((await verifyTurnstileToken('token')).ok).toBe(true)
   expect(fetchMock).not.toHaveBeenCalled()
 })
-it('logs loudly when the site key is set without the secret', async () => {
+it('fails closed when the site key is set without the secret', async () => {
   vi.stubEnv('TURNSTILE_SECRET_KEY', '')
   vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', '0x4AAAAAAFycuUYXTMOrDyE9')
   const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-  expect((await verifyTurnstileToken('token')).ok).toBe(true)
+  expect(await verifyTurnstileToken('token')).toEqual({ ok: false, codes: ['missing-secret'] })
   expect(error).toHaveBeenCalledWith(expect.stringContaining('TURNSTILE_SECRET_KEY is missing'))
+  expect(fetchMock).not.toHaveBeenCalled()
   error.mockRestore()
 })
 it('posts the secret and token to siteverify and accepts a successful verdict', async () => {
