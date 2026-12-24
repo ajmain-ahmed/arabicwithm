@@ -17,7 +17,8 @@ export async function verifyTurnstileToken(token: string): Promise<{ ok: boolean
   const secret = process.env.TURNSTILE_SECRET_KEY
   if (!secret) {
     if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
-      console.error('[turnstile] NEXT_PUBLIC_TURNSTILE_SITE_KEY is set but TURNSTILE_SECRET_KEY is missing; bot verification is disabled.')
+      console.error('[turnstile] NEXT_PUBLIC_TURNSTILE_SITE_KEY is set but TURNSTILE_SECRET_KEY is missing; rejecting authentication.')
+      return { ok: false, codes: ['missing-secret'] }
     }
     return { ok: true }
   }

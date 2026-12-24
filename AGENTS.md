@@ -276,9 +276,9 @@ All DB mutations and sensitive reads live in `app/actions/*.ts` with `"use serve
 The project uses **Vitest** with `jsdom` and `@vitejs/plugin-react`, plus **Playwright** e2e specs in `e2e/`.
 
 - **Config**: `vitest.config.ts` at project root.
-- **Coverage**: ~240 test files alongside the code they test — unit tests for libs/actions (Arabic normalization, transcript formats, entitlements, migrations via PGlite, feed selection, reader pagination…) and component tests for the interactive pages. Migration tests replay `supabase/migrations` against in-memory Postgres.
+- **Coverage**: ~280 test files alongside the code they test — unit tests for libs/actions (Arabic normalization, transcript formats, entitlements, migrations via PGlite, feed selection, reader pagination…) and component tests for the interactive pages. Migration tests replay `supabase/migrations` against in-memory Postgres.
 - **How to run**: `npm test` (Vitest), `npm run test:ci` (one-shot unit suite), `npm run typecheck`, and `npm run test:browser` (Playwright).
-- GitHub Actions validates TypeScript, source lint, unit tests, and critical Playwright journeys before the Cloudflare deployment on `main`. If you add tests, create new `*.test.ts` / `*.test.tsx` files alongside the code they test.
+- GitHub Actions validates TypeScript, source lint, unit tests, and critical Playwright journeys on pull requests and `main`; successful `main` pushes then deploy to Cloudflare. If you add tests, create new `*.test.ts` / `*.test.tsx` files alongside the code they test.
 
 ## Security Considerations
 

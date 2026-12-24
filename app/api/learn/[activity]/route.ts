@@ -1,5 +1,6 @@
 import {fetchLearnMemory,fetchLearnPuzzle} from '@/app/actions/learn'
 import type {Mode} from '@/app/grammar/models'
+import {durableRateLimit} from '@/app/lib/durableRateLimit'
 export const dynamic='force-dynamic'
 const headers={'Cache-Control':'private, no-store'}
 /** Independent read requests keep a delayed panel out of the Server Action queue.
@@ -8,6 +9,9 @@ export async function GET(request:Request,{params}:{params:Promise<{activity:str
  const {activity}=await params,url=new URL(request.url)
  const exclude=url.searchParams.get('exclude')??undefined
  try{
+  const ip=request.headers.get('cf-connecting-ip')??request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()??'local'
+  const limited=await durableRateLimit(`learn:${ip}`,60,60000)
+  if(!limited.ok)return Response.json({ok:false,error:'Too many activity requests. Please retry shortly.'},{status:429,headers:{...headers,'Retry-After':String(limited.retryAfterSeconds)}})
   let data
   if(activity==='puzzle')data=await fetchLearnPuzzle(exclude,Number(url.searchParams.get('minimum')??6))
   else if(activity==='memory')data=await fetchLearnMemory(exclude)
