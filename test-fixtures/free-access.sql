@@ -22,4 +22,3 @@
     create function public.register_youtube_transcript(p_user uuid,p_youtube_id text) returns uuid language plpgsql as $$begin raise exception 'Unexpected legacy registration'; end$$;
     insert into auth.users values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222'),('33333333-3333-4333-8333-333333333333');
     insert into private.manual_premium_grants values('22222222-2222-4222-8222-222222222222',true,'Test');
-  

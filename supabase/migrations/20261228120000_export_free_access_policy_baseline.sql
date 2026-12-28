@@ -365,4 +365,3 @@ begin
  insert into public.memory_sessions(user_id,state) values(p_user_id,p_state) on conflict(user_id) do update set state=excluded.state,updated_at=now();
  return jsonb_build_object('accepted',true,'state',p_state,'used',v_used+1);
 end $function$;
-
