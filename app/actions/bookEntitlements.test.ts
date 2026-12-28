@@ -89,3 +89,6 @@ it('implements the shared authenticated/exempt/Premium/released media truth tabl
     expect(canAccessBookMedia(signedIn, premium, exempt, complete)).toBe(signedIn && complete && (premium || exempt))
   }
 })
+
+// Keep exercising the preserved membership mode; free access has its own matrix.
+vi.mock('@/supabase/functions/_shared/membership',()=>({MEMBERSHIP_ENABLED:true,learningAccess:(signedIn:boolean,premium:boolean)=>signedIn&&premium}))

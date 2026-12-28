@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
@@ -20,7 +21,7 @@ const ACTIVE_DISMISS_MS = 5000
    says "activating" and polls premium status instead of congratulating before
    access exists. The parameter is consumed immediately so refreshes and
    shared links don't replay the notice. */
-export default function CheckoutReturnNotice({ userId }: { userId: string }) {
+function CheckoutReturnNotice({ userId }: { userId: string }) {
  const {t:awmT}=useWebsiteLocale()
 
   const [state, setState] = useState<NoticeState | null>(null)
@@ -110,3 +111,5 @@ export default function CheckoutReturnNotice({ userId }: { userId: string }) {
     </Container>
   )
 }
+
+export default MEMBERSHIP_ENABLED ? CheckoutReturnNotice : function HiddenMembership(){return null}

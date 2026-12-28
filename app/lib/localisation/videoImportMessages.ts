@@ -1,4 +1,7 @@
 export const videoImportMessages: Record<string, string> = {
+ 'Up to 3 videos or 30 video-minutes per day, with a maximum of 12 minutes per video.':'حتى 3 فيديوهات أو 30 دقيقة فيديو يوميًا، بحد أقصى 12 دقيقة لكل فيديو.',
+ 'Video imports are limited to 12 minutes per video.':'الحد الأقصى لاستيراد الفيديو هو 12 دقيقة لكل فيديو.',
+ 'Video imports are limited to 3 videos or 30 video-minutes per day.':'الحد الأقصى للاستيراد هو 3 فيديوهات أو 30 دقيقة فيديو يوميًا.',
   'Import Video': 'استيراد فيديو',
   'Import your video': 'استيراد الفيديو الخاص بك',
   'Generate private AI transcripts from public YouTube videos.': 'أنشئ نصوصًا خاصة بالذكاء الاصطناعي من فيديوهات YouTube العامة.',

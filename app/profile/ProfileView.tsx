@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -217,13 +218,13 @@ function AccountSection({ profile, onSaved }: { profile: PublicProfile; onSaved:
           </FieldShell>
         </Box>
 
-        <Box sx={{ gridColumn: '1 / -1' }}>
+        {MEMBERSHIP_ENABLED && <Box sx={{ gridColumn: '1 / -1' }}>
           <FieldShell icon={<ShieldOutlined sx={{ fontSize: 16 }} />} label="AWM+">
             <Box aria-label={profile.premium ? awmT("AWM Plus") : undefined}>
               <InfoBox>{profile.premium ? awmT("AWM+ subscription active") : awmT("Free account")}</InfoBox>
             </Box>
           </FieldShell>
-        </Box>
+        </Box>}
       </Box>
 
       {profile.own && user?.id===profile.id && <Box sx={{mt:4}}><AppDownloadSection fullWidth /></Box>}
@@ -476,6 +477,7 @@ function SupportSection() {
     { q: 'Can other people see my profile?', a: 'Only if you make it public. Use the switches in Account → Edit to control your profile visibility and bookshelf sharing.' },
     { q: 'How do I change my password?', a: 'Open Settings on this page and choose “Send Reset Link” — we will email you a secure link to set a new password.' },
   ]
+  const visibleFaqs=faqs.filter(faq=>MEMBERSHIP_ENABLED||faq.q!=='What is AWM+?')
   const close = () => setDialog(null)
   return (
     <Box className="pv-fade-up">
@@ -499,7 +501,7 @@ function SupportSection() {
       </Box>
       <Box sx={{ background: 'var(--awm-white)', border: '1px solid rgba(184,134,11,0.18)', borderRadius: '4px', p: { xs: 2, sm: 3 } }}>
         <Typography sx={{ fontFamily: 'var(--font-heading)', fontSize: '1.3rem', fontWeight: 600, color: 'var(--awm-bark)', mb: 2.5 }}><UiText>{"Common Questions"}</UiText></Typography>
-        {faqs.map(({ q, a }) => <FaqItem key={q} q={q} a={a} />)}
+        {visibleFaqs.map(({ q, a }) => <FaqItem key={q} q={q} a={a} />)}
       </Box>
       {dialog === 'contact' && <ContactDialog open onClose={close} />}
       {dialog === 'support' && <SupportDialog open onClose={close} />}
@@ -527,7 +529,7 @@ export default function ProfileView({ profile }: { profile: PublicProfile }) {
   const searchParams = useSearchParams()
   const sections: { id: Section; label: string; icon: React.ReactNode }[] = [
     { id: 'account', label: 'Account', icon: <PersonOutlined sx={{ fontSize: 18 }} /> },
-    ...(profile.own ? [{ id: 'awm' as Section, label: 'AWM+', icon: <DiamondOutlined sx={{ fontSize: 18 }} /> }] : []),
+    ...(MEMBERSHIP_ENABLED && profile.own ? [{ id: 'awm' as Section, label: 'AWM+', icon: <DiamondOutlined sx={{ fontSize: 18 }} /> }] : []),
     ...(profile.own ? [{ id: 'settings' as Section, label: 'Settings', icon: <SettingsOutlined sx={{ fontSize: 18 }} /> }] : []),
     { id: 'support', label: 'Support', icon: <SupportOutlined sx={{ fontSize: 18 }} /> },
   ]
@@ -572,7 +574,7 @@ export default function ProfileView({ profile }: { profile: PublicProfile }) {
               <Box sx={active === 'account' ? undefined : { display: 'none' }}>
                 <AccountSection profile={{ ...profile, displayName }} onSaved={setDisplayName} />
               </Box>
-              {profile.own && (
+              {MEMBERSHIP_ENABLED && profile.own && (
                 <Box sx={active === 'awm' ? undefined : { display: 'none' }}>
                   <AwmSection profile={profile} />
                 </Box>

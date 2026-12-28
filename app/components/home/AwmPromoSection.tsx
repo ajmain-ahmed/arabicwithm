@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -18,7 +19,7 @@ import { usePremiumStatus } from '@/app/lib/usePremiumStatus'
    the upgrade pitch + checkout CTA; subscribers see an active membership state
    with their benefits and renewal/cancellation dates; cancelled members get a
    management button into the existing billing portal. */
-export default function AwmPromoSection({ userId, placement='home' }: { userId?: string; placement?:'home'|'profile' }) {
+function AwmPromoSection({ userId, placement='home' }: { userId?: string; placement?:'home'|'profile' }) {
  const {t:awmT,locale}=useWebsiteLocale()
 
   const membership = usePremiumStatus(userId)
@@ -183,3 +184,5 @@ export default function AwmPromoSection({ userId, placement='home' }: { userId?:
     </Box>
   )
 }
+
+export default MEMBERSHIP_ENABLED ? AwmPromoSection : function HiddenMembership(){return null}

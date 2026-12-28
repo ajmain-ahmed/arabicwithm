@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { MEMBERSHIP_ENABLED } from '../_shared/membership.ts';
 import {
   parseYouTubeUrl,
   ProviderError,
@@ -234,8 +235,8 @@ Deno.serve(async (request) => {
           { p_user_id: work.created_by },
         );
         if (premiumError) throw premiumError;
-        work.maximum_duration_seconds = premium === true ? 720 : 300;
-        work.duration_error_code = premium === true
+        work.maximum_duration_seconds = !MEMBERSHIP_ENABLED || premium === true ? 720 : 300;
+        work.duration_error_code = !MEMBERSHIP_ENABLED || premium === true
           ? "premium_duration_limit"
           : "free_duration_limit";
       }

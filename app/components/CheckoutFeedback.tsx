@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 
 import { Suspense, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
@@ -32,10 +33,12 @@ function CheckoutFeedbackInner() {
   )
 }
 
-export default function CheckoutFeedback() {
+function CheckoutFeedback() {
   return (
     <Suspense fallback={null}>
       <CheckoutFeedbackInner />
     </Suspense>
   )
 }
+
+export default MEMBERSHIP_ENABLED ? CheckoutFeedback : function HiddenMembership(){return null}

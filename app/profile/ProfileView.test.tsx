@@ -1,6 +1,8 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
+const membership=vi.hoisted(()=>({MEMBERSHIP_ENABLED:true}))
+vi.mock('@/supabase/functions/_shared/membership',()=>membership)
 import type { PublicProfile } from '@/app/actions/profiles'
 vi.mock('next/navigation', async () => {
   const { useSyncExternalStore } = await import('react')
@@ -26,6 +28,7 @@ function profile(premium = false): PublicProfile {
   return { id: 'user', own: true, displayName: 'Learner', username: null, isPublic: false, shareReading: false, joined: '2026-10-01', avatar: null, banner:null, avatarCrop: { x: 50, y: 50, zoom: 1 }, premium, summary: { streak: 0 }, shelf: [] }
 }
 beforeEach(() => {
+  membership.MEMBERSHIP_ENABLED=true
   resetPremiumStatusCache()
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => [] })))
   window.history.replaceState(null, '', '/profile/user')
@@ -36,6 +39,14 @@ beforeEach(() => {
   mocks.status.mockResolvedValue({ premium: false, signedIn: true, manageable: false, admin: false, cancelAtPeriodEnd: false, periodEnd: null, paymentIssue: false, startedAt: null })
 })
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.clearAllMocks(); vi.unstubAllGlobals() })
+it('hides membership fields, tabs and FAQ for former members in free mode, including legacy tab links',async()=>{
+ membership.MEMBERSHIP_ENABLED=false
+ window.history.replaceState(null,'','/profile/user?tab=awm')
+ await act(async()=>root.render(<ProfileView profile={profile(true)}/>))
+ expect(host.textContent).not.toMatch(/AWM\+|AWM Plus/)
+ await clickText('Support')
+ expect(host.textContent).not.toMatch(/AWM\+|AWM Plus/)
+})
 it('renders genuine new-account empty states and only shows AWM Plus for eligible users', async () => {
   await act(async () => root.render(<ProfileView profile={profile()} />))
   expect(host.querySelector('[aria-label="AWM Plus"]')).toBeNull()

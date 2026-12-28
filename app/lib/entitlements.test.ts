@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it , vi} from 'vitest'
 import { canAccessBookChapter, getRemainingFreeMemoryCards, hasPremium, hasPremiumAccess, platformDate, resolveEntitlements } from './entitlements'
 describe('central access policy', () => {
   it('allows every signed-in account to read and blocks guests', () => {
@@ -53,3 +53,6 @@ it('keeps paid product access separate from Editor and Admin roles',()=>{
  expect(resolveEntitlements(true,false,'editor')).toMatchObject({canEditContent:true,canAdminister:false,canReadBooks:true,canUseAudiobooks:false,forYouDailyMs:900000})
  expect(resolveEntitlements(true,false,'admin')).toMatchObject({canUseAudiobooks:true,memoryDailyLimit:null,forYouDailyMs:null,canAdminister:true})
 })
+
+// Keep exercising the preserved membership mode; free access has its own matrix.
+vi.mock('@/supabase/functions/_shared/membership',()=>({MEMBERSHIP_ENABLED:true,learningAccess:(signedIn:boolean,premium:boolean)=>signedIn&&premium}))

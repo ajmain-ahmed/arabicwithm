@@ -108,3 +108,6 @@ it('keeps the existing purchase handler on the price-free CTA',async()=>{
  await render();await act(async()=>button('Upgrade to AWM+').click())
  expect(mocks.purchase).toHaveBeenCalledOnce();expect(document.body.textContent).toContain('Checkout fixture reached')
 })
+
+// Keep exercising the preserved membership mode; free access has its own matrix.
+vi.mock('@/supabase/functions/_shared/membership',()=>({MEMBERSHIP_ENABLED:true,learningAccess:(signedIn:boolean,premium:boolean)=>signedIn&&premium}))

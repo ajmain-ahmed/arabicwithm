@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 
@@ -45,7 +46,7 @@ export default function Navbar() {
     const pathname = usePathname()
     const { user } = useAuth()
     const membership = usePremiumStatus(user?.id)
-    const activeMember = Boolean(membership?.premium || membership?.admin)
+    const activeMember = MEMBERSHIP_ENABLED && Boolean(membership?.premium || membership?.admin)
     const { mode, toggleColorMode } = useColorMode()
     const isLoggedIn = Boolean(user)
 
