@@ -12,6 +12,7 @@ for(const role of ['guest','free','plus','admin'] as FixtureRole[])for(const wid
   await expect(page.locator('html')).toHaveAttribute('lang',locale)
   await expect(page.locator('html')).toHaveAttribute('data-awm-hydrated','true')
   await expect(page.locator('[data-premium-upgrade],[data-member-brand-plus]')).toHaveCount(0)
+  await expect(page.locator('[data-home-membership]')).toHaveCount(0)
   expect(await page.locator('body').innerText()).not.toMatch(/AWM\+|AWM Plus|ArabicWithM Plus/)
   await page.goto('/explore?view=foryou')
   await expect(page.locator('[data-for-you-source] iframe')).toBeVisible()

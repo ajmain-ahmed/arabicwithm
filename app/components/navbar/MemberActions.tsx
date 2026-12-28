@@ -58,11 +58,12 @@ export default function MemberActions({onProfileNavigate}:{onProfileNavigate?:()
      trip. The prompt chunk stays on idle + hover/focus so the initial navbar
      bundle stays lean. */
   useEffect(() => {
-    if (!user?.id) return
+    if (!MEMBERSHIP_ENABLED || !user?.id) return
     void getPremiumStatus(user.id).catch(() => {})
   }, [user?.id])
 
   useEffect(() => {
+    if (!MEMBERSHIP_ENABLED) return
     if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(() => void loadPremiumPrompt())
       return () => window.cancelIdleCallback(id)
