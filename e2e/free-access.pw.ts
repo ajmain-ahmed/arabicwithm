@@ -1,6 +1,18 @@
 import {test,expect} from '@playwright/test'
 import {fixtureAccount,type FixtureRole} from './helpers/fixture-account'
 import {installYouTubeFixture} from './helpers/youtube'
+import {CEFR_PALETTE,parseCefrLevel} from '../app/lib/cefr'
+test('CEFR colours stay readable in light and dark themes',async({page,request})=>{
+ await request.post('https://localhost:4347/fixture/spotlight');await installYouTubeFixture(page)
+ for(const width of [390,1440])for(const mode of ['light','dark']){
+  await page.setViewportSize({width,height:1000})
+  await page.addInitScript(mode=>localStorage.setItem('awm-color-mode',mode),mode)
+  await page.goto('/')
+  await expect(page.locator('[data-cefr-level="A1"]:visible').first()).toHaveCSS('background-color','rgb(34, 197, 94)')
+  await expect(page.locator('[data-cefr-level="A1"]:visible').first()).toHaveCSS('color','rgb(0, 0, 0)')
+  await expect(page.locator('[data-home-membership]')).toHaveCount(0)
+ }
+})
 for(const role of ['guest','free','plus','admin'] as FixtureRole[])for(const width of [390,1440])test(`${role} free access, branding and security at ${width}`,async({page,context,request})=>{
  await fixtureAccount(context,role);await installYouTubeFixture(page)
  await request.post('https://localhost:4347/fixture/spotlight')
@@ -13,6 +25,9 @@ for(const role of ['guest','free','plus','admin'] as FixtureRole[])for(const wid
   await expect(page.locator('html')).toHaveAttribute('data-awm-hydrated','true')
   await expect(page.locator('[data-premium-upgrade],[data-member-brand-plus]')).toHaveCount(0)
   await expect(page.locator('[data-home-membership]')).toHaveCount(0)
+  const badges=await page.locator('[data-cefr-level]:visible').evaluateAll(nodes=>nodes.map(node=>({level:node.getAttribute('data-cefr-level'),background:getComputedStyle(node).backgroundColor,color:getComputedStyle(node).color})))
+  expect(badges.length).toBeGreaterThan(0)
+  for(const badge of badges){const level=parseCefrLevel(badge.level);if(!level)continue;const palette=CEFR_PALETTE[level];const rgb=palette.background.slice(1).match(/../g)!.map(x=>parseInt(x,16));expect(badge.background).toBe(`rgb(${rgb.join(', ')})`);expect(badge.color).toBe(level==='A0'?'rgb(255, 255, 255)':'rgb(0, 0, 0)')}
   expect(await page.locator('body').innerText()).not.toMatch(/AWM\+|AWM Plus|ArabicWithM Plus/)
   await page.goto('/explore?view=foryou')
   await expect(page.locator('[data-for-you-source] iframe')).toBeVisible()

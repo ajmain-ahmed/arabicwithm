@@ -1,4 +1,5 @@
 "use client"
+import CefrChip from '@/app/components/CefrChip'
 
 import { boundedRead } from '@/app/lib/readRecovery'
 
@@ -166,7 +167,7 @@ export default function PhrasesAdminPage() {
             <Typography sx={{ fontFamily: "var(--font-sans), sans-serif", fontSize: "1.15rem", color: "#7a6e65", mt: 0.5 }}>
               {phrase.english || "—"}
             </Typography>
-            <Typography sx={{ color: 'var(--awm-muted)', mt: 0.5 }}>{phrase.cefr} · {phrase.phrase_tr}</Typography>
+            <Typography sx={{ color: 'var(--awm-muted)', mt: 0.5 }}><CefrChip level={phrase.cefr} size="small" /> · {phrase.phrase_tr}</Typography>
           </Box>
           <IconButton
             size="small"
@@ -196,7 +197,7 @@ export default function PhrasesAdminPage() {
 
       <TextField label="Search phrases" value={search} onChange={event => setSearch(event.target.value)} size="small" fullWidth sx={{ mb: 2 }} />
       <TextField select label="CEFR level" value={level} onChange={event => { setPage(0); setLevel(event.target.value) }} size="small" sx={{ mb: 2, minWidth: 160 }}>
-        {['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(value => <MenuItem key={value} value={value}>{value || 'All levels'}</MenuItem>)}
+        {['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(value => <MenuItem key={value} value={value}>{value ? <CefrChip level={value} size="small" /> : 'All levels'}</MenuItem>)}
       </TextField>
 
       {error && (

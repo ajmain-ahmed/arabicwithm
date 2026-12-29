@@ -1,4 +1,6 @@
 'use client'
+import CefrChip from '@/app/components/CefrChip'
+import { getCefrPalette } from '@/app/lib/cefr'
 
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -138,7 +140,7 @@ export default function GrammarNotesPage() {
       </Typography>}
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
         {CEFR_LEVELS.map((level) => (
-          <Chip key={level} label={`${level} · ${data?.distribution[level] ?? 0} candidates`} />
+          <Chip key={level} label={`${level} · ${data?.distribution[level] ?? 0} candidates`} sx={{bgcolor:getCefrPalette(level).background,color:getCefrPalette(level).foreground}} />
         ))}
       </Stack>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -174,7 +176,7 @@ export default function GrammarNotesPage() {
           <MenuItem value="">All levels</MenuItem>
           {CEFR_LEVELS.map((level) => (
             <MenuItem key={level} value={level}>
-              {level}
+              <CefrChip level={level} size="small" />
             </MenuItem>
           ))}
         </TextField>

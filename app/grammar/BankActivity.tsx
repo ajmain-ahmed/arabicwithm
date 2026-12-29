@@ -1,4 +1,5 @@
 'use client'
+import CefrChip from '@/app/components/CefrChip'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -32,7 +33,7 @@ export default function BankActivity({ mode }: { mode: Mode }) {
     if (!q.sentenceHash) return
     recent.current = [...recent.current.filter(id => id !== q.sentenceHash), q.sentenceHash].slice(-200)
   }
-  return <Box><ActivityControls><FormControl data-practice-level size="small" sx={{minWidth:145}}><InputLabel id={`${mode}-level`}><UiText>{"Practice level"}</UiText></InputLabel><Select labelId={`${mode}-level`} label={awmT("Practice level")} value={level} inputProps={{ 'aria-label': awmT("Practice level") }} onChange={e => { setBusy(true); setLevel(Number(e.target.value)) }}><MenuItem value={0}><UiText>{"Mixed levels"}</UiText></MenuItem>{['A1','A2','B1','B2','C1','C2'].map((label,i)=><MenuItem key={label} value={i+1}><UiText>{"Through"}</UiText>{' '}{label}</MenuItem>)}</Select></FormControl><AutoNextControl/>{mode==='grammatical_case'&&<TashkeelControl/>}</ActivityControls>
+  return <Box><ActivityControls><FormControl data-practice-level size="small" sx={{minWidth:145}}><InputLabel id={`${mode}-level`}><UiText>{"Practice level"}</UiText></InputLabel><Select labelId={`${mode}-level`} label={awmT("Practice level")} value={level} inputProps={{ 'aria-label': awmT("Practice level") }} onChange={e => { setBusy(true); setLevel(Number(e.target.value)) }}><MenuItem value={0}><UiText>{"Mixed levels"}</UiText></MenuItem>{['A1','A2','B1','B2','C1','C2'].map((label,i)=><MenuItem key={label} value={i+1}><UiText>{"Through"}</UiText>{' '}<CefrChip level={label} size="small" /></MenuItem>)}</Select></FormControl><AutoNextControl/>{mode==='grammatical_case'&&<TashkeelControl/>}</ActivityControls>
     {warning && <Alert severity="info" sx={{ mb: 2 }}>{warning}<Button onClick={restart}><UiText>{"Retry uploaded sentences"}</UiText></Button></Alert>}
     {busy ? <LinearProgress /> : <WebsiteActivity key={`${mode}-${level}-${round}`} activity={mode} suppliedQuestions={questions} onUsed={markUsed} onRestart={restart} />}
   </Box>

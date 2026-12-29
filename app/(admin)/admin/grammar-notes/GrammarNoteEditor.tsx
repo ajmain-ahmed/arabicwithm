@@ -1,4 +1,5 @@
 'use client'
+import CefrChip from '@/app/components/CefrChip'
 
 import { useEffect, useState } from 'react'
 import {
@@ -294,7 +295,7 @@ export default function GrammarNoteEditor({
           >
             {CEFR_LEVELS.map((level) => (
               <MenuItem key={level} value={level}>
-                {level}
+                <CefrChip level={level} size="small" />
               </MenuItem>
             ))}
           </TextField>
