@@ -15,6 +15,7 @@ beforeAll(async()=>{
  create table public.memory_reviews(user_id uuid,completion_id uuid,card_id text,rating text,activity_date date,xp integer);
  create table private.memory_entitlement_sessions(user_id uuid,session_id text,state jsonb,completed_at timestamptz);
  create table public.leaderboard_groups(id uuid default gen_random_uuid(),owner_id uuid);
+ create table transcript_private.settings(singleton boolean,cooldown_seconds integer,daily_limit integer);
  create function public.website_memory_session_usage(uuid) returns integer language sql as $$select count(*)::integer from private.website_memory_starts where user_id=$1$$;
  create table private.website_for_you_daily(user_id uuid,activity_date date,lease_id uuid,lease_until timestamptz,used_ms integer default 0,reported_ms bigint default 0,touched_at timestamptz,primary key(user_id,activity_date));
  create table books(id uuid primary key,is_completed boolean,premium_exempt boolean,free_chapter_count integer);
@@ -69,4 +70,11 @@ it('keeps new policy functions service-only and supports restoring membership li
  await expect(db.query('select private.learning_has_access($1)',[user])).rejects.toThrow(/permission denied/)
  await db.exec('reset role;create or replace function private.membership_enabled() returns boolean language sql immutable as $$select true$$')
  expect((await db.query<{allowed:boolean}>('select private.learning_has_access($1) allowed',[user])).rows[0].allowed).toBe(false)
+})
+it('restores the exact captured baseline without deleting learning records',async()=>{
+ const before=(await db.query<{count:number}>('select count(*)::integer count from private.website_memory_starts')).rows[0].count
+ await db.exec(readFileSync('supabase/migrations/20261228120000_export_free_access_policy_baseline.sql','utf8'))
+ const state={sessionId:randomUUID(),cards:[{id:'source'}],completionIds:[randomUUID()],index:0,completed:0,sessionXp:0}
+ expect((await db.query<{result:{accepted:boolean}}>('select website_begin_memory_session($1,$2) result',[user,state])).rows[0].result.accepted).toBe(false)
+ expect((await db.query<{count:number}>('select count(*)::integer count from private.website_memory_starts')).rows[0].count).toBe(before)
 })
