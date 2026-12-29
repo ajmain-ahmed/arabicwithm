@@ -1,4 +1,4 @@
-
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 import { Box, Container, Divider, Typography } from '@mui/material'
 
@@ -41,7 +41,7 @@ export default function PrivacyPolicyPage() {
           <P><strong><UiText>{"Profile information."}</UiText></strong> {' '}<UiText>{"You may provide a display name, username, avatar and banner image. Your profile visibility and reading-sharing preferences are also stored."}</UiText></P>
           <P><strong><UiText>{"Learning and saved content."}</UiText></strong> {' '}<UiText>{"We record active learning time, word lookups, flashcard reviews, grammar and puzzle activity, streaks and goals. We store your saved words, My List selections, reading positions, bookmarks and audiobook progress so they can follow you between devices."}</UiText></P>
           <P><strong><UiText>{"Content and communications."}</UiText></strong> {' '}<UiText>{"We retain feedback, reviews, corrections and other content you submit, as well as messages you send to us and our responses."}</UiText></P>
-          <P><strong><UiText>{"Payment information."}</UiText></strong> {' '}<UiText>{"Our payment processor handles your card and billing details. We do not see or store your full card number. We may receive your customer reference, payment and subscription status, amounts paid, and renewal or cancellation dates."}</UiText></P>
+          <P><strong><UiText>{"Payment information."}</UiText></strong> {' '}<UiText>{MEMBERSHIP_ENABLED ? "Our payment processor handles your card and billing details. We do not see or store your full card number. We may receive your customer reference, payment and subscription status, amounts paid, and renewal or cancellation dates." : "Our payment processor handles card and billing details for optional support contributions. We do not see or store your full card number. We may receive your customer reference, payment status, amounts paid and transaction dates, and retain historical payment records for legal and accounting purposes."}</UiText></P>
           <P><strong><UiText>{"Technical and usage information."}</UiText></strong> {' '}<UiText>{"We may process your IP address, browser and device information, pages visited, interactions, diagnostic events and security logs. Essential cookies keep you signed in and protect the service. Browser storage also holds preferences, playback settings, guest usage allowances and temporary reading or feed state."}</UiText></P>
         </Section>
 
