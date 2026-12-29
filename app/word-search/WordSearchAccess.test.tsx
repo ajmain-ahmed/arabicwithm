@@ -85,6 +85,19 @@ it.each(['continue','close','home'])('embedded completion %s only navigates Home
  if(action==='continue')expect(mocks.learnVocabulary).toHaveBeenCalledOnce()
 })
 
+it('hides the stale grid while the next embedded puzzle loads',async()=>{
+ let resolveNext!: (value: typeof source)=>void
+ mocks.learnVocabulary.mockReturnValue(new Promise<typeof source>(resolve=>{resolveNext=resolve}))
+ const puzzle=generateWordSearch(source.words,{difficulty:'easy'})
+ await act(async()=>root.render(<WordSearchGame embedded initialSource={source} initialPuzzle={puzzle}/>))
+ expect(host.querySelector('[role="grid"]')).not.toBeNull()
+ await act(async()=>host.querySelector<HTMLButtonElement>('[aria-label="New game"]')!.click())
+ expect(host.querySelector('[role="grid"]')).toBeNull()
+ expect(host.querySelector('[role="status"]')?.textContent).toContain('Loading new game')
+ await act(async()=>resolveNext({...source,id:'next-episode'}))
+ expect(host.querySelector('[role="grid"]')).not.toBeNull()
+})
+
 it('offers a local Retry after an embedded source request fails',async()=>{
  const puzzle=generateWordSearch(source.words,{difficulty:'regular'})
  await act(async()=>root.render(<WordSearchGame embedded initialSource={source} initialPuzzle={puzzle}/>))

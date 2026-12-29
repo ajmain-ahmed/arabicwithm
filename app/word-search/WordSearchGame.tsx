@@ -300,6 +300,8 @@ export default function WordSearchGame({ initialSource, initialPuzzle, embedded 
             {busy ? <CircularProgress size={22} color="inherit" /> : awmT('Start {level}',{level:awmT(selectedConfig.label)})}
           </Button>
         </Paper>
+      ) : busy ? (
+        <Box role="status" aria-live="polite" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1.5, p: 4 }}><CircularProgress size={22} /><Typography color="text.secondary"><UiText>{"Loading new game"}</UiText></Typography></Box>
       ) : !puzzle || puzzle.placements.length === 0 ? (
         <Paper elevation={0} sx={{ p: 4, textAlign: 'center', borderRadius: '14px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
           <Typography sx={{ fontFamily: 'var(--font-heading)', fontSize: 26, color: 'text.primary' }}><UiText>{"No puzzle available"}</UiText></Typography>

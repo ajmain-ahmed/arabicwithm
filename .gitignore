@@ -28,10 +28,7 @@
 *.pem
 
 # debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
+*.log
 
 # env files (can opt-in for committing if needed)
 .env*
@@ -55,11 +52,6 @@ backups/
 .dev-server*.log
 .kimi-code/
 
-# Generated localisation source audit (rebuild with scripts/audit-localisation.mjs)
-/artifacts/localisation/
-/artifacts/mobile-compact/
-/artifacts/learn-demand/
-/artifacts/presentation/
-/artifacts/phrase-quality/
-/artifacts/phrase-quality-2026-12-15/
-/artifacts/explore-refinement/
+# Generated audits, browser evidence, and validation captures
+/artifacts/
+/docs/validation/

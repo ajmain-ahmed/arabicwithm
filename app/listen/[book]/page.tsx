@@ -20,8 +20,10 @@ export default async function ListenPage({ params }: { params: Promise<{ book: s
   if (!await getAuthenticatedUserId()) return <SignInRequired title="Sign in to listen to this book" />
   const [chapters, audio] = await Promise.all([fetchChaptersForBookPublic(book.id), fetchPublishedAudioForBook(book.id)])
   if (!audio.length) notFound()
-  return <Container maxWidth="sm" sx={{ py: { xs: 2, md: 4 }, pb: 10 }}>
-    <Box sx={{ mb: 2 }}><Link href="/books?mode=listen" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: 'var(--awm-forest)' }}><UiText>{"Back to Listen library"}</UiText></Link></Box>
-    <AudiobookPlayer book={book} chapters={chapters} audio={audio} />
-  </Container>
+  return <Box data-listen-page sx={{ width: '100%', minHeight: '100dvh', bgcolor: 'var(--awm-cream-light)', backgroundImage: 'var(--awm-site-texture)' }}>
+    <Container maxWidth="sm" sx={{ py: { xs: 2, md: 4 }, pb: 10 }}>
+      <Box sx={{ mb: 2 }}><Link href="/books?mode=listen" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: 'var(--awm-forest)' }}><UiText>{"Back to Listen library"}</UiText></Link></Box>
+      <AudiobookPlayer book={book} chapters={chapters} audio={audio} />
+    </Container>
+  </Box>
 }

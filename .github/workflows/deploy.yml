@@ -7,7 +7,16 @@ on:
       - .github/workflows/learn-worker-check.yml
       - scripts/diagnose-learn-worker.mjs
       - .github/workflows/production-learn-verification.yml
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - .github/workflows/learn-worker-check.yml
+      - scripts/diagnose-learn-worker.mjs
+      - .github/workflows/production-learn-verification.yml
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 # Serialize deploys so two pushes cannot interleave uploads.
 concurrency:
@@ -98,6 +107,7 @@ jobs:
       # bundle at build time; all server secrets live as Worker secrets and
       # are not needed here.
       - name: Build and deploy Worker
+        if: github.event_name != 'pull_request'
         id: worker
         run: npm run deploy:vinext
         env:
@@ -109,9 +119,11 @@ jobs:
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
 
       - name: Verify production presentation assets
+        if: github.event_name != 'pull_request'
         run: node scripts/verify-production-presentation.mjs
 
       - name: Verify continuous practice on production
+        if: github.event_name != 'pull_request'
         run: npx playwright test --config=playwright.learn.config.ts --project=chromium-ci --grep '390px'
         env:
           AWM_LEARN_BASE_URL: https://www.arabicwithm.com

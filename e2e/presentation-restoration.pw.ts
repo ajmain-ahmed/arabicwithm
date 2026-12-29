@@ -17,7 +17,7 @@ for(const width of [320,375,390,414,430,1440])test(`restored language menu, comp
   await expect(floating).toHaveAttribute('data-intro-state','idle',{timeout:10000})
  }
  const set=async(locale:'en'|'ar')=>{
-  if(width<900){await toolbar.locator('[data-mobile-menu-trigger]').first().click();await expect(page.locator('[data-mobile-menu-controls]')).toBeVisible()}
+  if(width<900){await toolbar.locator('[data-mobile-menu-trigger]').first().click();await expect(page.locator('[data-mobile-language-footer] [data-language-indicator]')).toBeVisible()}
   await page.locator('[data-language-indicator]').filter({visible:true}).click()
   await page.getByRole('menuitem',{name:locale==='ar'?'العربية — AR':'English — EN',exact:true}).click()
   await expect(page.getByRole('menu')).not.toBeVisible()

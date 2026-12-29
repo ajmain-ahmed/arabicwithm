@@ -1,8 +1,8 @@
 'use client'
 
 /* Cloudflare Turnstile widget for bot protection on auth flows.
-   Renders nothing when NEXT_PUBLIC_TURNSTILE_SITE_KEY is unset, so local
-   dev and e2e fixtures keep working without a key. The site key is public
+   Renders nothing when NEXT_PUBLIC_TURNSTILE_SITE_KEY is unset or during
+   Next development. The site key is public
    by design (it ships to the browser). The token is verified app-side by
    verifyTurnstileToken (server → Cloudflare siteverify) before auth calls;
    keep Supabase Auth → Captcha disabled — widget tokens are single-use and
@@ -44,6 +44,11 @@ interface TurnstileProps {
 }
 
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+
+export function isTurnstileEnabled() {
+  return Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) && process.env.NODE_ENV !== 'development'
+}
+
 let scriptPromise: Promise<void> | null = null
 
 function loadTurnstile(): Promise<void> {
@@ -80,7 +85,7 @@ export function Turnstile({ ref, onToken, onExpire, onError }: TurnstileProps) {
     },
   }), [])
 
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  const siteKey = isTurnstileEnabled() ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined
 
   useEffect(() => {
     if (!siteKey || !containerRef.current) return

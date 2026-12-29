@@ -11,25 +11,10 @@ const book: LibraryBook = {
   premiumExempt: false, cover: '/covers/book.webp',
 }
 
-it('shows the available audiobook languages on the cover', () => {
-  const html = renderToStaticMarkup(<LibraryBookCard book={book} audioLanguages={['ar', 'en']} />)
-  expect(html).toContain('Audiobook available in Arabic and English')
-  expect(html).not.toContain('AR · EN')
-})
-
-it('omits the badge for reading-only books', () => {
-  const html = renderToStaticMarkup(<LibraryBookCard book={book} />)
+it('keeps cover thumbnails free of status overlays', () => {
+  const html = renderToStaticMarkup(<LibraryBookCard book={{ ...book, isCompleted: false }} />)
+  expect(html).not.toContain('data-book-status-overlay')
   expect(html).not.toContain('Audiobook available')
-})
-
-it('marks unreleased books as in production without hiding their audiobook badge', () => {
-  const html = renderToStaticMarkup(<LibraryBookCard book={{ ...book, isCompleted: false }} audioLanguages={['ar']} />)
-  expect(html).toContain('In production — coming soon')
-  expect(html).toContain('Audiobook available in Arabic')
-})
-
-it('does not mark released books as in production', () => {
-  const html = renderToStaticMarkup(<LibraryBookCard book={book} />)
   expect(html).not.toContain('In production')
 })
 
