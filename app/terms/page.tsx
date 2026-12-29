@@ -38,12 +38,12 @@ export default function TermsOfServicePage() {
         </Section>
 
         <Section title="2. The service">
-          <P><UiText>{"ArabicWithM provides Arabic-learning tools including interactive transcripts, vocabulary aids, grammar exercises, graded books, optional audio, flashcards and puzzles. Some features require an account. Learning features do not require a paid subscription. Features and content may change as the service develops."}</UiText></P>
+          <P><UiText>{"ArabicWithM provides free Arabic-learning tools including interactive transcripts, vocabulary aids, grammar exercises, graded books, optional audio, flashcards and puzzles. Some features require an account. Features and content may change as the service develops."}</UiText></P>
         </Section>
 
         <Section title="3. Accounts and profiles">
           <P><UiText>{"Keep your sign-in credentials confidential, provide an accurate email address and do not share your account. You are responsible for activity under your account and for content you choose to make public."}</UiText></P>
-          <P><UiText>{"You can manage your public-profile and reading-sharing settings on the site. You may ask us to delete your account by contacting"}</UiText>{' '}<a href="mailto:support@arabicwithm.com">support@arabicwithm.com</a><UiText>{". Account deletion does not by itself stop future subscription payments, so cancel any active renewal in your billing settings first or contact us for assistance."}</UiText></P>
+          <P><UiText>{"You can manage your public-profile and reading-sharing settings on the site. You may ask us to delete your account by contacting"}</UiText>{' '}<a href="mailto:support@arabicwithm.com">support@arabicwithm.com</a>{MEMBERSHIP_ENABLED ? <UiText>{". Account deletion does not by itself stop future subscription payments, so cancel any active renewal in your billing settings first or contact us for assistance."}</UiText> : '.'}</P>
         </Section>
 
         <Section title="4. Acceptable use">
@@ -61,10 +61,10 @@ export default function TermsOfServicePage() {
           <P><UiText>{"If you make a profile or reading activity public, you allow that information to be viewed and shared by others. Do not publish personal or confidential information that you do not want visible."}</UiText></P>
         </Section>
 
-        <Section title="7. Payments, subscriptions and support contributions">
+        <Section title={MEMBERSHIP_ENABLED ? "7. Payments, subscriptions and support contributions" : "7. Support contributions"}>
           {MEMBERSHIP_ENABLED && <P><UiText>{"AWM+ subscriptions and one-time support contributions are processed by our payment provider under its own terms. The price and billing interval are shown before you pay. Subscriptions renew automatically until cancelled."}</UiText></P>}
           {MEMBERSHIP_ENABLED && <P><UiText>{"You can cancel the next renewal at any time through your billing settings and keep AWM+ access until the end of the paid period. Turning renewal back on restores future billing for the same subscription. If a renewal payment fails, you may need to update your payment method; access after the paid period depends on the confirmed subscription status."}</UiText></P>}
-          <P><UiText>{"One-time support contributions are not subscriptions. Refund requests are reviewed case by case and are subject to any rights you have under applicable consumer law. Contact"}</UiText>{' '}<a href="mailto:support@arabicwithm.com">support@arabicwithm.com</a> {' '}<UiText>{"for billing help."}</UiText></P>
+          <P><UiText>{MEMBERSHIP_ENABLED ? "One-time support contributions are not subscriptions. Refund requests are reviewed case by case and are subject to any rights you have under applicable consumer law. Contact" : "Support contributions are optional, one-time payments. Refund requests are reviewed case by case and are subject to any rights you have under applicable consumer law. Contact"}</UiText>{' '}<a href="mailto:support@arabicwithm.com">support@arabicwithm.com</a> {' '}<UiText>{"for billing help."}</UiText></P>
         </Section>
 
         <Section title="8. Disclaimer and liability">

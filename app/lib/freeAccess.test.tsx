@@ -7,6 +7,8 @@ import MemberBrandPlus from '@/app/components/MemberBrandPlus'
 import UpgradeButton from '@/app/components/UpgradeButton'
 import AwmPromoSection from '@/app/components/home/AwmPromoSection'
 import {startPremiumCheckout,managePremium} from '@/app/actions/premium'
+import TermsOfServicePage from '@/app/terms/page'
+import PrivacyPolicyPage from '@/app/privacy/page'
 
 describe('free learning mode',()=>{
  it.each([false,true])('grants ordinary signed-in learners media access with historical premium=%s',premium=>{
@@ -29,5 +31,15 @@ describe('free learning mode',()=>{
  it('blocks new checkout and billing portals before calling Stripe',async()=>{
   await expect(startPremiumCheckout()).rejects.toThrow('Paid subscriptions are currently unavailable.')
   await expect(managePremium()).rejects.toThrow('Billing is currently unavailable.')
+ })
+ it('keeps subscription messaging out of the free-platform terms while retaining support rights',()=>{
+  const html=renderToStaticMarkup(<TermsOfServicePage/>)
+  expect(html).not.toMatch(/AWM\+|AWM Plus|subscription|renewal|billing settings|upgrade/i)
+  expect(html).toContain('7. Support contributions')
+  expect(html).toContain('optional, one-time payments')
+  expect(html).toContain('statutory consumer rights')
+  const privacy=renderToStaticMarkup(<PrivacyPolicyPage/>)
+  expect(privacy).not.toMatch(/AWM\+|AWM Plus|subscription|renewal|upgrade/i)
+  expect(privacy).toContain('retain historical payment records')
  })
 })
