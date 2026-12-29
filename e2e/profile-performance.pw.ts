@@ -34,7 +34,7 @@ for (const width of [390, 1440]) test(`Profile navigation performance at ${width
       const button = (event.target as Element).closest('.pv-nav-item, .pv-mobile-tab')
       if (!button) return
       const section = button.textContent?.trim() ?? ''
-      const index = ['Account', 'AWM+', 'Settings', 'Support'].indexOf(section)
+      const index = ['Account', 'Settings', 'Support'].indexOf(section)
       const start = performance.now()
       const observer = new MutationObserver(() => {
         const panel = document.querySelectorAll('[data-profile-page] .pv-fade-up')[index]
@@ -48,12 +48,12 @@ for (const width of [390, 1440]) test(`Profile navigation performance at ${width
   })
   navigationRequests.length = 0
   const timings = []
-  for (const cycle of ['first', 'return']) for (const [label, text] of [['AWM+', 'Subscription'], ['Settings', 'Send Reset Link'], ['Support', 'Common Questions']]) {
+  for (const cycle of ['first', 'return']) for (const [label, text] of [['Settings', 'Send Reset Link'], ['Support', 'Common Questions']]) {
     const before = Date.now()
     await page.getByRole('button', { name: label, exact: true }).filter({ visible: true }).click()
     await expect(page.getByText(text, { exact: true }).filter({ visible: true })).toBeVisible()
     const ms = Date.now() - before
-    if (label === 'AWM+') await expect(page.getByRole('button', { name: 'Manage AWM+', exact: true }).or(page.getByRole('button', { name: /^Subscribe/ })).or(page.getByText('Your AWM+ subscription is active.', { exact: true }))).toBeVisible()
+    await expect(page.getByRole('button', { name: 'AWM+', exact: true })).toHaveCount(0)
     const contentReadyMs = Date.now() - before
     await expect.poll(() => page.evaluate(() => (window as unknown as { profilePanelPaints: unknown[] }).profilePanelPaints.length)).toBe(timings.length + 1)
     const handlerToPaintMs = await page.evaluate(() => (window as unknown as { profilePanelPaints: { ms: number }[] }).profilePanelPaints.at(-1)!.ms)
@@ -91,7 +91,7 @@ test('pending shelf and slow route responses never block sections; shelf failure
       if (route.request().method() === 'GET') { renderRequests++; await new Promise(resolve => setTimeout(resolve, 1500)) }
       await route.continue()
     })
-    for (const [label, text] of [['AWM+', 'Subscription'], ['Settings', 'Send Reset Link'], ['Support', 'Common Questions']]) {
+    for (const [label, text] of [['Settings', 'Send Reset Link'], ['Support', 'Common Questions']]) {
       await page.getByRole('button', { name: label, exact: true }).filter({ visible: true }).click()
       await expect(page.getByText(text, { exact: true }).filter({ visible: true })).toBeVisible()
     }

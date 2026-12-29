@@ -28,8 +28,8 @@ for(const width of [390,768,1440])test(`website locale persistence and player/wo
  await expect(footer.getByRole('button',{name:'شروط الاستخدام',exact:true})).toBeVisible()
  await expect(footer).toContainText('نجعل تعلّم اللغة العربية في متناول الجميع')
  await footer.screenshot({path:`artifacts/localisation/screenshots/${info.project.name}-${width}-footer-ar.png`})
- await expect(page.getByRole('heading',{name:'ترقَّ إلى AWM+',exact:true})).toBeVisible()
- await expect(page.getByText('مشاهدة غير محدودة في «لك»',{exact:true})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'ترقَّ إلى AWM+',exact:true})).toHaveCount(0);await expect(page.locator('[data-home-membership]')).toHaveCount(0)
+ await expect(page.getByText('مشاهدة غير محدودة في «لك»',{exact:true})).toHaveCount(0)
  await screenshot('home-ar');await page.reload();await expect(page.locator('html')).toHaveAttribute('lang','ar')
  for(const [name,url] of [['watch','/cartoons'],['read','/books'],['learn','/learn']] as const){
   if(name==='learn')await fixtureAccount(context,'admin')

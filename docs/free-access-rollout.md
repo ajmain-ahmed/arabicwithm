@@ -1,4 +1,4 @@
-# Free-access rollout — pending production migration approval
+# Free-access rollout
 
 ## Product policy
 
@@ -38,7 +38,8 @@ book and a published chapter. New database helpers are service-only.
 
 ## Database approval scope
 
-Apply these files in order **only after explicit approval**:
+The owner explicitly approved these two files; both were applied in this order
+on 29 December 2026 after baseline, ACL, data-integrity and rollback checks:
 
 1. `20261228120000_export_free_access_policy_baseline.sql`: production definitions
    captured read-only on 28 December, including the reader's live publication
@@ -62,7 +63,8 @@ database membership gate.
    definitions/ACLs and read-only smoke queries. Do not create real learning jobs
    or modify customer data during production verification.
 2. Deploy `audiobook-library` and `transcript-library` from this revision through
-   the existing Supabase deployment mechanism, retaining JWT verification.
+  the existing Supabase deployment mechanism, retaining each function's existing
+  authentication configuration (including the transcript worker's own token guard).
 3. Commit/push the website change through the existing CI/Cloudflare workflow.
    Do not bypass CI or deploy an inconsistent website-only release.
 4. Verify public EN/AR branding, published learning access, sign-in boundaries,
@@ -106,13 +108,22 @@ fixtures do not substitute for post-approval production verification or real
 provider playback. Record final test counts and deployment status in the release
 report; do not describe this staged work as live before approval/deployment.
 
-### Recorded local results (28 December 2026)
+### Release verification (29 December 2026)
 
-- Full unit suite: 281 files passed, 6 skipped; 1,788 tests passed, 8 skipped.
-- Additional audiobook Edge handler suite: 3 passed.
-- Expanded proposed-migration suite (including legacy helpers): 6 passed.
-- Four-browser matrix: 40 passed, covering both locales inside each role test.
-- TypeScript, targeted lint and whitespace checks passed.
-- Production migrations, Edge Function deployment and website deployment have
-  not been performed. Native Safari/device and production smoke checks remain
-  post-approval verification items.
+- Full unit suite: 282 files passed, 6 skipped; 1,793 tests passed, 8 skipped.
+- Migration/rollback regression: 7 passed. Shared CEFR palette/control tests: 5 passed.
+- Four-engine free-access matrix on the integrated main-branch source: 36 passed.
+- Both approved production migrations succeeded. Counts and row digests remained
+  identical for books (25), chapters (211), subscriptions (8), and roles (10).
+  Role-management, historical entitlement and security rate-limit functions
+  retained their original definition digests. All 66 public RLS policies remain.
+- Live read-only authorization checks confirmed an ordinary account with no
+  historical membership can read published content; its role remains `user`.
+  The sampled administrator remains `admin`. Authentication, ownership and
+  publication guards and service-only helper privileges remain protected.
+- Edge deployments are active: audiobook-library version 13 (gateway JWT on),
+  transcript-library version 36 (existing worker token authorization preserved).
+- Website deployment must still pass the protected PR/main workflow. Live
+  before/after screenshots and computed CEFR colors belong in the final report.
+  Native Safari/device validation and authenticated production browser sessions
+  must not be inferred from local fixtures or read-only database checks.
