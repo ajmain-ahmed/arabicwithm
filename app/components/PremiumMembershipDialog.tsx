@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
@@ -9,7 +10,7 @@ import {PREMIUM_BENEFITS} from '@/app/lib/entitlements'
 import {formatMembershipDate} from '@/app/lib/display'
 import {profileRoute} from '@/app/lib/navigation'
 
-export default function PremiumMembershipDialog({onClose,userId,includedAccess,onProfileNavigate,periodEnd,cancelAtPeriodEnd,paymentIssue}:{onClose:()=>void;userId:string;includedAccess:boolean;onProfileNavigate?:()=>void;periodEnd?:string|null;cancelAtPeriodEnd?:boolean;paymentIssue?:boolean}){
+function PremiumMembershipDialog({onClose,userId,includedAccess,onProfileNavigate,periodEnd,cancelAtPeriodEnd,paymentIssue}:{onClose:()=>void;userId:string;includedAccess:boolean;onProfileNavigate?:()=>void;periodEnd?:string|null;cancelAtPeriodEnd?:boolean;paymentIssue?:boolean}){
  const {t:awmT}=useWebsiteLocale()
 
  const {locale}=useWebsiteLocale()
@@ -48,3 +49,5 @@ export default function PremiumMembershipDialog({onClose,userId,includedAccess,o
   </DialogActions>
  </Dialog>
 }
+
+export default MEMBERSHIP_ENABLED ? PremiumMembershipDialog : function HiddenMembership(){return null}

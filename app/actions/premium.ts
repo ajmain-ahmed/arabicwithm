@@ -1,5 +1,6 @@
 'use server'
 import type Stripe from 'stripe'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import { getAuthenticatedAccess, getAuthenticatedUserId } from '@/app/actions/auth'
 import { durableRateLimit } from '@/app/lib/durableRateLimit'
 import { serviceClient } from '@/app/lib/supabase'
@@ -40,6 +41,7 @@ export async function fetchPremiumStatus(): Promise<PremiumStatus> {
   return premiumStatusForUser(access.userId, access.admin)
 }
 export async function startPremiumCheckout(): Promise<string> {
+  if (!MEMBERSHIP_ENABLED) throw new Error('Paid subscriptions are currently unavailable.')
   const access = await getAuthenticatedAccess()
   if (!access) throw new Error('Sign in to get AWM+.')
   if (access.admin) throw new Error('AWM+ is already included with administrator access.')
@@ -83,6 +85,7 @@ export async function startPremiumCheckout(): Promise<string> {
   return session.url
 }
 export async function managePremium(flow?: 'payment-method'): Promise<string> {
+  if (!MEMBERSHIP_ENABLED) throw new Error('Billing is currently unavailable. Contact support for existing billing questions.')
   const userId = await getAuthenticatedUserId()
   if (!userId) throw new Error('Sign in to manage AWM+.')
   const limited = await durableRateLimit(`manage-billing:${userId}`, 8, 10 * 60 * 1000)

@@ -77,3 +77,6 @@ it('renders nothing for signed-out visitors', async () => {
   await act(async () => root.render(<MemberActions />))
   expect(host.textContent).toBe('')
 })
+
+// Keep exercising the preserved membership mode; free access has its own matrix.
+vi.mock('@/supabase/functions/_shared/membership',()=>({MEMBERSHIP_ENABLED:true,learningAccess:(signedIn:boolean,premium:boolean)=>signedIn&&premium}))

@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 
@@ -15,6 +16,7 @@ interface BrandLogoProps {
 }
 
 export default function BrandLogo({ isMobile, onClick, shouldAnimate, overlay = false, activeMember = false }: BrandLogoProps) {
+ activeMember=MEMBERSHIP_ENABLED&&activeMember
  const {t:awmT}=useWebsiteLocale()
 
     /* Gate the entrance animation on post-hydration state: server and first

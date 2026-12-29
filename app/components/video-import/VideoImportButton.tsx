@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 
 import { useState } from 'react'
 import { Button } from '@mui/material'
@@ -19,6 +20,11 @@ export default function VideoImportButton() {
   const [checking, setChecking] = useState(false)
 
   async function openImport() {
+    if (!MEMBERSHIP_ENABLED) {
+      if (user) setImportOpen(true)
+      else window.dispatchEvent(new CustomEvent('open-auth-dialog',{detail:{mode:'signin'}}))
+      return
+    }
     if (checking) return
     if (status?.signedIn) {
       setImportOpen(true)
@@ -61,8 +67,8 @@ export default function VideoImportButton() {
         whiteSpace: 'nowrap',
         '&:hover': { borderColor: '#173f2d', bgcolor: '#173f2d' },
       }}
-    >{checking ? awmT('Checking AWM+…') : awmT('Import your video')}</Button>
-    <VideoImportDialog open={importOpen} signedIn={status?.signedIn ?? false} premium={status?.premium ?? false} onClose={() => setImportOpen(false)} onUpgrade={() => { setImportOpen(false); setUpgrade(true) }} />
+    >{checking ? awmT('Loading…') : awmT('Import your video')}</Button>
+    <VideoImportDialog open={importOpen} signedIn={!MEMBERSHIP_ENABLED ? Boolean(user) : status?.signedIn ?? false} premium={status?.premium ?? false} onClose={() => setImportOpen(false)} onUpgrade={() => { setImportOpen(false); setUpgrade(true) }} />
     <PremiumPrompt open={upgrade} onClose={() => setUpgrade(false)} reason={awmT('Generate private Arabic transcripts from public YouTube videos. Sign in to use the free allowance, or upgrade for higher limits.')} />
   </>
 }

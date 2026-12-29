@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import { z } from 'zod'
 import { getAuthenticatedAccess } from '@/app/actions/auth'
 import { transcriptVideoId } from '@/app/lib/manualTranscripts'
@@ -55,7 +56,8 @@ function submissionError(error: unknown): string {
     return messages[error.code] ?? 'The video could not be verified.'
   }
   if (error instanceof Error) {
-    if (/premium_required|AWM\+ is required/.test(error.message)) return 'Video Import & Transcription is included with AWM+.'
+    if (/premium_required|AWM\+ is required/.test(error.message)) return MEMBERSHIP_ENABLED ? 'Video Import & Transcription is included with AWM+.' : 'Video import is temporarily unavailable. Please retry.'
+    if (!MEMBERSHIP_ENABLED && error.message.startsWith('Video imports are limited')) return error.message
     if (error.message === 'Sign in to import a video.') return error.message
     if (error.message.startsWith('Free accounts') || error.message.startsWith('AWM+ accounts')) return error.message
     if (/rate_limit|daily_limit/.test(error.message)) return 'Import limit reached. Please try again later.'

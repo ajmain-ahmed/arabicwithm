@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -12,7 +13,7 @@ import {AdvanceContext,MeterContext} from './ForYouMeterContext'
 function openGuestAuth(mode:'register'|'signin'){
  window.dispatchEvent(new CustomEvent('open-auth-dialog',{detail:{mode,purpose:'Sign up or sign in to keep watching For You'}}))
 }
-export default function GuestForYouAllowance({children,home=false}:{children:ReactNode;home?:boolean}){
+function GuestForYouAllowance({children,home=false}:{children:ReactNode;home?:boolean}){
  const {t:awmT}=useWebsiteLocale()
 
  const exhausted=useSyncExternalStore<boolean|undefined>(subscribeGuestForYou,guestForYouExhausted,()=>undefined)
@@ -36,3 +37,5 @@ export default function GuestForYouAllowance({children,home=false}:{children:Rea
  </Box>
  return <AdvanceContext.Provider value={current.canAdvance}><MeterContext.Provider value={current.sample}>{children}</MeterContext.Provider></AdvanceContext.Provider>
 }
+
+export default function LearningAllowance(props:Parameters<typeof GuestForYouAllowance>[0]){return MEMBERSHIP_ENABLED ? <GuestForYouAllowance {...props}/> : <>{props.children}</>}

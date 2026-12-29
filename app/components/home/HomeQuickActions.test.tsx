@@ -58,6 +58,8 @@ it('renders the same mobile Quick Actions for guests and signed-in users without
       expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.textContent)).toEqual(['Memory','Word Search','Explore','Watch'])
       expect(Array.from(host.querySelectorAll('[data-mobile-home-actions] a')).map(link=>link.getAttribute('href'))).toEqual(['/memory','/word-search','/explore?view=foryou','/cartoons'])
       expect(host.querySelectorAll('a[href="/admin/users"]')).toHaveLength(0)
+      expect(host.querySelector('[data-home-membership]')).toBeNull()
+      expect(host.textContent).not.toMatch(/AWM\+|AWM Plus/)
     }
   } finally { home.user=previousUser;home.isAdmin=false }
 })

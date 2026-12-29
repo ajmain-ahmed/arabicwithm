@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -20,7 +21,7 @@ interface PremiumPromptProps { open:boolean; onClose:()=>void; reason?:string; m
 /* Signed-out visitors cannot be premium, so the dialog renders the pitch
    without spending a round trip establishing that. */
 const SIGNED_OUT_STATUS: PremiumStatus = { premium: false, signedIn: false, manageable: false, admin: false, cancelAtPeriodEnd: false, periodEnd: null, paymentIssue: false, startedAt: null }
-export default function PremiumPrompt(props:PremiumPromptProps){
+function PremiumPrompt(props:PremiumPromptProps){
   const {user}=useAuth()
   // Re-openings and identity changes must verify current server entitlements.
   return props.open?<PremiumPromptContent key={user?.id??'signed-out'} {...props}/>:null
@@ -98,7 +99,7 @@ function PremiumPromptContent({ open, onClose, reason, membershipSummary=false,o
 }
 export function PremiumSection() {
   const { user } = useAuth()
-  return <PremiumAccountSection key={user?.id ?? 'signed-out'} />
+  return MEMBERSHIP_ENABLED ? <PremiumAccountSection key={user?.id ?? 'signed-out'} /> : null
 }
 function PremiumAccountSection() {
  const {t:awmT}=useWebsiteLocale()
@@ -134,7 +135,10 @@ export function LockedChapter({ bookSlug, chapterTitle }: { bookSlug: string; ch
     setOpen(false)
     router.replace(`/books/${encodeURIComponent(bookSlug)}`)
   }
+  if(!MEMBERSHIP_ENABLED)return null
   return <Box component="div" sx={{ minHeight: '60vh', bgcolor: 'var(--awm-cream-light)' }}>
     <PremiumPrompt open={open} onClose={close} reason={`${chapterTitle} is available with AWM+.`} />
   </Box>
 }
+
+export default MEMBERSHIP_ENABLED ? PremiumPrompt : function HiddenMembership(){return null}

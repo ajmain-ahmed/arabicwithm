@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
@@ -28,7 +29,7 @@ export default function HomeProfileHeader() {
       <Box sx={{display:'flex',gap:1,alignItems:'center',flexWrap:'wrap',minWidth:0,'& .MuiChip-root':{height:30,fontSize:12,bgcolor:'var(--awm-cream)',border:'1px solid color-mix(in srgb,var(--awm-gold) 20%,transparent)'},'& .MuiChip-icon':{fontSize:18,color:'var(--awm-gold)'}}}>
         <Typography component="h1" sx={{fontFamily:'var(--font-heading)',fontSize:{xs:28,md:36},fontWeight:600,lineHeight:1.15,mr:1,overflowWrap:'anywhere',width:{xs:'100%',sm:'auto'}}}>{name}</Typography>
         {profile&&<Chip aria-label={awmT('Streak {count}',{count:profile.summary.streak})} icon={<LocalFireDepartmentRounded/>} label={profile.summary.streak}/>}
-        {profile&&<Chip icon={profile.premium?<DiamondOutlined/>:undefined} label={profile.premium?awmT("AWM Plus"):awmT("User")}/>}
+        {profile&&<Chip icon={(MEMBERSHIP_ENABLED&&profile.premium)?<DiamondOutlined/>:undefined} label={(MEMBERSHIP_ENABLED&&profile.premium)?awmT("AWM Plus"):awmT("User")}/>}
         <Button component={Link} href="/profile" sx={{ml:{xs:0,sm:'auto'},textTransform:'none',minHeight:36,fontSize:12,px:1.5,borderRadius:'999px',border:'1px solid color-mix(in srgb,var(--awm-gold) 30%,transparent)'}}><UiText>{"Edit Profile"}</UiText></Button>
       </Box>
     </Box>

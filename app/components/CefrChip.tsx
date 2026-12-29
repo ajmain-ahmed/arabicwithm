@@ -22,6 +22,7 @@ export default function CefrChip({ level, sx, ...props }: CefrChipProps) {
   return (
     <Chip
       {...props}
+      data-cefr-level={formatCefr(level)}
       label={formatCefr(level)}
       sx={[sharedSx, ...(sx ? (Array.isArray(sx) ? sx : [sx]) : [])]}
     />

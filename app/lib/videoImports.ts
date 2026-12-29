@@ -1,3 +1,4 @@
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 export interface VideoImport {
   id: string
   youtubeId: string
@@ -41,8 +42,8 @@ export function videoImportFailure(code: string | null): string {
     video_age_restricted: 'Age-restricted videos cannot be imported.',
     video_live: 'Live and upcoming streams cannot be imported. Choose a completed video.',
     video_duration_invalid: 'The video duration could not be verified. Try another video.',
-    free_duration_limit: 'Free accounts are limited to 5 minutes per video.',
-    premium_duration_limit: 'AWM+ accounts are limited to 12 minutes per video.',
+    free_duration_limit: MEMBERSHIP_ENABLED ? 'Free accounts are limited to 5 minutes per video.' : 'Video imports are limited to 12 minutes per video.',
+    premium_duration_limit: MEMBERSHIP_ENABLED ? 'AWM+ accounts are limited to 12 minutes per video.' : 'Video imports are limited to 12 minutes per video.',
     youtube_metadata_unavailable: 'YouTube metadata is temporarily unavailable. Please try again later.',
     youtube_metadata_not_configured: 'YouTube metadata is not configured on the server.',
     transcript_too_large: 'The transcript was too large to prepare automatically.',

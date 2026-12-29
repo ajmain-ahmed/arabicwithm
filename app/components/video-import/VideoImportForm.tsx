@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 
 import { useState } from 'react'
 import { Alert, Button, LinearProgress, Stack, TextField, Typography } from '@mui/material'
@@ -42,6 +43,6 @@ export default function VideoImportForm({ premium, signedIn, submitting, error =
     <Button variant="contained" disabled={submitting || (signedIn && !url.trim())} onClick={() => void submit()}>
       {submitting ? <UiText>Generating Transcript…</UiText> : signedIn ? <UiText>Generate Transcript</UiText> : <UiText>Sign in to import</UiText>}
     </Button>
-    <Typography variant="body2" color="text.secondary">{premium ? <UiText>AWM+: up to 3 videos or 30 video-minutes per day, with a maximum of 12 minutes per video.</UiText> : <UiText>Free accounts: 1 video per day, up to 5 minutes. AWM+ increases these limits. Existing imports remain available to you.</UiText>}</Typography>
+    <Typography variant="body2" color="text.secondary">{!MEMBERSHIP_ENABLED ? <UiText>Up to 3 videos or 30 video-minutes per day, with a maximum of 12 minutes per video.</UiText> : premium ? <UiText>AWM+: up to 3 videos or 30 video-minutes per day, with a maximum of 12 minutes per video.</UiText> : <UiText>Free accounts: 1 video per day, up to 5 minutes. AWM+ increases these limits. Existing imports remain available to you.</UiText>}</Typography>
   </Stack>
 }

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+vi.mock('@/supabase/functions/_shared/membership',()=>({MEMBERSHIP_ENABLED:true}))
 import TermsOfServicePage from './page'
 
 it('covers current billing, account deletion and media terms without naming vendors', () => {

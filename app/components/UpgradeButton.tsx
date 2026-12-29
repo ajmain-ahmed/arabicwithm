@@ -1,10 +1,11 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 import {Button,type ButtonProps} from '@mui/material'
 
 /** Shared presentation only: callers retain their existing upgrade action. */
-export default function UpgradeButton({sx,...props}:Omit<ButtonProps,'children'>){
+function UpgradeButton({sx,...props}:Omit<ButtonProps,'children'>){
  return <Button fullWidth variant="contained" {...props} data-premium-upgrade sx={[{
   minHeight:52,borderRadius:'12px',textTransform:'none',position:'relative',isolation:'isolate',overflow:'hidden',
   '&::before':{content:'""',position:'absolute',inset:'-50% -25%',zIndex:0,pointerEvents:'none',background:'linear-gradient(110deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%)',opacity:0,animation:'awmUpgradeSweep 3.6s ease-in-out infinite'},
@@ -15,3 +16,5 @@ export default function UpgradeButton({sx,...props}:Omit<ButtonProps,'children'>
   '@media (prefers-reduced-motion: reduce)':{'&::before, &::after':{animation:'none',opacity:0}},
  },...(Array.isArray(sx)?sx:sx?[sx]:[])]}><span style={{position:'relative',zIndex:1}}><UiText>{"Upgrade to AWM+"}</UiText></span></Button>
 }
+
+export default MEMBERSHIP_ENABLED ? UpgradeButton : function HiddenMembership(){return null}

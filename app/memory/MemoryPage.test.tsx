@@ -1,6 +1,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+vi.mock('@/supabase/functions/_shared/membership',()=>({MEMBERSHIP_ENABLED:true}))
 const mocks = vi.hoisted(() => ({
   auth: { user: { id: "verified" }, loading: false } as {
     user: { id: string } | null;

@@ -193,3 +193,6 @@ describe('managePremium', () => {
     expect(mocks.portalCreate).not.toHaveBeenCalled()
   })
 })
+
+// Keep exercising the preserved membership mode; free access has its own matrix.
+vi.mock('@/supabase/functions/_shared/membership',()=>({MEMBERSHIP_ENABLED:true,learningAccess:(signedIn:boolean,premium:boolean)=>signedIn&&premium}))

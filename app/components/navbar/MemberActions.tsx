@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -57,11 +58,12 @@ export default function MemberActions({onProfileNavigate}:{onProfileNavigate?:()
      trip. The prompt chunk stays on idle + hover/focus so the initial navbar
      bundle stays lean. */
   useEffect(() => {
-    if (!user?.id) return
+    if (!MEMBERSHIP_ENABLED || !user?.id) return
     void getPremiumStatus(user.id).catch(() => {})
   }, [user?.id])
 
   useEffect(() => {
+    if (!MEMBERSHIP_ENABLED) return
     if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(() => void loadPremiumPrompt())
       return () => window.cancelIdleCallback(id)
@@ -83,7 +85,7 @@ export default function MemberActions({onProfileNavigate}:{onProfileNavigate?:()
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-      <Tooltip title={awmT("AWM Plus")}>
+      {MEMBERSHIP_ENABLED && <Tooltip title={awmT("AWM Plus")}>
         <Button
           onClick={() => setPremiumOpen(true)}
           onMouseEnter={() => void loadPremiumPrompt()}
@@ -109,7 +111,7 @@ export default function MemberActions({onProfileNavigate}:{onProfileNavigate?:()
         >
           AWM+
         </Button>
-      </Tooltip>
+      </Tooltip>}
       <Tooltip title={awmT('{count} day streak',{count:streak})}>
         <Box
           component="span"

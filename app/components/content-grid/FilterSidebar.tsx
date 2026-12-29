@@ -1,4 +1,5 @@
 'use client'
+import { getCefrPalette } from '@/app/lib/cefr'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -230,6 +231,7 @@ export default function FilterSidebar({
       <FilterSection label={awmT("Level")}>
         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.75 }}>
           {levels.map((lvl) => {
+            const palette=getCefrPalette(lvl)
             const disabled = Boolean(disabledLevels?.includes(lvl)) && activeLevel !== lvl
             return (
               <Button
@@ -246,16 +248,18 @@ export default function FilterSidebar({
                   fontSize: 12,
                   fontWeight: 600,
                   textTransform: 'none',
-                  color: activeLevel === lvl ? '#fff' : MUTED,
-                  backgroundColor: activeLevel === lvl ? GOLD : WARM_WHITE,
-                  border: `1px solid ${activeLevel === lvl ? GOLD : 'rgba(44,26,14,0.1)'}`,
+                  color: palette.foreground,
+                  backgroundColor: palette.background,
+                  border: `1px solid ${palette.border}`,
+                  outline: activeLevel === lvl ? '2px solid currentColor' : undefined,
+                  outlineOffset: -3,
                   '&:hover': {
-                    backgroundColor: activeLevel === lvl ? GOLD : 'rgba(184,134,11,0.04)',
+                    backgroundColor: palette.background,
                   },
                   '&:disabled': {
-                    color: 'color-mix(in srgb, var(--awm-muted) 55%, transparent)',
-                    backgroundColor: 'transparent',
-                    border: '1px solid rgba(44,26,14,0.06)',
+                    color: palette.foreground,
+                    backgroundColor: palette.background,
+                    border: `1px dashed ${palette.border}`,
                     cursor: 'not-allowed',
                   },
                   transition: 'all 0.15s',

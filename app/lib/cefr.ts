@@ -14,12 +14,12 @@ export interface CefrPalette {
 /** Accessible, visually distinct colours shared by every CEFR label. */
 export const CEFR_PALETTE: Record<CefrLevel, CefrPalette> = {
   A0: { background: '#52665d', foreground: '#fff', softBackground: '#e8eeeb', border: '#8fa198' },
-  A1: { background: '#2d6a4f', foreground: '#fff', softBackground: '#e2f0e8', border: '#76a28e' },
-  A2: { background: '#00766c', foreground: '#fff', softBackground: '#dff2f0', border: '#67aaa4' },
-  B1: { background: '#806000', foreground: '#fff', softBackground: '#f5ecd1', border: '#b69b4b' },
-  B2: { background: '#9a4814', foreground: '#fff', softBackground: '#f7e5d9', border: '#c1845f' },
-  C1: { background: '#6d4c9e', foreground: '#fff', softBackground: '#eee7f7', border: '#9b83be' },
-  C2: { background: '#4a2f7a', foreground: '#fff', softBackground: '#e9e3f2', border: '#806aa3' },
+  A1: { background: '#22C55E', foreground: '#000', softBackground: '#e2f8ea', border: '#22C55E' },
+  A2: { background: '#14B8A6', foreground: '#000', softBackground: '#def7f3', border: '#14B8A6' },
+  B1: { background: '#3B82F6', foreground: '#000', softBackground: '#e5effe', border: '#3B82F6' },
+  B2: { background: '#8B5CF6', foreground: '#000', softBackground: '#efe8fe', border: '#8B5CF6' },
+  C1: { background: '#F59E0B', foreground: '#000', softBackground: '#fff2dc', border: '#F59E0B' },
+  C2: { background: '#EF4444', foreground: '#000', softBackground: '#fde8e8', border: '#EF4444' },
 }
 
 const FALLBACK_PALETTE: CefrPalette = {
@@ -37,5 +37,12 @@ export function parseCefrLevel(value: string | undefined | null): CefrLevel | nu
 export function getCefrPalette(value: string | undefined | null): CefrPalette {
   const level = parseCefrLevel(value)
   return level ? CEFR_PALETTE[level] : FALLBACK_PALETTE
+}
+
+/** Filter controls use the same solid colours as badges in either theme. */
+export function cefrControlSx(value: string) {
+  const palette=getCefrPalette(value)
+  const colors={backgroundColor:palette.background,color:palette.foreground,borderColor:palette.border}
+  return {...colors,'&:hover':colors,'&.Mui-selected':{...colors,outline:'2px solid currentColor',outlineOffset:-3},'&:disabled':{...colors,cursor:'not-allowed'}}
 }
 

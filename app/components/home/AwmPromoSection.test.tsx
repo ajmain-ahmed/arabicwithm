@@ -45,3 +45,6 @@ it('never presents another identity cached status as verified membership',async(
 })
 
 it('suppresses a legacy Profile invocation for an active member',async()=>{mocks.status.mockResolvedValue(member);await render('profile');expect(host.querySelector('[data-awm-plus-placement]')).toBeNull()})
+
+// Keep exercising the preserved membership mode; free access has its own matrix.
+vi.mock('@/supabase/functions/_shared/membership',()=>({MEMBERSHIP_ENABLED:true,learningAccess:(signedIn:boolean,premium:boolean)=>signedIn&&premium}))

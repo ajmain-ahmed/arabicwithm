@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {useGrammarAvailability} from '@/app/lib/useGrammarAvailability'
 import {isGrammarDestination} from '@/app/lib/grammarAvailability'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -145,7 +146,7 @@ const FOOTER_CSS = `
 export default function Footer({ homeMobileSpacing=false }: { homeMobileSpacing?: boolean }) {
   const { user } = useAuth()
   const membership = usePremiumStatus(user?.id)
-  const activeMember = Boolean(membership?.premium || membership?.admin)
+  const activeMember = MEMBERSHIP_ENABLED && Boolean(membership?.premium || membership?.admin)
   const router   = useRouter()
   const grammarAvailable=useGrammarAvailability()
   const sections = FOOTER_SECTIONS().map(section=>({...section,links:section.links.filter(link=>grammarAvailable||!isGrammarDestination(link.href))}))

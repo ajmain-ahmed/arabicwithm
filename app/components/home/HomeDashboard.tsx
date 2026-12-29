@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -194,7 +195,7 @@ export default function HomeDashboard({ books, homepageBooks = books, newShows, 
         </>}
 
         <Box className="awm-pattern-section" data-home-content sx={{ pt: { xs: 3.5, md: 4.5 }, pb: { xs: 3, md: 5 } }}>
-          {user && <CheckoutReturnNotice userId={user.id} />}
+          {MEMBERSHIP_ENABLED && user && <CheckoutReturnNotice userId={user.id} />}
           {user && myListRowItems.length > 0 && (
             <Container maxWidth={false}>
               <Typography component="h2" sx={{ fontFamily: 'var(--font-heading)', fontSize: { xs: 20, md: 22 }, fontWeight: 600, color: 'var(--awm-bark)', lineHeight: 1.2 }}><UiText>{"My List"}</UiText></Typography>
@@ -280,9 +281,9 @@ export default function HomeDashboard({ books, homepageBooks = books, newShows, 
               ].map(({ title, href, Icon }) => <Paper key={href} component={Link} prefetch={false} href={href} elevation={0} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minHeight: 76, p: 2, borderRadius: '10px', textDecoration: 'none', color: 'var(--awm-bark)', bgcolor: 'var(--awm-white)', border: '1px solid color-mix(in srgb, var(--awm-gold) 25%, transparent)', '&:focus-visible': { outline: '2px solid var(--awm-gold)', outlineOffset: 2 } }}><Icon sx={{ color: 'var(--awm-gold)' }} /><Typography sx={{ fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: 14 }}><UiText>{title}</UiText></Typography></Paper>)}
             </Box>
           </Container>
-          <Box sx={{order:{xs:1,md:-1}}}>
+          {MEMBERSHIP_ENABLED && <Box data-home-membership sx={{order:{xs:1,md:-1}}}>
             {!authLoading && <AwmPromoSection key={user?.id??"guest"} userId={user?.id} placement="home" />}
-          </Box>
+          </Box>}
           </Box>
         </Box>
       </Box>

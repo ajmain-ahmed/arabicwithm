@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 import LocalisedContent from '@/app/components/LocalisedContent'
 import {localisedText} from '@/app/lib/localisation/locale'
@@ -92,7 +93,7 @@ function MemorySession({ library, loadError, embedded = false, onContinue }: { l
   const reviewVersion = useRef(0)
   const progressRequest = useRef(0)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
-  const limited = !premium && used >= MEMORY.dailyFreeSessions && !activePractice
+  const limited = MEMBERSHIP_ENABLED && !premium && used >= MEMORY.dailyFreeSessions && !activePractice
   useEffect(() => {
     if (loading || !user) return
     let active = true

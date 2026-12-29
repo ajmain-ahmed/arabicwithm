@@ -1,4 +1,5 @@
 'use client'
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -15,7 +16,7 @@ import {elapsedViewingMs,type PlaybackSample} from '@/app/lib/forYouMeter'
 import {AdvanceContext,MeterContext,type PlayerSample} from './ForYouMeterContext'
 
 /** One account lease and clock across clips and Short/Full. No visible timer. */
-export default function ForYouAllowance({children,onExplore}:{children:ReactNode;onExplore:()=>void}){
+function ForYouAllowance({children,onExplore}:{children:ReactNode;onExplore:()=>void}){
  const {t:awmT}=useWebsiteLocale()
 
  const [admitted,setAdmitted]=useState(false)
@@ -87,3 +88,5 @@ export default function ForYouAllowance({children,onExplore}:{children:ReactNode
   <PremiumPrompt open={upgrade} onClose={()=>setUpgrade(false)}/>
  </MeterContext.Provider></AdvanceContext.Provider>
 }
+
+export default function LearningAllowance(props:Parameters<typeof ForYouAllowance>[0]){return MEMBERSHIP_ENABLED ? <ForYouAllowance {...props}/> : <>{props.children}</>}

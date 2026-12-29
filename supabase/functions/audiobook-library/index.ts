@@ -2,6 +2,7 @@ import { getAudiobookPlaybackUrl, sourceFromAudioRecord } from "../_shared/audio
 import { createClient } from "@supabase/supabase-js";
 import { audiobookHandler, type AudioStore } from "./handler.ts";
 import { canAccessBookMedia } from '../_shared/bookAccess.ts';
+import { MEMBERSHIP_ENABLED } from '../_shared/membership.ts';
 
 const client = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -20,7 +21,7 @@ const store: AudioStore = {
     const { data: book, error: bookError } = await client.from('books').select('*').eq('id', chapter.book_id).maybeSingle();
     if (bookError) throw bookError;
     if (!book || book.is_completed === false) return false;
-    if (book.premium_exempt === true) return canAccessBookMedia(true, false, true);
+    if (!MEMBERSHIP_ENABLED || book.premium_exempt === true) return canAccessBookMedia(true, false, book.premium_exempt === true);
     const {data,error}=await client.rpc('account_has_premium',{p_user_id:userId});
     if(error)throw error;
     return canAccessBookMedia(true, data === true, false);

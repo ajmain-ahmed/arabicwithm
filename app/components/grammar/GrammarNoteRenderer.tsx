@@ -1,3 +1,4 @@
+import CefrChip from '@/app/components/CefrChip'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 import LocalisedRegion from '@/app/components/LocalisedRegion'
@@ -59,7 +60,7 @@ export default function GrammarNoteRenderer({
       >
         {note.title_ar}
       </Typography>
-      <Typography variant="caption"><UiText>{"Rule"}</UiText>{' '}{note.rule_cefr}</Typography>
+      <Typography variant="caption"><UiText>{"Rule"}</UiText>{' '}<CefrChip level={note.rule_cefr} size="small" /></Typography>
       {sections.map(([heading, text]) =>
         text ? (
           <Box key={heading} sx={{ mt: 2 }}>
@@ -117,7 +118,7 @@ export default function GrammarNoteRenderer({
               {example.parent_title ? `${example.parent_title} → ` : ''}
               {example.source_title}
               {example.source_timestamp ? ` · ${example.source_timestamp}` : ''}
-              {example.example_cefr ? ` · Example ${example.example_cefr}` : ''}
+              {example.example_cefr && <CefrChip level={example.example_cefr} size="small" />}
             </Typography>
           </Box>
         )

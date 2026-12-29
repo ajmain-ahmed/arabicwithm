@@ -1,5 +1,6 @@
 /** Shared product policy. Entitlements themselves are always read on the server. */
 import { canAccessBookMedia } from '@/supabase/functions/_shared/bookAccess'
+import { MEMBERSHIP_ENABLED, learningAccess } from '@/supabase/functions/_shared/membership'
 export { canAccessBookMedia } from '@/supabase/functions/_shared/bookAccess'
 const PREMIUM_MONTHLY_PENCE = 499
 const PREMIUM_MONTHLY_PRICE = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(PREMIUM_MONTHLY_PENCE / 100)
@@ -51,11 +52,11 @@ export function resolveEntitlements(signedIn: boolean, premium: boolean, role: '
     canBrowseBooks: true,
     canWatchVideos: true,
     canReadBooks: signedIn,
-    canDownloadBooks: paid,
-    canUseAudiobooks: paid,
+    canDownloadBooks: learningAccess(signedIn, paid),
+    canUseAudiobooks: learningAccess(signedIn, paid),
     canImportVideos: signedIn,
-    forYouDailyMs: paid ? null : 15 * 60 * 1000,
-    memoryDailyLimit: paid ? null : MEMORY.dailyFreeSessions,
+    forYouDailyMs: !MEMBERSHIP_ENABLED || paid ? null : 15 * 60 * 1000,
+    memoryDailyLimit: !MEMBERSHIP_ENABLED || paid ? null : MEMORY.dailyFreeSessions,
   }
 }
 

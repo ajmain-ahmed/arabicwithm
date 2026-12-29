@@ -1,3 +1,4 @@
+import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 import { Box, Container, Divider, Typography } from '@mui/material'
@@ -37,7 +38,7 @@ export default function TermsOfServicePage() {
         </Section>
 
         <Section title="2. The service">
-          <P><UiText>{"ArabicWithM provides Arabic-learning tools including interactive transcripts, vocabulary aids, grammar exercises, graded books, optional audio, flashcards and puzzles. Some features require an account, a paid AWM+ subscription or a complimentary access grant. Features and content may change as the service develops."}</UiText></P>
+          <P><UiText>{"ArabicWithM provides Arabic-learning tools including interactive transcripts, vocabulary aids, grammar exercises, graded books, optional audio, flashcards and puzzles. Some features require an account. Learning features do not require a paid subscription. Features and content may change as the service develops."}</UiText></P>
         </Section>
 
         <Section title="3. Accounts and profiles">
@@ -61,8 +62,8 @@ export default function TermsOfServicePage() {
         </Section>
 
         <Section title="7. Payments, subscriptions and support contributions">
-          <P><UiText>{"AWM+ subscriptions and one-time support contributions are processed by our payment provider under its own terms. The price and billing interval are shown before you pay. Subscriptions renew automatically until cancelled."}</UiText></P>
-          <P><UiText>{"You can cancel the next renewal at any time through your billing settings and keep AWM+ access until the end of the paid period. Turning renewal back on restores future billing for the same subscription. If a renewal payment fails, you may need to update your payment method; access after the paid period depends on the confirmed subscription status."}</UiText></P>
+          {MEMBERSHIP_ENABLED && <P><UiText>{"AWM+ subscriptions and one-time support contributions are processed by our payment provider under its own terms. The price and billing interval are shown before you pay. Subscriptions renew automatically until cancelled."}</UiText></P>}
+          {MEMBERSHIP_ENABLED && <P><UiText>{"You can cancel the next renewal at any time through your billing settings and keep AWM+ access until the end of the paid period. Turning renewal back on restores future billing for the same subscription. If a renewal payment fails, you may need to update your payment method; access after the paid period depends on the confirmed subscription status."}</UiText></P>}
           <P><UiText>{"One-time support contributions are not subscriptions. Refund requests are reviewed case by case and are subject to any rights you have under applicable consumer law. Contact"}</UiText>{' '}<a href="mailto:support@arabicwithm.com">support@arabicwithm.com</a> {' '}<UiText>{"for billing help."}</UiText></P>
         </Section>
 
