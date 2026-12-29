@@ -39,3 +39,10 @@ export function getCefrPalette(value: string | undefined | null): CefrPalette {
   return level ? CEFR_PALETTE[level] : FALLBACK_PALETTE
 }
 
+/** Filter controls use the same solid colours as badges in either theme. */
+export function cefrControlSx(value: string) {
+  const palette=getCefrPalette(value)
+  const colors={backgroundColor:palette.background,color:palette.foreground,borderColor:palette.border}
+  return {...colors,'&:hover':colors,'&.Mui-selected':{...colors,outline:'2px solid currentColor',outlineOffset:-3},'&:disabled':{...colors,cursor:'not-allowed'}}
+}
+

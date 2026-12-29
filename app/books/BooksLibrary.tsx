@@ -1,4 +1,5 @@
 'use client'
+import { cefrControlSx } from '@/app/lib/cefr'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -218,7 +219,7 @@ export default function BooksLibrary({ books, audioLanguagesByBook }: { books: L
                   className={level === option ? 'Mui-selected' : ''}
                   disabled={disabledLevels.includes(option)}
                   onClick={() => setLevel(level === option ? '' : option)}
-                  sx={{ ...FILTER_BUTTON_SX, '&:disabled': disabledSx }}
+                  sx={{ ...FILTER_BUTTON_SX, ...cefrControlSx(option) }}
                 >
                   {option}
                 </Button>
