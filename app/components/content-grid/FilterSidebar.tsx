@@ -257,9 +257,9 @@ export default function FilterSidebar({
                     backgroundColor: palette.background,
                   },
                   '&:disabled': {
-                    color: 'color-mix(in srgb, var(--awm-muted) 55%, transparent)',
-                    backgroundColor: 'transparent',
-                    border: '1px solid rgba(44,26,14,0.06)',
+                    color: palette.foreground,
+                    backgroundColor: palette.background,
+                    border: `1px dashed ${palette.border}`,
                     cursor: 'not-allowed',
                   },
                   transition: 'all 0.15s',

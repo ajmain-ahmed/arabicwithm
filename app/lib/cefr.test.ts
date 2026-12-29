@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CEFR_LEVELS, CEFR_PALETTE, getCefrPalette, parseCefrLevel } from './cefr'
+import { CEFR_LEVELS, CEFR_PALETTE, getCefrPalette, parseCefrLevel, cefrControlSx } from './cefr'
 
 describe('CEFR colour palette', () => {
   it('uses the requested colour codes with normal-text contrast in either theme',()=>{
@@ -17,6 +17,15 @@ describe('CEFR colour palette', () => {
   it('assigns every CEFR level a distinct colour', () => {
     const colors = CEFR_LEVELS.map((level) => CEFR_PALETTE[level].background)
     expect(new Set(colors).size).toBe(CEFR_LEVELS.length)
+  })
+  it('keeps filter colours consistent across selected, hover and disabled states',()=>{
+    for(const level of CEFR_LEVELS){
+      const sx=cefrControlSx(level)
+      expect(sx.backgroundColor).toBe(CEFR_PALETTE[level].background)
+      expect(sx['&:hover'].backgroundColor).toBe(sx.backgroundColor)
+      expect(sx['&.Mui-selected'].backgroundColor).toBe(sx.backgroundColor)
+      expect(sx['&:disabled'].backgroundColor).toBe(sx.backgroundColor)
+    }
   })
 
   it('normalises lowercase and composite level labels', () => {
