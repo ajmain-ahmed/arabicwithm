@@ -14,12 +14,12 @@ export interface CefrPalette {
 /** Accessible, visually distinct colours shared by every CEFR label. */
 export const CEFR_PALETTE: Record<CefrLevel, CefrPalette> = {
   A0: { background: '#52665d', foreground: '#fff', softBackground: '#e8eeeb', border: '#8fa198' },
-  A1: { background: '#22C55E', foreground: '#000', softBackground: '#e2f8ea', border: '#22C55E' },
-  A2: { background: '#14B8A6', foreground: '#000', softBackground: '#def7f3', border: '#14B8A6' },
-  B1: { background: '#3B82F6', foreground: '#000', softBackground: '#e5effe', border: '#3B82F6' },
-  B2: { background: '#8B5CF6', foreground: '#000', softBackground: '#efe8fe', border: '#8B5CF6' },
-  C1: { background: '#F59E0B', foreground: '#000', softBackground: '#fff2dc', border: '#F59E0B' },
-  C2: { background: '#EF4444', foreground: '#000', softBackground: '#fde8e8', border: '#EF4444' },
+  A1: { background: '#C8E6C9', foreground: '#315B3B', softBackground: '#C8E6C9', border: '#C8E6C9' },
+  A2: { background: '#BFE5DF', foreground: '#245E55', softBackground: '#BFE5DF', border: '#BFE5DF' },
+  B1: { background: '#C5DDF5', foreground: '#315780', softBackground: '#C5DDF5', border: '#C5DDF5' },
+  B2: { background: '#DCD0F2', foreground: '#604580', softBackground: '#DCD0F2', border: '#DCD0F2' },
+  C1: { background: '#F5E2B8', foreground: '#79591E', softBackground: '#F5E2B8', border: '#F5E2B8' },
+  C2: { background: '#F2C6CE', foreground: '#873D50', softBackground: '#F2C6CE', border: '#F2C6CE' },
 }
 
 const FALLBACK_PALETTE: CefrPalette = {
