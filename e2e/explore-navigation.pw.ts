@@ -31,11 +31,11 @@ for(const width of [390,1440])for(const standalone of [false,true])test.describe
   await expect(page.locator('[data-mobile-home-actions] a').filter({hasText:/^Explore$/})).toHaveAttribute('href',forYou)
   await mainExplore(page,mobile)
   const source=page.locator('[data-for-you-source]')
-  const standard=page.getByRole('button',{name:'Explore feed',exact:true}).filter({visible:true})
+  const standard=page.locator('[data-view-toggle]').filter({visible:true})
   const showStandard=async()=>{
-   await page.getByRole('button',{name:mobile?'For You selected — switch to Explore':'Explore feed',exact:true}).filter({visible:true}).click()
+   await page.locator('[data-view-toggle]').filter({visible:true}).click()
    await expect(page).toHaveURL(/\/explore$/)
-   await expect(standard).toHaveAttribute('aria-pressed','true')
+   await expect(standard).toHaveText('Explore')
    await expect(source).toHaveCount(0)
   }
   const expectForYou=async()=>{
@@ -48,14 +48,14 @@ for(const width of [390,1440])for(const standalone of [false,true])test.describe
   // the manual selection, including the floating menu used in installed apps.
   await mainExplore(page,mobile,mobile)
   await expectForYou()
-  await page.goBack();await expect(page).toHaveURL(/\/explore$/);await expect(standard).toHaveAttribute('aria-pressed','true')
+  await page.goBack();await expect(page).toHaveURL(/\/explore$/);await expect(standard).toHaveText('Explore')
   await page.goForward();await expectForYou()
   await page.reload();await expectForYou()
   await showStandard()
-  await page.reload();await expect(page).toHaveURL(/\/explore$/);await expect(standard).toHaveAttribute('aria-pressed','true')
-  await page.getByRole('button',{name:'For You feed',exact:true}).filter({visible:true}).click();await expectForYou()
+  await page.reload();await expect(page).toHaveURL(/\/explore$/);await expect(standard).toHaveText('Explore')
+  await page.locator('[data-view-toggle]').filter({visible:true}).click();await expectForYou()
   await page.goto('/explore?tab=explore')
-  await expect(standard).toHaveAttribute('aria-pressed','true')
+  await expect(standard).toHaveText('Explore')
   await mainExplore(page,mobile);await expectForYou()
  })
 })

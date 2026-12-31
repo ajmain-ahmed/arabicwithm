@@ -24,6 +24,12 @@ it('skips the remote auth call for anonymous requests', async () => {
   expect(auth.create).not.toHaveBeenCalled()
   expect(auth.getUser).not.toHaveBeenCalled()
 })
+it.each(['/explore?view=foryou','/explore?tab=explore&group=story%20time','/explore?view=foryou&group=a&group=b'])('preserves the complete Explore URL on the canonical-host redirect: %s',async(path)=>{
+ const response=await proxy(new NextRequest('https://arabicwithm.com'+path))
+ expect(response.status).toBe(308)
+ expect(response.headers.get('location')).toBe('https://www.arabicwithm.com'+path)
+ expect(auth.create).not.toHaveBeenCalled()
+})
 it('uses bounded auth requests before rendering a route', async () => {
   auth.getUser.mockResolvedValue({ data: { user: null }, error: null })
   expect((await proxy(requestWithAuthCookie('/profile'))).status).toBe(200)
