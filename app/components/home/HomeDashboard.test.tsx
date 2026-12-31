@@ -66,5 +66,5 @@ for(const signedIn of [false,true])it(`keeps Spotlight between Episodes and Show
  const episodes=html.indexOf('>Latest Episodes<'),spotlight=html.indexOf('>For You Spotlight<'),shows=html.indexOf('>Shows<')
  expect(episodes).toBeGreaterThan(-1);expect(spotlight).toBeGreaterThan(episodes);expect(shows).toBeGreaterThan(spotlight)
  expect(html).toContain('data-home-spotlight');expect(html).toContain('>Watch More<span')
- expect(html).not.toContain('id="download-app"')
+ expect(html.match(/id="download-app"/g)).toHaveLength(1)
 })

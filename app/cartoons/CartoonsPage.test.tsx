@@ -31,7 +31,7 @@ afterEach(async () => {
   host.remove()
 })
 
-it('places Import your video immediately before the catalogue search field', async () => {
+it('keeps catalogue search without the learner import button', async () => {
   await act(async () => root.render(<CartoonsPage
     shows={[]}
     episodes={[]}
@@ -47,8 +47,8 @@ it('places Import your video immediately before the catalogue search field', asy
     totalEpisodes={0}
     totalShows={0}
   />))
-  const importButton = [...host.querySelectorAll('button')].find((node) => node.textContent === 'Import your video')!
   const search = host.querySelector('input[aria-label="Search episodes or shows"]')!
-  expect(importButton.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(host.textContent).not.toContain('Import your video')
+  expect(search).not.toBeNull()
   expect(host.querySelector('[data-header-search]')).not.toBeNull()
 })
