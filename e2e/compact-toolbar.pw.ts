@@ -3,6 +3,13 @@ import {mkdir} from 'node:fs/promises'
 import {fixtureAccount} from './helpers/fixture-account'
 import {installYouTubeFixture} from './helpers/youtube'
 const phase=process.env.AWM_TOOLBAR_PHASE??'after'
+test('signed-out toolbar retains the five-control layout and existing filter sign-in requirement',async({page,request})=>{
+ test.skip(phase==='before')
+ await installYouTubeFixture(page);await request.post('https://localhost:4347/fixture/spotlight')
+ await page.setViewportSize({width:320,height:900});await page.goto('/explore?view=foryou')
+ const toolbar=page.locator('[data-mobile-for-you-toolbar]');await expect(toolbar).toBeVisible()
+ await expect(toolbar.locator('button')).toHaveCount(5);await expect(toolbar.getByRole('button',{name:'Filter content',exact:true})).toBeDisabled()
+})
 for(const width of [320,390,1440])for(const locale of ['en','ar'])for(const mode of ['light','dark'])test(`compact toolbar ${width} ${locale} ${mode}`,async({page,context,request},info)=>{
  await fixtureAccount(context,'free');await installYouTubeFixture(page)
  await request.post('https://localhost:4347/fixture/spotlight')

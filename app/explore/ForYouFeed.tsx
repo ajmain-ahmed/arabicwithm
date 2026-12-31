@@ -10,7 +10,7 @@ import { boundedRead } from '@/app/lib/readRecovery'
 
 import { useEffect, useRef, useState, useCallback, useSyncExternalStore, type ReactNode } from 'react'
 import { Alert, Box, Button, CircularProgress, IconButton, Skeleton, Typography, Popover, FormControlLabel, Switch, useMediaQuery } from '@mui/material'
-import { KeyboardArrowDown, KeyboardArrowUp, SettingsOutlined, VolumeOff, VolumeUp } from '@mui/icons-material'
+import { FilterList, KeyboardArrowDown, KeyboardArrowUp, SettingsOutlined, VolumeOff, VolumeUp } from '@mui/icons-material'
 import { fetchForYouClips, fetchForYouTranscript } from '@/app/actions/forYou'
 import { displayArabic } from '@/app/lib/displayArabic'
 import { segmentAtTime } from '@/app/lib/forYou'
@@ -411,8 +411,9 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
 }
 
 export default function ForYouFeed({guest=false,...props}: React.ComponentProps<typeof Feed>&{guest?:boolean}) {
+ const {t}=useWebsiteLocale()
  const [groups,setGroups]=useState<string[]>(()=>cleanExploreGroups(useForYouCache.getState().groups))
  useEffect(()=>{const saved=useForYouCache.getState().groups,cleaned=cleanExploreGroups(saved);if(cleaned.length!==saved.length)useForYouCache.setState({groups:cleaned})},[])
  const [version,setVersion]=useState(0)
- return <Feed {...props} key={`${props.language??'ar'}:${version}`} groups={groups} filterControl={guest?undefined:<ForYouGroupFilter value={groups} onApply={value=>{useForYouCache.setState({clips:[],index:0,excluded:[],seenSources:[],seed:'',groups:value});setGroups(value);setVersion(v=>v+1)}}/>}/>
+ return <Feed {...props} key={`${props.language??'ar'}:${version}`} groups={groups} filterControl={guest?<IconButton disabled aria-label={t('Filter content')} title={t('Sign in')} sx={toolbarControlSx}><FilterList/></IconButton>:<ForYouGroupFilter value={groups} onApply={value=>{useForYouCache.setState({clips:[],index:0,excluded:[],seenSources:[],seed:'',groups:value});setGroups(value);setVersion(v=>v+1)}}/>}/>
 }
