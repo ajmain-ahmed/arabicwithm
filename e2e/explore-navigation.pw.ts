@@ -53,6 +53,7 @@ for(const width of [390,1440])for(const standalone of [false,true])test.describe
   await page.reload();await expectForYou()
   await showStandard()
   await page.reload();await expect(page).toHaveURL(/\/explore$/);await expect(standard).toHaveText('Explore')
+  await expect(page.locator('html')).toHaveAttribute('data-awm-hydrated','true')
   await page.locator('[data-view-toggle]').filter({visible:true}).click();await expectForYou()
   await page.goto('/explore?tab=explore')
   await expect(standard).toHaveText('Explore')
