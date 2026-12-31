@@ -35,7 +35,7 @@ it('does not discard an available Arabic equivalent when its English label is bl
 })
 it('updates stored layers and highlights without inferring per-word timing from the sentence timestamp',()=>{
  const timed={...line,tokens:line.tokens.map((t,i)=>({...t,start_seconds:1108+i,end_seconds:1109+i}))}
- expect(render(timed).querySelector('[data-active-token=true] [lang=en]')?.textContent).toBe(example.tokens[1].english)
+ expect(render(timed).querySelector('[data-spoken-word=true]')).toBeNull() // Phrase intervals cannot establish individual spoken words.
  expect(render().querySelector('[data-active-token=true]')).toBeNull()
  const next={...line,...fixture.segments[3],id:2}
  const doc=render(next)

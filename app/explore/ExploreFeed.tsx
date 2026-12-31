@@ -12,6 +12,9 @@ import { ArrowForward, ExploreOutlined, KeyboardArrowDown, KeyboardArrowUp, Play
 import { Box, Button, Chip, CircularProgress, IconButton, Popover, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material'
 import { WordTooltip, MobileDefinitionSheet, type VocabEntry } from '@/app/components/vocab-tooltip'
 import CefrChip from '@/app/components/CefrChip'
+import EnglishForYouSegment from './EnglishForYouSegment'
+import {fetchExploreEpisodeByIdPublic} from '@/app/actions/cartoons'
+import {alignedBounds} from '@/app/lib/wordSynchronization'
 import SocialVideoEmbed from '@/app/components/SocialVideoEmbed'
 import useYouTubePlayer from '@/app/lib/useYouTubePlayer'
 import { getEpisodeVideoSources, getYouTubeThumbnailUrl, type ExploreEpisode, type VideoProvider } from '@/app/lib/cartoons'
@@ -75,6 +78,18 @@ function ExploreVideo({
   const soundBlockedRef = useRef(false)
   const source = sources.find((candidate) => candidate.provider === selectedProvider) ?? sources[0]
   const isYouTube = source?.provider === 'youtube'
+  const [wordTime,setWordTime]=useState(0)
+  const [transcript,setTranscript]=useState<{id:string;lines:ExploreEpisode['transcriptLines']}>({id:episode.id,lines:episode.transcriptLines})
+  useEffect(()=>{
+    if(!active||!isYouTube)return
+    let cancelled=false
+    fetchExploreEpisodeByIdPublic(episode.id).then(value=>{if(!cancelled&&value)setTranscript({id:episode.id,lines:value.transcriptLines})}).catch(()=>{})
+    return()=>{cancelled=true}
+  },[active,isYouTube,episode.id])
+  const subtitle=transcript.id===episode.id?transcript.lines.find((line,index,lines)=>{
+    const bounds=alignedBounds(line.words)
+    return (bounds?.start??line.timestamp??Infinity)<=wordTime&&wordTime<(bounds?.end??lines[index+1]?.timestamp??Infinity)
+  }):undefined
   const {
     wrapRef,
     isReady,
@@ -89,9 +104,9 @@ function ExploreVideo({
     errorCode,
   } = useYouTubePlayer(
     active && isYouTube ? source.id : undefined,
+    setWordTime,
     undefined,
-    undefined,
-    { autoplay: true, muted: !soundEnabled, verifySoundState: true, mutedAutoplayFallback: true, onEnded }
+    { requireTimeUpdates:true, autoplay: true, muted: !soundEnabled, verifySoundState: true, mutedAutoplayFallback: true, onEnded }
   )
   /* The player is the source of truth once ready: the user can also unmute
      or change volume with YouTube's own controls, which fire onVolumeChange. */
@@ -242,6 +257,9 @@ function ExploreVideo({
             height: '100%',
           }}
         />
+        {subtitle&&<Box data-explore-interactive-subtitle sx={{position:'absolute',zIndex:3,left:12,right:72,bottom:90,maxHeight:'35%',overflowY:'auto',p:1,borderRadius:2,bgcolor:'rgba(0,0,0,.72)',color:'#fff'}}>
+          <EnglishForYouSegment arabicFirst mobile line={{tokens:subtitle.words,original_text:subtitle.arabic,english_text:subtitle.translation}} settings={{meanings:true,sentence:true}} time={active&&isPlaying?wordTime:NaN}/>
+        </Box>}
         {sources.length > 1 && (
           <Box sx={{ position: 'absolute', zIndex: 3, bottom: { xs: 'max(14px, env(safe-area-inset-bottom))', md: 14 }, left: { xs: 'max(14px, env(safe-area-inset-left))', md: 14 }, right: { xs: 'max(76px, calc(env(safe-area-inset-right) + 62px))', md: 76 }, display: 'flex', gap: 0.65, flexWrap: 'wrap' }}>
             {sources.map((candidate) => (

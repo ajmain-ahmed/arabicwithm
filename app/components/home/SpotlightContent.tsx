@@ -4,6 +4,8 @@ import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 
+import WordHighlight from '@/app/components/WordHighlight'
+import {intervalsForText} from '@/app/lib/wordSynchronization'
 import EnglishForYouSegment from '@/app/explore/EnglishForYouSegment'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {Box,Button,IconButton,Typography} from '@mui/material'
@@ -37,8 +39,8 @@ function SpotlightPlayer({clip,onSound}:{clip:ForYouClip;onSound:SoundReporter})
  function updateTime(seconds:number){if(isPlaying)setStarted(true);setTime(seconds);sample?.({time:seconds,playing:isReady&&isPlaying,rate:playbackRate,pause:pauseVideo})}
  const line=segmentAtTime(clip.segments,time)
  return <>
-  <SpotlightPlayerFrame videoId={clip.video.youtube_id} subtitle={clip.video.source_language==='en'&&line?<EnglishForYouSegment line={line} settings={{meanings:true,sentence:true}} time={time}/>:<>
-   <Typography lang="ar" dir="rtl" sx={{fontFamily:'var(--font-serif)',fontSize:{xs:22,md:26},lineHeight:1.6,textAlign:'center'}}>{line?.original_text??'\u00a0'}</Typography>
+  <SpotlightPlayerFrame videoId={clip.video.youtube_id} subtitle={clip.video.source_language==='en'&&line?<EnglishForYouSegment line={line} settings={{meanings:true,sentence:true}} time={isPlaying?time:NaN}/>:<>
+   <Typography lang="ar" dir="rtl" sx={{fontFamily:'var(--font-serif)',fontSize:{xs:22,md:26},lineHeight:1.6,textAlign:'center'}}><WordHighlight text={line?.original_text??'\u00a0'} timings={line?intervalsForText(line.original_text,line.tokens):undefined} time={isPlaying?time:NaN}/></Typography>
    {line?.english_text&&<Typography lang="en" sx={{fontSize:13,color:'var(--awm-muted)',mt:.5,textAlign:'center'}}>{line.english_text}</Typography>}
   </>}><Box ref={wrapRef} data-spotlight-ready={isReady} data-spotlight-playing={isPlaying} data-spotlight-time={time} data-spotlight-start={clip.clip_start_ms/1000} data-spotlight-end={clip.clip_end_ms/1000} sx={{position:'absolute',inset:0}}/>
    {((!started&&!isPlaying)||failed)&&<Box sx={{position:'absolute',inset:0,display:'grid',placeItems:'center',background:'var(--awm-cream)',zIndex:1}}>

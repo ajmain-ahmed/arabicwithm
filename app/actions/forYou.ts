@@ -1,4 +1,5 @@
 'use server'
+import {attachSourceWordAlignment} from '@/app/lib/wordAlignment.server'
 import {enrichEligibleMetadata} from '@/app/lib/localisation/metadata.server'
 
 import { getAuthenticatedUserId, guardAdmin } from '@/app/actions/auth'
@@ -79,7 +80,7 @@ async function loadForYouClips(seed: string, excluded: number[], recent: string[
   }
   if(!rejected||!progress)break
  }
- return clips.slice(0,limit).map(clip=>({...clip,video:{...clip.video,source_language:'ar' as const}}))
+ return Promise.all(clips.slice(0,limit).map(async clip=>({...clip,segments:await attachSourceWordAlignment('transcript',clip.video.id,clip.segments),video:{...clip.video,source_language:'ar' as const}})))
 }
 
 /** Every batch reads the transactionally maintained live candidate index. */
@@ -117,7 +118,7 @@ export async function fetchForYouTranscript(id:string):Promise<ForYouSegment[]> 
   if(typeof next!=='number'||!Number.isSafeInteger(next)||next<=after){diagnostic('invalid_full_position',{transcript_id:id});break}
   after=next
  }
- return segments
+ return attachSourceWordAlignment('transcript',id,segments)
 }
 
 

@@ -1,4 +1,5 @@
 'use server'
+import {attachSourceWordAlignment} from '@/app/lib/wordAlignment.server'
 import {enrichEligibleMetadata} from '@/app/lib/localisation/metadata.server'
 
 import {recoverRead} from '@/app/lib/readRecovery'
@@ -281,7 +282,7 @@ async function loadTranscript(id:string,after=-1,seconds?:number,mode:Transcript
    const raw=source.raw_transcript;rawContent=raw&&typeof raw==='object'&&!Array.isArray(raw)&&Array.isArray(raw.content)?raw.content:[]
   }
   const [localisedVideo]=await enrichEligibleMetadata('transcript',[video])
-  return {video:{...localisedVideo,source_language:language},segments:(segments??[]).map(segment=>{
+  return {video:{...localisedVideo,source_language:language},segments:await attachSourceWordAlignment('transcript',id,(segments??[]).map(segment=>{
    const source=rawContent[segment.position] as {translation?:string;english?:string}|undefined
    const canonicalTranslation=segment.canonical_paragraph&&typeof segment.canonical_paragraph==='object'&&!Array.isArray(segment.canonical_paragraph)&&typeof segment.canonical_paragraph.translation==='string'?segment.canonical_paragraph.translation:null
    return {
@@ -291,7 +292,7 @@ async function loadTranscript(id:string,after=-1,seconds?:number,mode:Transcript
     tokens:forYouTokens(segment.canonical_paragraph,language==='en'?source:segment),
     translation:language==='en'?canonicalTranslation??source?.translation??source?.english??null:segment.english_text,
    }
-  })}
+  }),language)}
 }
 export async function importAdminManualTranscriptResult(input: Parameters<typeof importAdminManualTranscript>[0]): Promise<{ok:true;id:string;enrichment:ManualEnrichmentStatus}|{ok:false;error:string}> {
   try { return {ok:true,...await importManualSource(input)} }

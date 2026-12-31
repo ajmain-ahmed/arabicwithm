@@ -378,9 +378,10 @@ const backend = https.createServer({ key: readFileSync(privateKey), cert: readFi
       const segments=[{id:800+i*10,position:0,start_seconds:375,end_seconds:390,original_text:'Earlier sentence',english_text:'Earlier sentence',tokens:[{arabic:'سَابِقٌ',english:'earlier'}]},
       {id:801+i*10,position:1,start_seconds:495,end_seconds:505,original_text:'Opening sentence',english_text:'Opening sentence',tokens:[{arabic:'كِتَابٌ',english:'book',start_seconds:495,end_seconds:500},{arabic:'جَدِيدٌ',english:'new',start_seconds:500,end_seconds:505}]},
       {id:802+i*10,position:2,start_seconds:505,end_seconds:522,original_text:'Later sentence',english_text:'Later sentence',tokens:[{arabic:'قَلَمٌ',english:'pen'}]}]
+      if(process.env.AWM_TEST_WORD_ALIGNMENT==='1')segments[2].original_text='Later sentence with speech'
       tables.youtube_transcripts=tables.youtube_transcripts.filter(row=>row.id!==id)
       tables.transcript_segments=tables.transcript_segments.filter(row=>row.transcript_id!==id)
-      tables.youtube_transcripts.push({id,status:'ready',explore_published:true,source_origin:'website_admin_transcript',raw_transcript:{content:segments.map(segment=>({tokens:segment.tokens}))}})
+      tables.youtube_transcripts.push({id,status:'ready',explore_published:true,source_origin:'website_admin_transcript',raw_transcript:{content:segments.map(segment=>({tokens:segment.tokens,...(process.env.AWM_TEST_WORD_ALIGNMENT==='1'?{text:segment.tokens.map(token=>token.arabic).join(' ')}:{})}))}})
       tables.transcript_segments.push(...segments.map(segment=>({...segment,transcript_id:id})))
     }
     return json(res,{})
@@ -460,6 +461,15 @@ const backend = https.createServer({ key: readFileSync(privateKey), cert: readFi
       return json(res,tables.book_release_reminders.some(row=>row.book_id===book.id&&row.user_id===userId&&!row.fulfilled_at))
     }
     let rpc = url.pathname.split('/').at(-1)
+    // Synthetic clock contract only: these are supplied test timestamps,
+    // never an audio-alignment algorithm or production timing estimates.
+    if(rpc==='word_alignment_read'&&process.env.AWM_TEST_WORD_ALIGNMENT==='1'){
+      if(req.headers.authorization!=='Bearer fixture-service-key')return json(res,{message:'Forbidden'},403)
+      const secondWord=tables.episodes.find(row=>row.id===body.p_id)?.transcript?.[0]?.tokens?.[1]?.arabic??'كتاب'
+      return json(res,body.p_kind==='episode'?
+        [{text:'هذا',start:.2,end:.5,segment_position:0},{text:secondWord,start:.8,end:1.1,segment_position:0}]:
+        [{text:'سَابِقٌ',start:375.2,end:375.5,segment_position:0},{text:'كِتَابٌ',start:495.2,end:495.5,segment_position:1},{text:'جَدِيدٌ',start:495.8,end:496.1,segment_position:1},{text:'قَلَمٌ',start:505.2,end:505.5,segment_position:2}])
+    }
     if (rpc === 'complete_word_search') {
       if (req.headers.authorization !== 'Bearer fixture-service-key') return json(res, { message: 'Forbidden' }, 403)
       const key = `${body.p_user_id}:${body.p_completion_id}`

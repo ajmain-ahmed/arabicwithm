@@ -266,7 +266,7 @@ export default function useYouTubePlayer(
               reportTime()
               // The API has no seek event. State changes plus polling while
               // paused keep native timeline seeks tied to actual player time.
-              intervalRef.current = setInterval(reportTime, options.requireTimeUpdates ? 100 : 200)
+              intervalRef.current = setInterval(reportTime, options.requireTimeUpdates ? 50 : 200)
             },
             onStateChange: (event: { data: number }) => {
               if (cancelled) return
@@ -280,7 +280,7 @@ export default function useYouTubePlayer(
                 setIsPlaying(true)
                 setAutoplayBlocked(false)
                 if (!intervalRef.current)
-                  intervalRef.current = setInterval(reportTime, options.requireTimeUpdates ? 100 : 200)
+                  intervalRef.current = setInterval(reportTime, options.requireTimeUpdates ? 50 : 200)
               } else {
                 setIsPlaying(false)
                 if (event.data === window.YT.PlayerState.ENDED) {

@@ -1,4 +1,6 @@
 'use client'
+import WordHighlight from '@/app/components/WordHighlight'
+import {alignedBounds} from '@/app/lib/wordSynchronization'
 import LocalisedContent from '@/app/components/LocalisedContent'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
@@ -170,6 +172,7 @@ function useVocabOpenTracker(isOpen: boolean) {
    ArabicLineText — Desktop tooltip / Mobile bottom-sheet
 ───────────────────────────────────────────── */
 function ArabicLineText({
+  time,
   text,
   words,
   wordMap,
@@ -179,6 +182,7 @@ function ArabicLineText({
   onDrawerOpenChange,
   onWordActivate,
 }: {
+  time: number
   text: string
   words?: CartoonWordEntry[]
   wordMap: Record<string, CartoonWordEntry>
@@ -461,7 +465,7 @@ function ArabicLineText({
                     e.currentTarget.style.background = 'transparent'
                   }}
                 >
-                  {wordText}
+                  <WordHighlight text={wordText} timings={entry.word_timings} time={time}/>
                 </span>
               )
             }
@@ -489,7 +493,7 @@ function ArabicLineText({
                   transition: 'background 0.15s',
                 }}
               >
-                {wordText}
+                <WordHighlight text={wordText} timings={entry.word_timings} time={time}/>
               </span>
             )
           })}
@@ -514,6 +518,7 @@ function ArabicLineText({
    memoization each change re-renders every block and every word span.
 ───────────────────────────────────────────── */
 interface ScriptBlockViewProps {
+  time:number
   block: ScriptBlock
   index: number
   isActive: boolean
@@ -533,6 +538,7 @@ interface ScriptBlockViewProps {
 }
 
 const ScriptBlockView = React.memo(function ScriptBlockView({
+  time,
   block,
   index,
   isActive,
@@ -572,6 +578,7 @@ const ScriptBlockView = React.memo(function ScriptBlockView({
         {/* Arabic */}
         <Typography component="div" className="arabic-line" sx={{ fontFamily: textFontFamily, fontSize: `calc(1.35rem * ${textScale})`, mb: 1.5 }}>
           <ArabicLineText
+            time={time}
             textScale={textScale}
             text={showDiacritics ? block.arabicDiacritic : block.arabicPlain}
             words={block.words}
@@ -843,7 +850,7 @@ export default function EpisodePage({
     let lo = 0, hi = blocks.length - 1, idx = -1
     while (lo <= hi) {
       const mid = (lo + hi) >> 1
-      const ts = blocks[mid].timestamp
+      const ts = alignedBounds(blocks[mid].words)?.start ?? blocks[mid].timestamp
       if (ts != null && ts <= time) {
         idx = mid
         lo = mid + 1
@@ -854,7 +861,9 @@ export default function EpisodePage({
     return idx >= 0 ? idx : null
   }, [episode.scriptBlocks])
 
+  const [localWordTime,setLocalWordTime]=useState(NaN)
   const handleTimeUpdate = useCallback((time: number) => {
+    setLocalWordTime(time)
     setLocalActiveIndex(findActiveIndex(time))
   }, [findActiveIndex])
 
@@ -879,7 +888,7 @@ export default function EpisodePage({
     isYouTubeSource ? selectedSource.id : undefined,
     handleTimeUpdate,
     initialStart,
-    { reloadKey: isMobile ? 'mobile' : 'desktop' }
+    { requireTimeUpdates:true, reloadKey: isMobile ? 'mobile' : 'desktop' }
   )
 
   /* Keyboard shortcuts (desktop): space toggles playback, arrow keys jump
@@ -1279,6 +1288,7 @@ export default function EpisodePage({
                   ) : (
                     episode.scriptBlocks.map((block, i) => (
                       <ScriptBlockView
+                        time={activeIndex===i&&localVideoPlaying?localWordTime:NaN}
                         key={i}
                         block={block}
                         index={i}

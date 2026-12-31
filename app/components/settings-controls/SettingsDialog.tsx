@@ -1,4 +1,5 @@
 'use client'
+import WordHighlightSetting from '@/app/components/settings-controls/WordHighlightSetting'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -55,6 +56,7 @@ export default function SettingsDialog({
       </DialogTitle>
       <DialogContent sx={{ px: 2.5, pt: 1.5, pb: 2 }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          <WordHighlightSetting />
           <ToggleRow label={awmT("Show Diacritics")} description="Display vowel marks on Arabic words" enabled={showDiacritics} onToggle={onToggleDiacritics} activeColor="#b8860b" />
           <ToggleRow
             label={awmT("Jump video to tapped word")}
