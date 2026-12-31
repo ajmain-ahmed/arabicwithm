@@ -120,9 +120,10 @@ to one to five videos; completed matching media/text revisions are reused.
 
 ## Validation evidence
 
-- Full unit/migration suite: 1,817 tests passed, eight existing skips; five
-  final server-overlay tests also pass, including cross-source segment reuse.
-- TypeScript and complete source lint passed after the final implementation.
+- Final full unit/migration suite: 1,818 tests passed, eight existing skips,
+  including five server-overlay tests covering cross-source segment reuse.
+- TypeScript, complete source lint and the Cloudflare vinext production build
+  passed on the pushed implementation.
 - Sixteen browser cases passed across installed Chrome, Edge, Firefox and
   Playwright WebKit at 390px and 1440px. These exercise supplied test timestamps,
   exact word changes, silence gaps, pause/buffering, seeks, rate changes,
