@@ -18,7 +18,7 @@ for(const width of [375,1440])test(`Arabic-only For You, saved locale and histor
  }
  await expect(page.locator('[data-mobile-language-toggle]')).toHaveCount(0)
  await expect(page.getByRole('group',{name:'Source video language'})).toHaveCount(0)
- const nav=page.getByRole('button',{name:translateMessage('ar',width<900?'For You selected — switch to Explore':'Explore feed'),exact:true}).filter({visible:true})
+ const nav=page.locator('[data-view-toggle]').filter({visible:true})
  await nav.click();await expect(page).not.toHaveURL(/view=foryou/)
  await page.goBack();await expect(source.locator('iframe')).toBeVisible()
  await page.goForward();await expect(page).not.toHaveURL(/view=foryou/)
