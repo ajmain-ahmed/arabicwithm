@@ -287,3 +287,6 @@ html[dir='rtl'] body {
 }
 html[dir='rtl'] .MuiButton-root { letter-spacing: normal; }
 [data-for-you-source] { direction: ltr; }
+/* Paint only: synchronized speech highlighting must never move Arabic text. */
+.awm-spoken-word { transition: background-color 80ms linear; }
+@media (prefers-reduced-motion: reduce) { .awm-spoken-word { transition: none; } }

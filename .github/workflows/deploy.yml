@@ -92,6 +92,9 @@ jobs:
       - name: Verify Watch cleanup and app promotion placement
         run: npx playwright test --config=playwright.app-relocation.config.ts --project=chromium-ci
 
+      - name: Verify shared word clock and preference in WebKit
+        run: npx playwright test --config=playwright.word-sync.config.ts --project=webkit
+
       - name: Save localisation screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -102,6 +105,7 @@ jobs:
             artifacts/mobile-compact/after
             artifacts/learn-demand
             artifacts/presentation
+            test-results/word-sync-watch-*.png
           if-no-files-found: ignore
           retention-days: 14
 

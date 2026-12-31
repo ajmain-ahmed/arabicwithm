@@ -1,3 +1,4 @@
+import {readWordIntervals,type WordInterval} from '@/app/lib/wordSynchronization'
 import { readGrammaticalCase, type GrammaticalCase } from '@/app/lib/bookTokenGrammar'
 // app/lib/cartoons.ts — shared types and transcript helpers for cartoon episodes.
 
@@ -252,6 +253,7 @@ export function canonicalizeCartoonCategory(value?: string | null): string | nul
 
 /* ── New inline word entry (parsed from markdown tables) ── */
 export interface CartoonWordEntry {
+  word_timings?:WordInterval[]
   grammatical_case?: GrammaticalCase | null
   arabic: string        // diacritized form from markdown
   plain: string         // stripped diacritics
@@ -292,6 +294,7 @@ export interface GrammarPoint {
 
 /* ── New block-based transcript format stored in Supabase ── */
 export interface NewTranscriptToken {
+  word_timings?:WordInterval[]
   grammatical_case?: GrammaticalCase | null
   cefr?: string
   CEFR?: string
@@ -503,6 +506,7 @@ export function normalizeNewTranscript(
 
       const wordEntry: CartoonWordEntry = {
         arabic: diacritic,
+        word_timings:readWordIntervals(token.word_timings,diacritic),
         plain,
         transliteration: token.transliteration,
         english: token.english ?? '',

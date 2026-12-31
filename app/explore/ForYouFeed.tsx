@@ -1,4 +1,6 @@
 'use client'
+import WordHighlightSetting from '@/app/components/settings-controls/WordHighlightSetting'
+import WordHighlight from '@/app/components/WordHighlight'
 import {cleanExploreGroups} from '@/app/lib/exploreGroupFilters'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
@@ -50,8 +52,8 @@ const DEFAULT_SETTINGS: TranscriptSettings = { tashkeel: true, meanings: true, s
 
 export function ForYouWords({ tokens, settings = DEFAULT_SETTINGS, time }: { tokens: ForYouToken[]; settings?: TranscriptSettings; time?:number }) {
   return <Box dir="rtl" sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2, py: 1 }}>
-    {tokens.map((token, index) => <Box component="span" key={index} data-active-token={time !== undefined && token.start_seconds !== undefined && token.end_seconds !== undefined && token.start_seconds <= time && time < token.end_seconds ? 'true' : undefined} sx={{ minWidth:0,maxWidth:'100%',overflowWrap:'anywhere',borderRadius: 1, '&[data-active-token="true"]': { bgcolor: 'color-mix(in srgb, var(--awm-gold) 25%, transparent)' }, display: 'inline-flex', flexDirection: 'column', alignItems: 'center' }}>
-      <Typography component="span" lang="ar" sx={{ color: 'inherit', fontFamily: 'var(--font-serif)', fontSize: { xs: `${1.8 * TEXT_SCALES[safeTextSize(settings.arabicSize)]}rem`, md: `${2.2 * TEXT_SCALES[safeTextSize(settings.arabicSize)]}rem` } }}>{displayArabic(token.arabic, settings.tashkeel)}</Typography>
+    {tokens.map((token, index) => <Box component="span" key={index} sx={{ minWidth:0,maxWidth:'100%',overflowWrap:'anywhere',borderRadius: 1,  display: 'inline-flex', flexDirection: 'column', alignItems: 'center' }}>
+      <Typography component="span" lang="ar" sx={{ color: 'inherit', fontFamily: 'var(--font-serif)', fontSize: { xs: `${1.8 * TEXT_SCALES[safeTextSize(settings.arabicSize)]}rem`, md: `${2.2 * TEXT_SCALES[safeTextSize(settings.arabicSize)]}rem` } }}><WordHighlight text={displayArabic(token.arabic,settings.tashkeel)} timings={token.word_timings} time={time??NaN}/></Typography>
       {settings.meanings && token.english && <Typography component="span" lang="en" dir="ltr" sx={{ color: 'inherit', opacity: .75, fontSize: `${.9 * TEXT_SCALES[safeTextSize(settings.englishSize)]}rem`, textAlign: 'center', overflowWrap: 'anywhere' }}>{token.english}</Typography>}
     </Box>)}
   </Box>
@@ -152,8 +154,8 @@ export function ClipPlayer({ clip, language = 'ar', desktopLanguageControl, mobi
     <MobileForYouPanel language={language} onTranscriptInteraction={transcriptAudio} activeOnly={full||followingSeek} activeSegment={active} modeControl={mobileModeControl} clip={visibleClip} segments={segments} time={time} settings={settings} navigation={navigation} settingsButton={mobileToolbar} switcher={mobileViewControl??mobileSwitcher} filterControl={filterControl} muted={isMuted} onSound={() => { const actualMuted = getSoundMuted?.() ?? isMuted; setExploreSoundPreference(actualMuted); if(actualMuted) playWithSound(); else mute() }} ready={isReady} playing={isPlaying} onPlay={() => { if (!full && (time < clip.clip_start_ms / 1000 || time >= clip.clip_end_ms / 1000)) seekTo(clip.clip_start_ms / 1000); else playVideo() }} onPause={pauseVideo} onSeek={seekToOnly} rates={getPlaybackRates?.() ?? [1]} rate={playbackRate ?? 1} onRate={setPlaybackRate} />
     <Box data-desktop-clip-transcript data-feed-transcript sx={{display:{xs:'none',md:'block'},color:'#f5ede0',mt:2,minHeight:navigation?0:124,flex:navigation?1:undefined,overflowY:navigation?'auto':'visible',overscrollBehavior:'contain'}}>
       {(active ? [active] : []).map(line=><Box key={line.id} data-clip-line={line.id} data-active-segment={active?.id===line.id} sx={{p:1.5,mb:1,borderRadius:2,bgcolor:'rgba(212,168,67,.14)'}}>
-        {language==='en'?<EnglishForYouSegment explore line={line} settings={settings} time={time}/>:<>
-        {line.tokens.length?<ForYouWords tokens={line.tokens} settings={settings} time={time}/>:<Typography lang="ar" dir="rtl" sx={{color:'inherit',textAlign:'center',fontFamily:'var(--font-serif)',fontSize:`${2.2 * TEXT_SCALES[safeTextSize(settings.arabicSize)]}rem`}}>{displayArabic(line.original_text,settings.tashkeel)}</Typography>}
+        {language==='en'?<EnglishForYouSegment explore line={line} settings={settings} time={isPlaying?time:NaN}/>:<>
+        {line.tokens.length?<ForYouWords tokens={line.tokens} settings={settings} time={isPlaying?time:NaN}/>:<Typography lang="ar" dir="rtl" sx={{color:'inherit',textAlign:'center',fontFamily:'var(--font-serif)',fontSize:`${2.2 * TEXT_SCALES[safeTextSize(settings.arabicSize)]}rem`}}>{displayArabic(line.original_text,settings.tashkeel)}</Typography>}
         {settings.sentence&&line.english_text&&<Typography lang="en" sx={{color:'inherit',textAlign:'center',fontSize:`${TEXT_SCALES[safeTextSize(settings.englishSize)]}rem`}}>{line.english_text}</Typography>}
         </>}
 
@@ -367,6 +369,7 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
     <Box sx={{ maxWidth: 2400, mx: 'auto', height: {xs:'100%',md:previewSegments?'auto':'100%'}, px: { xs: 0, sm: 0, md: 3 } }}>
       <Popover open={Boolean(settingsAnchor)} anchorEl={settingsAnchor} onClose={()=>setSettingsAnchor(null)} anchorOrigin={{vertical:'bottom',horizontal:'right'}} transformOrigin={{vertical:'top',horizontal:'right'}} slotProps={{paper:{sx:{p:2,width:'max-content',maxWidth:'calc(100vw - 32px)',borderRadius:'12px'}}}}>
         <Typography component="h2" sx={{fontWeight:600,mb:1}}><UiText>{"Settings"}</UiText></Typography>
+        <WordHighlightSetting />
         <TextSizeControl label={awmT("Arabic text size")} value={safeTextSize(settings.arabicSize)} onChange={value=>resizeText('arabicSize',value)}/>
         <TextSizeControl label={awmT("English text size")} value={safeTextSize(settings.englishSize)} onChange={value=>resizeText('englishSize',value)}/>
         <Box sx={{display:'flex',flexDirection:'column'}}>

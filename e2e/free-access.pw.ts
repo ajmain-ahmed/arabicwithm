@@ -8,8 +8,8 @@ test('CEFR colours stay readable in light and dark themes',async({page,request})
   await page.setViewportSize({width,height:1000})
   await page.addInitScript(mode=>localStorage.setItem('awm-color-mode',mode),mode)
   await page.goto('/')
-  await expect(page.locator('[data-cefr-level="A1"]:visible').first()).toHaveCSS('background-color','rgb(34, 197, 94)')
-  await expect(page.locator('[data-cefr-level="A1"]:visible').first()).toHaveCSS('color','rgb(0, 0, 0)')
+  await expect(page.locator('[data-cefr-level="A1"]:visible').first()).toHaveCSS('background-color','rgb(200, 230, 201)')
+  await expect(page.locator('[data-cefr-level="A1"]:visible').first()).toHaveCSS('color','rgb(49, 91, 59)')
   await expect(page.locator('[data-home-membership]')).toHaveCount(0)
  }
 })
@@ -27,7 +27,7 @@ for(const role of ['guest','free','plus','admin'] as FixtureRole[])for(const wid
   await expect(page.locator('[data-home-membership]')).toHaveCount(0)
   const badges=await page.locator('[data-cefr-level]:visible').evaluateAll(nodes=>nodes.map(node=>({level:node.getAttribute('data-cefr-level'),background:getComputedStyle(node).backgroundColor,color:getComputedStyle(node).color})))
   expect(badges.length).toBeGreaterThan(0)
-  for(const badge of badges){const level=parseCefrLevel(badge.level);if(!level)continue;const palette=CEFR_PALETTE[level];const rgb=palette.background.slice(1).match(/../g)!.map(x=>parseInt(x,16));expect(badge.background).toBe(`rgb(${rgb.join(', ')})`);expect(badge.color).toBe(level==='A0'?'rgb(255, 255, 255)':'rgb(0, 0, 0)')}
+  for(const badge of badges){const level=parseCefrLevel(badge.level);if(!level)continue;const palette=CEFR_PALETTE[level];const rgb=palette.background.slice(1).match(/../g)!.map(x=>parseInt(x,16));const foreground=palette.foreground==='#fff'?[255,255,255]:palette.foreground.slice(1).match(/../g)!.map(x=>parseInt(x,16));expect(badge.background).toBe(`rgb(${rgb.join(', ')})`);expect(badge.color).toBe(`rgb(${foreground.join(', ')})`)}
   expect(await page.locator('body').innerText()).not.toMatch(/AWM\+|AWM Plus|ArabicWithM Plus/)
   await page.goto('/explore?view=foryou')
   await expect(page.locator('[data-for-you-source] iframe')).toBeVisible()

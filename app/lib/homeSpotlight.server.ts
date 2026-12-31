@@ -1,4 +1,5 @@
 import 'server-only'
+import {attachSourceWordAlignment} from './wordAlignment.server'
 import {spokenForYouClip} from './forYouSpeech'
 import {randomUUID} from 'node:crypto'
 import {serviceClient} from '@/app/lib/supabase'
@@ -24,7 +25,7 @@ export async function loadHomeSpotlight(excludedTranscript?:string):Promise<ForY
   if(!clip)continue
   if(clip.video.id===excludedTranscript)continue
   console.info('[home-spotlight]',{category:'selected',youtube_id:clip.video.youtube_id,duration_seconds:(clip.clip_end_ms-clip.clip_start_ms)/1000,elapsed_ms:Math.round(performance.now()-started),...(forYouRecord(data)&&forYouRecord(data.diagnostics)?data.diagnostics:{})})
-  return clip
+  return {...clip,segments:await attachSourceWordAlignment('transcript',clip.video.id,clip.segments)}
  }
  console.warn('[home-spotlight]',{category:'no_eligible_speech_window',elapsed_ms:Math.round(performance.now()-started)})
  return null

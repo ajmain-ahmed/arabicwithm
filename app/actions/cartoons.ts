@@ -1,6 +1,7 @@
 "use server"
 
 import { unstable_cache } from "next/cache"
+import {attachSourceWordAlignment} from '@/app/lib/wordAlignment.server'
 import {enrichEligibleMetadata} from '@/app/lib/localisation/metadata.server'
 import { assertPublicRead } from '@/app/lib/publicRead'
 import { createHash } from "node:crypto"
@@ -375,19 +376,20 @@ export const fetchEpisodeForPublic = unstable_cache(
       return item
     })
 
+    const timed=await attachSourceWordAlignment('episode',String(data.id),scriptBlocks.map((block,position)=>({position,tokens:block.words})))
     return {
       ...(await enrichEligibleMetadata('episode',[meta]))[0],
       id: String(data.id),
       show: String(show.slug),
       show_id: String(show.id),
-      scriptBlocks,
+      scriptBlocks:scriptBlocks.map((block,index)=>({...block,words:timed[index].tokens})),
       vocabList: enrichedVocabList,
       grammarPoints: grammarPoints.map(enrichGrammarPoint),
       transcriptFormat: isNew ? 'new' : 'legacy',
     }
   },
-  ["cartoons", "episode"],
-  { revalidate: publicRevalidate, tags: ["cartoons-public"] }
+  ["cartoons", "episode", "word-sync-v1", process.env.WORD_ALIGNMENT_ENABLED==='true'?'aligned':'segment'],
+  { revalidate: process.env.WORD_ALIGNMENT_ENABLED==='true'?60:publicRevalidate, tags: ["cartoons-public"] }
 )
 
 /* ── Explore feed: metadata-only catalogue used to plan batches. The
@@ -467,7 +469,7 @@ export const fetchExploreEpisodeByIdPublic = unstable_cache(
          serialize once in the RSC payload. ── */
     const wordPool = new Map<string, CartoonWordEntry>()
     const internWord = (word: CartoonWordEntry): CartoonWordEntry => {
-      const key = word.plain || word.arabic
+      const key = JSON.stringify(word)
       const existing = wordPool.get(key)
       if (existing) return existing
       wordPool.set(key, word)
@@ -489,21 +491,22 @@ export const fetchExploreEpisodeByIdPublic = unstable_cache(
           }))
         : []
 
+    const timed=await attachSourceWordAlignment('episode',String(row.id),normalizedBlocks.map((block,position)=>({position,tokens:block.words})))
     return {
       ...meta,
       showSlug,
       showTitle: String(show.title),
-      transcriptLines: normalizedBlocks.map((block) => ({
+      transcriptLines: normalizedBlocks.map((block,index) => ({
         timestamp: block.timestamp,
         arabic: block.arabicDiacritic,
         arabicPlain: block.arabicPlain,
         translation: block.english || block.title,
-        words: block.words.map(internWord),
+        words: timed[index].tokens.map(internWord),
       })),
     }
   },
-  ["cartoons", "explore", "episode", "storage-covers-v3-direct"],
-  { revalidate: publicRevalidate, tags: ["cartoons-public"] }
+  ["cartoons", "explore", "episode", "storage-covers-v3-direct", "word-sync-v1", process.env.WORD_ALIGNMENT_ENABLED==='true'?'aligned':'segment'],
+  { revalidate: process.env.WORD_ALIGNMENT_ENABLED==='true'?60:publicRevalidate, tags: ["cartoons-public"] }
 )
 
 /** Batch variant for the explore feed: two queries for many episodes, and no

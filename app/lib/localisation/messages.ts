@@ -6,6 +6,7 @@ import {videoImportMessages} from './videoImportMessages'
 // English message IDs keep authored source labels readable. Namespaces can be
 // introduced per feature without changing the locale/persistence contract.
 export const arabicMessages:Record<string,string>={
+ 'Word-by-word highlighting':'????? ??????? ????? ?????',
  'Reading Shelf':'رفّ القراءة',
  'Loading Reading Shelf':'جارٍ تحميل رفّ القراءة',
  'Reading Shelf could not be loaded.':'تعذّر تحميل رفّ القراءة.',

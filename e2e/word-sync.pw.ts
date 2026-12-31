@@ -1,0 +1,56 @@
+import {test,expect,type Page} from '@playwright/test'
+import {installYouTubeFixture} from './helpers/youtube'
+
+async function clock(page:Page,time:number,state=1){
+ await page.evaluate(({time,state})=>{(window as unknown as {__ytTime:(time:number,state:number)=>void}).__ytTime(time,state)},{time,state})
+}
+// Mechanical synchronization checks. Actual acoustic accuracy needs source audio.
+for(const width of [390,1440])test(`shared word clock, gaps, seeks and preference ${width}`,async({page,request})=>{
+ await installYouTubeFixture(page);await page.setViewportSize({width,height:1000})
+ await page.goto('/cartoons/test-show/clip-0')
+ await expect(page.locator('iframe')).toBeVisible()
+ const spoken=page.locator('[data-spoken-word="true"]')
+ await clock(page,.3);await expect(spoken).toHaveText('هذا')
+ await clock(page,.65);await expect(spoken).toHaveCount(0)
+ await clock(page,.9);await expect(spoken).toHaveText('كتاب')
+ await clock(page,.9,2);await expect(spoken).toHaveCount(0)
+ await clock(page,.9,3);await expect(spoken).toHaveCount(0)
+ await page.evaluate(()=>{const player=(window as unknown as {__ytPlayers:{setPlaybackRate:(rate:number)=>void}[]}).__ytPlayers.at(-1)!;player.setPlaybackRate(2)})
+ await clock(page,.3);await expect(spoken).toHaveText('هذا')
+ await page.screenshot({path:`test-results/word-sync-watch-${test.info().project.name}-${width}.png`})
+
+ await request.post('https://localhost:4347/fixture/for-you-playback')
+ await page.goto('/explore?view=foryou')
+ await expect(page.locator('[data-for-you-source] iframe')).toBeVisible()
+ await clock(page,495.3);await expect(spoken.filter({visible:true})).toHaveText('كِتَابٌ')
+ await clock(page,495.65);await expect(spoken.filter({visible:true})).toHaveCount(0)
+ await clock(page,495.9);await expect(spoken.filter({visible:true})).toHaveText('جَدِيدٌ')
+ const playersBeforeFull=await page.evaluate(()=>(window as unknown as {__ytPlayers:unknown[]}).__ytPlayers.length)
+ if(width<900)await page.getByRole('button',{name:'More',exact:true}).click()
+ await page.getByRole('button',{name:'Full',exact:true}).filter({visible:true}).click()
+ if(width<900)await page.keyboard.press('Escape')
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as {__ytPlayers:unknown[]}).__ytPlayers.length)).toBeGreaterThan(playersBeforeFull)
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as {__ytPlayers:{playing:boolean}[]}).__ytPlayers.at(-1)?.playing)).toBe(true)
+ await clock(page,495.3);await expect(spoken.filter({visible:true})).toHaveText('كِتَابٌ')
+ await clock(page,495.65);await expect(spoken.filter({visible:true})).toHaveCount(0)
+ await clock(page,495.9);await expect(spoken.filter({visible:true})).toHaveText('جَدِيدٌ')
+ if(width<900)await page.getByRole('button',{name:'More',exact:true}).click()
+ await page.getByRole('button',{name:'Settings',exact:true}).filter({visible:true}).click()
+ const setting=page.getByRole('switch',{name:'Word-by-word highlighting'})
+ await expect(setting).toBeChecked();await setting.uncheck()
+ await expect(spoken).toHaveCount(0)
+ await page.keyboard.press('Escape')
+ await page.goto('/cartoons/test-show/clip-0');await expect(page.locator('iframe')).toBeVisible()
+ await clock(page,.3);await expect(spoken).toHaveCount(0)
+ expect(await page.evaluate(()=>localStorage.getItem('awm-word-highlighting'))).toBe('false')
+})
+
+for(const width of [390,1440])test(`standard Explore uses the shared word clock ${width}`,async({page})=>{
+ await installYouTubeFixture(page);await page.setViewportSize({width,height:1000})
+ await page.goto('/explore?view=explore');await expect(page.locator('iframe').filter({visible:true})).toBeVisible()
+ const subtitle=page.locator('[data-explore-interactive-subtitle]').filter({visible:true})
+ await clock(page,.3);await expect(subtitle.locator('[data-spoken-word="true"]')).toHaveText('هذا')
+ await clock(page,.65);await expect(subtitle.locator('[data-spoken-word="true"]')).toHaveCount(0)
+ await clock(page,.9);await expect(subtitle.locator('[data-spoken-word="true"]')).toHaveCount(1)
+ await clock(page,.9,3);await expect(subtitle.locator('[data-spoken-word="true"]')).toHaveCount(0)
+})

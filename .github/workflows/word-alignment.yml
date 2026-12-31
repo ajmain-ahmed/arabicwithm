@@ -1,0 +1,39 @@
+name: Align transcript words
+on:
+  workflow_dispatch:
+    inputs:
+      batch_limit:
+        type: choice
+        options: ['1', '2', '5']
+        default: '1'
+  schedule:
+    - cron: '*/15 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: transcript-word-alignment
+  cancel-in-progress: false
+jobs:
+  align:
+    # Explicitly disabled until migration approval, authorised audio access,
+    # provider credentials and a calibrated acoustic quality gate are ready.
+    if: vars.WORD_ALIGNMENT_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/align-transcripts.mts --run --limit="$JOB_LIMIT"
+        env:
+          JOB_LIMIT: ${{ inputs.batch_limit || '1' }}
+          WORD_ALIGNMENT_ENABLED: 'true'
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          WORD_ALIGNMENT_API_KEY: ${{ secrets.WORD_ALIGNMENT_API_KEY }}
+          WORD_ALIGNMENT_AUDIO_RESOLVER_URL: ${{ secrets.WORD_ALIGNMENT_AUDIO_RESOLVER_URL }}
+          WORD_ALIGNMENT_AUDIO_TOKEN: ${{ secrets.WORD_ALIGNMENT_AUDIO_TOKEN }}
+          WORD_ALIGNMENT_MAX_LOSS: ${{ vars.WORD_ALIGNMENT_MAX_LOSS }}
