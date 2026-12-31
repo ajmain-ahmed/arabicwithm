@@ -2,14 +2,18 @@
 import {UiText,useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Alert, Box, Button, TextField, Typography } from '@mui/material'
 import { useAuth } from '@/app/AuthContext'
 import { appLaunchPreference, setAppLaunchPreference } from '@/app/actions/appLaunch'
 
+const subscribeHydration = () => () => {}
+
 export default function AppLaunchSignup() {
   const { user, loading } = useAuth()
-  return loading ? null : <Signup key={user?.id??'guest'} signedIn={Boolean(user)} accountEmail={user?.email} />
+  // The streamed Homepage may hydrate after its parent resolves authentication.
+  const hydrated = useSyncExternalStore(subscribeHydration, () => true, () => false)
+  return !hydrated || loading ? null : <Signup key={user?.id??'guest'} signedIn={Boolean(user)} accountEmail={user?.email} />
 }
 
 function Signup({ signedIn, accountEmail }: { signedIn: boolean; accountEmail?: string }) {

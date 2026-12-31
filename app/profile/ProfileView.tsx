@@ -23,7 +23,6 @@ import { managePremium, startPremiumCheckout, type PremiumStatus } from '@/app/a
 import { getPremiumStatus, refreshPremiumStatus } from '@/app/lib/premiumStatusCache'
 import { PREMIUM, PREMIUM_BENEFITS } from '@/app/lib/entitlements'
 import { formatMembershipDate } from '@/app/lib/display'
-import AppDownloadSection from '@/app/components/home/AppDownloadSection'
 import ProfileHeader from '@/app/profile/ProfileHeader'
 import ProfilePresetPicker from '@/app/profile/ProfilePresetPicker'
 import {presetRefFromUrl,type ProfilePresetBucket} from '@/app/lib/profilePresets'
@@ -227,7 +226,6 @@ function AccountSection({ profile, onSaved }: { profile: PublicProfile; onSaved:
         </Box>}
       </Box>
 
-      {profile.own && user?.id===profile.id && <Box sx={{mt:4}}><AppDownloadSection fullWidth /></Box>}
       {(profile.own || profile.shareReading) && <ProfileReadingShelf key={profile.id} userId={profile.id} />}
 
       {editing && (

@@ -117,9 +117,9 @@ it('shows a safe picker failure and supports retry without exposing backend erro
  expect(document.querySelector('[aria-label="Select fox"]')).not.toBeNull()
 })
 
-it('shows the app reminder only on the signed-in viewer own profile',async()=>{
+it('omits the relocated app reminder from every profile',async()=>{
  await act(async()=>root.render(<ProfileView profile={profile()}/>))
- expect(host.querySelector('#download-app')?.textContent).toContain('ArabicwithM on the go!')
+ expect(host.querySelector('#download-app')).toBeNull()
  expect(host.querySelector('[data-awm-plus-placement]')).toBeNull()
  await act(async()=>root.render(<ProfileView profile={{...profile(),own:false}}/>))
  expect(host.querySelector('#download-app')).toBeNull()

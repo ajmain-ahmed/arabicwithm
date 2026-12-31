@@ -89,6 +89,9 @@ jobs:
       - name: Verify startup recovery in WebKit and Chromium
         run: npx playwright test --config=playwright.browser-audit.config.ts --project=webkit --project=chromium-ci --grep 'available startup assets'
 
+      - name: Verify Watch cleanup and app promotion placement
+        run: npx playwright test --config=playwright.app-relocation.config.ts --project=chromium-ci
+
       - name: Save localisation screenshots
         if: always()
         uses: actions/upload-artifact@v4

@@ -24,6 +24,7 @@ import NewOnRow, { COMPACT_HOME_CARD_WIDTH, type CatalogueRowItem } from './NewO
 import { useBookMyList } from '@/app/lib/bookMyList'
 import CheckoutReturnNotice from './CheckoutReturnNotice'
 import AwmPromoSection from './AwmPromoSection'
+import AppDownloadSection from './AppDownloadSection'
 import { fetchMyList } from '@/app/actions/myList'
 import { useMyListCache } from '@/store/myListStore'
 import FeaturedCarousel from './FeaturedCarousel'
@@ -260,17 +261,8 @@ export default function HomeDashboard({ books, homepageBooks = books, newShows, 
               <Typography component="h2" sx={{ fontFamily: 'var(--font-heading)', fontSize: { xs: 20, md: 22 }, fontWeight: 600, color: 'var(--awm-bark)', lineHeight: 1.2 }}><UiText>{"Shows"}</UiText></Typography>
               <NewOnRow items={newShowItems} ariaLabel="Shows" compact viewAllHref="/cartoons?view=shows" />
             </>}
-            {bookRowItems.length > 0 && <>
-              <Typography component="h2" sx={{ mt: { xs: 2.5, md: 3.25 }, fontFamily: 'var(--font-heading)', fontSize: { xs: 20, md: 22 }, fontWeight: 600, color: 'var(--awm-bark)', lineHeight: 1.2 }}><UiText>{"Books"}</UiText></Typography>
-              <DeferredSection placeholder={<DeferredRowPlaceholder />}>
-                <DeferredNewOnRow items={bookRowItems} ariaLabel="Books" compact viewAllHref="/books" />
-              </DeferredSection>
-            </>}
-          </Container>
-
-          <Box sx={{display:'flex',flexDirection:'column'}}>
           {/* Mobile-only Quick Actions. */}
-          <Container maxWidth={false} sx={{ display: { xs: 'block', md: 'none' }, mt: 3 }}>
+          <Box sx={{ display: { xs: 'block', md: 'none' }, mt: 3 }}>
             <Typography component="h2" sx={{ fontFamily: 'var(--font-heading)', fontSize: 20, fontWeight: 600, color: 'var(--awm-bark)' }}><UiText>{"Quick Actions"}</UiText></Typography>
             <Box component="nav" aria-label={awmT("Quick Actions")} data-mobile-home-actions sx={{ display: 'grid', gridTemplateColumns:'repeat(2,minmax(0,1fr))',gridAutoRows:'1fr','& > :last-child:nth-child(odd)':{gridColumn:'1 / -1'},gap:1.5,mt:1.5 }}>
               {[
@@ -280,7 +272,17 @@ export default function HomeDashboard({ books, homepageBooks = books, newShows, 
                 { title: "Watch", href: '/cartoons', Icon: Movie },
               ].map(({ title, href, Icon }) => <Paper key={href} component={Link} prefetch={false} href={href} elevation={0} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minHeight: 76, p: 2, borderRadius: '10px', textDecoration: 'none', color: 'var(--awm-bark)', bgcolor: 'var(--awm-white)', border: '1px solid color-mix(in srgb, var(--awm-gold) 25%, transparent)', '&:focus-visible': { outline: '2px solid var(--awm-gold)', outlineOffset: 2 } }}><Icon sx={{ color: 'var(--awm-gold)' }} /><Typography sx={{ fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: 14 }}><UiText>{title}</UiText></Typography></Paper>)}
             </Box>
+          </Box>
+            {bookRowItems.length > 0 && <>
+              <Typography component="h2" sx={{ mt: { xs: 2.5, md: 3.25 }, fontFamily: 'var(--font-heading)', fontSize: { xs: 20, md: 22 }, fontWeight: 600, color: 'var(--awm-bark)', lineHeight: 1.2 }}><UiText>{"Books"}</UiText></Typography>
+              <DeferredSection placeholder={<DeferredRowPlaceholder />}>
+                <DeferredNewOnRow items={bookRowItems} ariaLabel="Books" compact viewAllHref="/books" />
+              </DeferredSection>
+            </>}
+            <Box sx={{ mt: { xs: 3, md: 4 } }}><AppDownloadSection /></Box>
           </Container>
+
+          <Box sx={{display:'flex',flexDirection:'column'}}>
           {MEMBERSHIP_ENABLED && <Box data-home-membership sx={{order:{xs:1,md:-1}}}>
             {!authLoading && <AwmPromoSection key={user?.id??"guest"} userId={user?.id} placement="home" />}
           </Box>}
