@@ -22,9 +22,9 @@ for(const width of [320,390,1440])for(const locale of ['en','ar'])for(const mode
  const directory=`artifacts/explore-toolbar/${phase}/${info.project.name}/${width}-${locale}-${mode}`;await mkdir(directory,{recursive:true})
  await toolbar.screenshot({path:`${directory}/toolbar.png`})
  await toolbar.getByRole('button',{name:locale==='ar'?'تصفية المحتوى':'Filter content',exact:true}).click()
- const panel=page.locator('.MuiPopover-paper').filter({visible:true});await expect(panel).toBeVisible()
+ const panel=page.locator('[data-explore-filter-panel]').filter({visible:true});await expect(panel).toBeVisible()
  await expect(panel.getByRole('button',{name:locale==='ar'?'تطبيق':'Apply',exact:true})).toBeEnabled()
- await panel.screenshot({path:`${directory}/filters.png`})
+ await panel.getByRole('button',{name:locale==='ar'?'تحديد الكل':'Select all',exact:true}).click();await expect(toolbar.locator('[data-filter-count]')).not.toHaveText('0');await panel.screenshot({path:directory+'/filters-selected.png'});await panel.getByRole('button',{name:locale==='ar'?'إلغاء تحديد الكل':'Unselect all',exact:true}).click();await expect(toolbar.locator('[data-filter-count]')).toHaveText('0');await panel.screenshot({path:`${directory}/filters.png`})
  if(phase==='before')return
  await expect(panel.locator('input[type=checkbox]')).toHaveCount(0)
  await expect(panel.locator('[data-filter-option]')).not.toHaveCount(0)
