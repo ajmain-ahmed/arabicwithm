@@ -17,19 +17,20 @@ for (const width of [390, 1440]) for (const locale of ['en', 'ar']) {
       }).observe(document, { childList: true, subtree: true })
     })
     await page.goto('/learn')
-    await expect(page.locator('[data-practice-launcher]')).toHaveCount(role === 'admin' ? 3 : 2)
+    const directory = `artifacts/presentation/grammar-admin/${info.project.name}-${role}-${width}-${locale}`
+    if(role==='admin'){
+    await expect(page.locator('[data-practice-launcher]')).toHaveCount(3)
     await page.waitForLoadState('networkidle')
     const cards = page.locator('[data-practice-launcher]')
     const positions = await cards.evaluateAll(nodes => nodes.map(node => { const r = node.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width } }))
     if (width === 1440) expect(Math.abs(positions[0].y - positions[1].y)).toBeLessThan(1)
     else expect(Math.abs(positions[0].x - positions[1].x)).toBeLessThan(1)
-    await expect(page.locator('[data-learn-navigation] a')).toHaveCount(role === 'admin' ? 3 : 2)
+    await expect(page.locator('[data-learn-navigation] a')).toHaveCount(3)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     if (role !== 'admin') {
       await expect(page.locator('a[href^="/grammar"], [data-practice-launcher=grammar]')).toHaveCount(0)
       expect(await page.evaluate(() => (window as typeof window & { grammarFlashed?: boolean }).grammarFlashed)).toBe(false)
     }
-    const directory = `artifacts/presentation/grammar-admin/${info.project.name}-${role}-${width}-${locale}`
     await page.locator('[data-learn-page]').screenshot({ path: `${directory}-learn.png` })
     // Every role keeps Word Search; eligible roles retain the actual Memory engine.
     await page.locator('[data-practice-launcher=puzzle]').getByRole('button').first().click()
@@ -42,19 +43,20 @@ for (const width of [390, 1440]) for (const locale of ['en', 'ar']) {
       await page.locator('[data-practice-launcher=grammar]').getByRole('button').first().click()
       await expect(page.locator('[data-grammar-question]')).toBeVisible()
     }
+    }else{await expect(page).toHaveURL('/');await expect(page.locator('[data-learn-page]')).toHaveCount(0);await page.goto('/word-search');await page.getByRole('group').locator('button').first().click();await page.locator('main button').last().click();await expect(page.getByRole('grid')).toBeVisible()}
     const api = await page.request.get('/api/learn/grammar?mode=word_type&seed=admin-check')
     expect(api.status()).toBe(role === 'admin' ? 200 : 403)
     expect(api.headers()['cache-control']).toBe('private, no-store')
     for (const route of ['/grammar?branch=nahw', '/grammar?branch=sarf', '/grammar/context/A1', '/grammar/notes/test']) {
       await page.goto(route).catch(error => {
-        if (role === 'admin' || !/interrupted by another navigation to .*\/learn/.test(String(error))) throw error
+        if (role === 'admin' || !/interrupted by another navigation to .*\/$/.test(String(error))) throw error
       })
       if (role === 'admin') {
         await expect(page).toHaveURL(/\/grammar(?:\?|$)/)
         await expect(page.locator('[data-grammar-surface]')).toBeVisible()
       }
       else {
-        await expect(page).toHaveURL(/\/learn(?:\?.*)?$/)
+        await expect(page).toHaveURL('/')
         await expect(page.locator('[data-grammar-surface]')).toHaveCount(0)
       }
       await page.waitForLoadState('networkidle')

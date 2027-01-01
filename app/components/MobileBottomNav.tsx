@@ -5,18 +5,16 @@ import {UiText} from '@/app/components/WebsiteLocaleProvider'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Box, Button, Fab, Popover, useMediaQuery } from '@mui/material'
-import { Close, ExploreOutlined, Home, MenuBook, Menu, Movie, SchoolOutlined } from '@mui/icons-material'
+import { Close, ExploreOutlined, Home, MenuBook, Menu, Movie } from '@mui/icons-material'
 import { NAV_ROUTES, WATCH_ROUTE } from '@/app/lib/navigation'
-/* The floating bottom nav keeps direct one-tap destinations; the Learn
-   grouping lives in the main navbar dropdown. */
+/* Four primary destinations; administrative tools live in the profile menu. */
 const destinations = [
   { label: 'Home', href: '/', Icon: Home },
   { label: 'Explore', href: NAV_ROUTES.Explore, Icon: ExploreOutlined },
   { label: 'Watch', href: WATCH_ROUTE, Icon: Movie },
   { label: 'Read', href: '/books', Icon: MenuBook },
-  { label: 'Learn', href: '/learn', Icon: SchoolOutlined },
 ]
-const introDestinations = destinations.filter(({label}) => ['Explore', 'Watch', 'Read', 'Learn'].includes(label))
+const introDestinations = destinations.filter(({label}) => ['Explore', 'Watch', 'Read'].includes(label))
 const INTRO_SESSION_KEY = 'awm-mobile-nav-intro-seen'
 const EXPAND_MS = 450
 const HOLD_MS = 5000

@@ -18,7 +18,7 @@ it('introduces exactly four destinations, holds for five seconds after expanding
  await render();await advance(40)
  expect(phase()).toBe('expanded')
  const preview=host.querySelector('nav[aria-label="Navigation introduction"]')!
- expect([...preview.querySelectorAll('button,a')].map(el=>el.textContent)).toEqual(['Explore','Watch','Read','Learn'])
+ expect([...preview.querySelectorAll('button,a')].map(el=>el.textContent)).toEqual(['Explore','Watch','Read'])
  expect(preview.textContent).not.toContain('Home');expect(sessionStorage.getItem('awm-mobile-nav-intro-seen')).toBe('1')
  await advance(5400);expect(phase()).toBe('expanded')
  await advance(50);expect(phase()).toBe('closing')
@@ -28,10 +28,10 @@ it('menu activation during the intro cancels automation and preserves the comple
  await render();await advance(40)
  await act(async()=>host.querySelector<HTMLButtonElement>('[aria-label="Open navigation"]')!.click())
  expect(phase()).toBe('idle')
- expect([...document.querySelectorAll('#mobile-navigation button,#mobile-navigation a')].map(el=>el.textContent)).toEqual(['Home','Explore','Watch','Read','Learn'])
+ expect([...document.querySelectorAll('#mobile-navigation button,#mobile-navigation a')].map(el=>el.textContent)).toEqual(['Home','Explore','Watch','Read'])
  await advance(7000);expect(document.querySelector('#mobile-navigation')).not.toBeNull();expect(host.querySelector('[aria-expanded="true"]')).not.toBeNull()
 })
-it.each([['Explore','/explore?view=foryou'],['Watch','/cartoons'],['Read','/books'],['Learn','/learn']])('intro %s navigates to %s immediately and cancels the preview',async(label,href)=>{
+it.each([['Explore','/explore?view=foryou'],['Watch','/cartoons'],['Read','/books']])('intro %s navigates to %s immediately and cancels the preview',async(label,href)=>{
  await render();await advance(40)
  const button=[...host.querySelectorAll('nav button,nav a')].find(el=>el.textContent===label) as HTMLElement
  if(label==='Watch')button.addEventListener('click',event=>event.preventDefault(),{once:true})

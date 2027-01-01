@@ -6,7 +6,7 @@ import { SITE_URL } from '@/app/lib/seo'
 
 export const revalidate = 3600
 
-const staticRoutes = ['/', '/cartoons', '/books', '/explore', '/learn', '/support', '/privacy', '/terms']
+const staticRoutes = ['/', '/cartoons', '/books', '/explore', '/support', '/privacy', '/terms']
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [books, shows, episodes, transcripts] = await Promise.all([

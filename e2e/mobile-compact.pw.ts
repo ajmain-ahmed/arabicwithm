@@ -1,3 +1,4 @@
+import {fixtureAccount} from './helpers/fixture-account'
 import {test,expect} from '@playwright/test'
 import {mkdir,writeFile,readFile} from 'node:fs/promises'
 import {installYouTubeFixture} from './helpers/youtube'
@@ -17,10 +18,11 @@ for(const width of widths)test(`compact mobile presentation at ${width}`,async({
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message))
  const report:Record<string,unknown>[]=[]
  for(const [name,url] of routes){
+  if(name==='learn')await fixtureAccount(context,'admin')
   await page.goto(url)
   await expect(page.locator('main')).toBeVisible()
   if(name==='home'){await expect(page.locator('[data-featured-hero]').first()).toBeVisible();await expect(page.getByRole('heading',{name:'Latest Episodes',exact:true})).toBeVisible()}
-  if(name==='learn'){await expect(page.locator('[data-practice-launcher]')).toHaveCount(2);await expect(page.getByRole('grid')).toHaveCount(0)}
+  if(name==='learn'){await expect(page.locator('[data-practice-launcher]')).toHaveCount(3);await expect(page.getByRole('grid')).toHaveCount(0)}
   if(name==='foryou')await expect(page.locator('[data-for-you-source] iframe').first()).toBeVisible()
   if(name==='profile')await expect(page.locator('[data-profile-header]').filter({visible:true})).toBeVisible()
   if(name==='memory')await expect(page.getByRole('button',{name:'Start',exact:true})).toBeVisible()

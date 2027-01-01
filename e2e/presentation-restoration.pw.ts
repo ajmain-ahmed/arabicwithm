@@ -1,3 +1,4 @@
+import {fixtureAccount} from './helpers/fixture-account'
 import {test,expect} from '@playwright/test'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {installYouTubeFixture} from './helpers/youtube'
@@ -29,7 +30,7 @@ for(const width of [320,375,390,414,430,1440])test(`restored language menu, comp
  expect((await context.cookies()).some(c=>c.name==='awm-website-locale'&&c.value==='ar')).toBe(true)
  await set('en');await toolbar.screenshot({path:`${directory}/navbar-en.png`})
  let apiCalls=0;page.on('request',r=>{if(r.url().includes('/api/learn/'))apiCalls++})
- await page.goto('/learn');await expect(page.locator('[data-practice-launcher]')).toHaveCount(2)
+ await fixtureAccount(context,'admin');await page.goto('/learn');await expect(page.locator('[data-practice-launcher]')).toHaveCount(3)
  expect(apiCalls).toBe(0);await expect(page.getByRole('grid')).toHaveCount(0)
  await page.locator('[data-practice-launcher=puzzle]').getByRole('button',{name:'Start',exact:true}).click()
  const grid=page.getByRole('grid');await expect(grid).toBeVisible();const text=await grid.textContent()

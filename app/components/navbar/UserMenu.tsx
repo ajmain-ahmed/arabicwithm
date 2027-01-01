@@ -2,7 +2,7 @@
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 
-import { AdminPanelSettings, LogoutSharp, AccountCircleOutlined, RateReviewOutlined } from '@mui/icons-material'
+import { AdminPanelSettings, LogoutSharp, AccountCircleOutlined, RateReviewOutlined, SchoolOutlined } from '@mui/icons-material'
 import { Box, Menu, MenuItem, Typography } from '@mui/material'
 import { User } from '@supabase/supabase-js'
 import Link from 'next/link'
@@ -59,6 +59,7 @@ export default function UserMenu({ anchorEl, onClose, user, displayName, onLogou
                 }}
             />
             {user && <MenuItem component={Link} href={profileRoute(user.id)} prefetch={false} onClick={onClose} sx={navigationItemSx}><AccountCircleOutlined sx={{ fontSize: 18, color: 'var(--awm-gold)' }} /><Typography variant="body2" sx={navigationTextSx}><UiText>{"My Profile"}</UiText></Typography></MenuItem>}
+            {user && isAdmin && <MenuItem component={Link} href="/learn" onClick={onClose} sx={navigationItemSx}><SchoolOutlined sx={{fontSize:18,color:'var(--awm-gold)'}}/><Typography variant="body2" sx={navigationTextSx}><UiText>Learn</UiText></Typography></MenuItem>}
             {user && isReviewer && <MenuItem component={Link} href="/reviewer" onClick={onClose} sx={navigationItemSx}><RateReviewOutlined sx={{fontSize:18,color:'var(--awm-gold)'}} aria-hidden="true" /><Typography variant="body2" sx={navigationTextSx}><UiText>{"Reviewer"}</UiText></Typography></MenuItem>}
             {user && isAdmin && (
                 <MenuItem
