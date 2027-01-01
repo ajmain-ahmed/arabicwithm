@@ -92,10 +92,9 @@ for(const width of [390,1440])test(`continuous independent Learn at ${width}px`,
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  expect(failures).toEqual([])
  if(!process.env.AWM_LEARN_BASE_URL){
-  const id='22222222-2222-4222-8222-222222222222',encode=(v:unknown)=>Buffer.from(JSON.stringify(v)).toString('base64url'),exp=Math.floor(Date.now()/1000)+3600
-  const user={id,aud:'authenticated',role:'authenticated',email:'plus@fixture.example',app_metadata:{provider:'email'},user_metadata:{}}
-  const token=`${encode({alg:'HS256',typ:'JWT'})}.${encode({sub:id,aud:'authenticated',exp,role:'authenticated'})}.fixture-signature`
-  await context.addCookies([{name:'sb-localhost-auth-token',value:`base64-${encode({user,access_token:token,expires_at:exp,expires_in:3600,refresh_token:'fixture-refresh',token_type:'bearer'})}`,domain:'127.0.0.1',path:'/',sameSite:'Lax'}]);await page.reload();await page.locator('[data-practice-launcher=memory]').getByRole('button',{name:'Start',exact:true}).click()
+  // Learn remains Admin-only throughout the session. Standalone activities
+  // retain separate ordinary-user coverage in navigation-learn.pw.ts.
+  await page.reload();await page.locator('[data-practice-launcher=memory]').getByRole('button',{name:'Start',exact:true}).click()
   for(let set=0;set<3;set++){
    for(let card=0;card<20;card++){
     const complete=memory.getByText('Deck complete',{exact:true})

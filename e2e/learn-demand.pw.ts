@@ -1,21 +1,22 @@
 import {fixtureAccount} from './helpers/fixture-account'
 import {test,expect} from '@playwright/test'
-for(const width of [390,1440])test(`on-demand Learn initial workload and independent cards ${width}`,async({page})=>{
+for(const width of [390,1440])test(`on-demand Learn initial workload and independent cards ${width}`,async({page,context})=>{
+ await fixtureAccount(context,'admin')
  const calls:string[]=[];page.on('request',r=>{if(/\/api\/learn\//.test(r.url()))calls.push(r.url())})
  await page.setViewportSize({width,height:844});await page.goto('/learn')
  const cards=page.locator('[data-practice-launcher]')
- await expect(cards).toHaveCount(2);await expect(page.getByRole('grid')).toHaveCount(0)
+ await expect(cards).toHaveCount(3);await expect(page.getByRole('grid')).toHaveCount(0)
  expect(calls).toEqual([])
  await page.screenshot({path:`artifacts/learn-demand/${test.info().project.name}-${width}-initial.png`})
  const puzzle=page.locator('[data-practice-launcher=puzzle]'),grammar=page.locator('[data-practice-launcher=grammar]')
  await puzzle.getByRole('button',{name:'Start',exact:true}).dblclick()
  await expect(puzzle.getByRole('grid')).toBeVisible();expect(calls.filter(c=>c.includes('/puzzle'))).toHaveLength(1)
  const grid=await puzzle.getByRole('grid').textContent()
- await expect(grammar).toHaveCount(0)
+ await expect(grammar).toHaveCount(1)
  await expect(puzzle.getByRole('grid')).toHaveText(grid!)
  await page.screenshot({path:`artifacts/learn-demand/${test.info().project.name}-${width}-expanded.png`})
  for(const href of ['/word-search','/memory'])await expect(page.locator(`[data-learn-navigation] a[href="${href}"]`)).toHaveCount(1)
- await page.reload();await expect(cards).toHaveCount(2);await expect(page.getByRole('grid')).toHaveCount(0)
+ await page.reload();await expect(cards).toHaveCount(3);await expect(page.getByRole('grid')).toHaveCount(0)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  console.log('Initial Learn activity requests: 0; puzzle started once on demand.')
 })

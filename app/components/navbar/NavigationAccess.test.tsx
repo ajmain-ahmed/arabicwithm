@@ -29,7 +29,7 @@ beforeEach(() => {
   mocks.auth.user = { id: 'admin', email: 'admin@example.com' }
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
 })
-it.each([false, true])('links to the Learn hub without listing individual learning tools on mobile=%s', async mobile => {
+it.each([false, true])('keeps public navigation free of Learn and individual learning tools on mobile=%s', async mobile => {
  mocks.mobile = mobile; mocks.auth.user = null; mocks.role = 'user'
  await act(async () => root.render(<Navbar />))
  if (mobile) {
@@ -39,11 +39,9 @@ it.each([false, true])('links to the Learn hub without listing individual learni
     expect(document.querySelector('.mobile-list-btn')).not.toBeNull()
   })
   const items = [...document.querySelectorAll('.mobile-list-btn')]
-  expect(items.map(button => button.textContent)).toContain('Learn')
+  expect(items.map(button => button.textContent)).not.toContain('Learn')
   for (const label of ['Memory','Grammar','Word Search']) expect(items.map(button => button.textContent)).not.toContain(label)
-  await act(async () => (items.find(button => button.textContent === 'Learn') as HTMLElement).click())
-  expect(mocks.push).toHaveBeenCalledWith('/learn')
- } else expect(host.querySelector('nav a[href="/learn"]')).not.toBeNull()
+ } else expect(host.querySelector('nav a[href="/learn"]')).toBeNull()
 })
 it.each(['guest', 'user'])('places the website language control at the bottom left of the %s mobile drawer', async role => {
   mocks.mobile = true; mocks.role = role === 'guest' ? 'user' : role
@@ -86,6 +84,8 @@ it.each(['admin', 'editor', 'user'])('shows the desktop Admin entry only for %s 
   const menu = document.querySelector('[role="menu"]')!
   expect(menu.querySelector('a[href="/profile/admin"]')).not.toBeNull()
   expect(Boolean(menu.querySelector('a[href="/admin/users"]'))).toBe(role === 'admin')
+  expect(Boolean(menu.querySelector('a[href="/learn"]'))).toBe(role === 'admin')
+  if(role==='admin')expect(menu.querySelector('a[href="/profile/admin"]')?.nextElementSibling?.getAttribute('href')).toBe('/learn')
   expect(Boolean(menu.querySelector('a[href="/reviewer"]'))).toBe(role !== 'user')
   const profile=menu.querySelector('a[href="/profile/admin"]')!
   for(const destination of ['/reviewer','/admin/users']){
@@ -103,17 +103,17 @@ it.each(['admin', 'editor', 'user'])('offers the correct mobile destinations for
   expect(Boolean(admin)).toBe(role === 'admin')
   expect(buttons.some(button => button.textContent === 'Reviewer')).toBe(role !== 'user')
   expect(buttons.some(button => button.textContent === 'My Profile')).toBe(true)
-  expect(buttons.some(button => button.textContent === 'Learn')).toBe(true)
+  expect(buttons.some(button => button.textContent === 'Learn')).toBe(role === 'admin')
   if (admin) {
     await act(async () => (admin as HTMLElement).click())
     expect(mocks.push).toHaveBeenCalledWith('/admin/users')
   }
 })
 
-const expectedPrimary = ['Home', 'Explore', 'Watch', 'Read', 'Learn']
-const expectedPrimaryHrefs = ['/', '/explore?view=foryou', '/cartoons', '/books', '/learn']
-const expectedFloating = ['Home', 'Explore', 'Watch', 'Read', 'Learn']
-it.each(['guest', 'user', 'admin', 'premium'])('keeps exactly five primary destinations for %s on Home and Word Search', async role => {
+const expectedPrimary = ['Home', 'Explore', 'Watch', 'Read']
+const expectedPrimaryHrefs = ['/', '/explore?view=foryou', '/cartoons', '/books']
+const expectedFloating = ['Home', 'Explore', 'Watch', 'Read']
+it.each(['guest', 'user', 'admin', 'premium'])('keeps exactly four primary destinations for %s on Home and Word Search', async role => {
   mocks.role = role
   mocks.auth.user = role === 'guest' ? null : { id: role, email: `${role}@example.com` }
   for (const pathname of ['/', '/word-search']) {
@@ -129,12 +129,12 @@ it.each(['guest', 'user', 'admin', 'premium'])('keeps exactly five primary desti
     await act(async () => root.render(<Navbar />))
     await act(async () => (host.querySelector('[aria-label="Open menu"]') as HTMLElement).click())
     const labels = [...document.querySelectorAll('.mobile-list-btn')].map(button => button.textContent)
-    for (const label of ['Home', 'Explore', 'Watch', 'Read', 'Learn']) expect(labels).toContain(label)
+    for (const label of ['Home', 'Explore', 'Watch', 'Read']) expect(labels).toContain(label)
     await act(async () => root.render(<div />))
   }
 })
 
-it('keeps floating mobile navigation at five destinations with none active on Word Search', async () => {
+it('keeps floating mobile navigation at four destinations with none active on Word Search', async () => {
   mocks.mobile = true
   mocks.pathname = '/word-search'
   await act(async () => root.render(<MobileBottomNav />))
@@ -156,7 +156,7 @@ it.each([false, true])('preserves authorised Home management navigation on mobil
 
 it('routes normal mobile entries and opens dialogs for Contact Us and Support Us',async()=>{
  mocks.mobile=true;mocks.role='user';mocks.pathname='/books'
- const entries=[['My Profile','/profile/admin'],['Home','/'],['Explore','/explore?view=foryou'],['Watch','/cartoons'],['Read','/books'],['Learn','/learn']]
+ const entries=[['My Profile','/profile/admin'],['Home','/'],['Explore','/explore?view=foryou'],['Watch','/cartoons'],['Read','/books']]
  await act(async()=>root.render(<Navbar/>))
  for(const [label,href] of entries){
   await act(async()=> (host.querySelector('[aria-label="Open menu"]') as HTMLElement).click())
@@ -180,14 +180,14 @@ it('routes normal mobile entries and opens dialogs for Contact Us and Support Us
 })
 
 
-it.each(['user', 'premium'])('groups the normal %s mobile menu with dividers after Profile and Learn', async role => {
+it.each(['user', 'premium'])('groups the normal %s mobile menu with dividers after Profile and Read', async role => {
   mocks.mobile = true; mocks.role = role
   await act(async () => root.render(<Navbar />))
   await act(async () => (host.querySelector('[aria-label="Open menu"]') as HTMLElement).click())
-  expect([...document.querySelectorAll('.mobile-list-btn')].map(node => node.textContent)).toEqual(['My Profile','Home','Explore','Watch','Read','Learn','Contact Us','Support Us','Settings','Sign Out'])
+  expect([...document.querySelectorAll('.mobile-list-btn')].map(node => node.textContent)).toEqual(['My Profile','Home','Explore','Watch','Read','Contact Us','Support Us','Settings','Sign Out'])
   const dividers = [...document.querySelectorAll('[data-nav-divider]')]
-  expect(dividers.map(node => node.getAttribute('data-nav-divider'))).toEqual(['My Profile','Learn','Support Us'])
-  expect(dividers.map(node => node.previousElementSibling?.textContent)).toEqual(['My Profile','Learn','Support Us'])
+  expect(dividers.map(node => node.getAttribute('data-nav-divider'))).toEqual(['My Profile','Read','Support Us'])
+  expect(dividers.map(node => node.previousElementSibling?.textContent)).toEqual(['My Profile','Read','Support Us'])
 })
 
 it.each(['admin','editor'])('groups existing %s tools after browsing without changing destinations',async role=>{
@@ -196,11 +196,11 @@ it.each(['admin','editor'])('groups existing %s tools after browsing without cha
  await act(async()=>(host.querySelector('[aria-label="Open menu"]') as HTMLElement).click())
  const management=[...(role==='admin'?['Admin','Featured']:[]),'Reviewer','Memory',...(role==='admin'?['Grammar']:[]),'Word Search','Import Video']
  expect([...document.querySelectorAll('.mobile-list-btn')].map(node=>node.textContent)).toEqual([
-  'My Profile','Home','Explore','Watch','Read','Learn',...management,'Contact Us','Support Us','Settings','Sign Out',
+  'My Profile',...(role==='admin'?['Learn']:[]),'Home','Explore','Watch','Read',...management,'Contact Us','Support Us','Settings','Sign Out',
  ])
  const dividers=[...document.querySelectorAll('[data-nav-divider]')]
- expect(dividers.map(node=>node.getAttribute('data-nav-divider'))).toEqual(['My Profile','Learn','Import Video','Support Us'])
- expect(dividers.map(node=>node.previousElementSibling?.textContent)).toEqual(['My Profile','Learn','Import Video','Support Us'])
+ expect(dividers.map(node=>node.getAttribute('data-nav-divider'))).toEqual([role==='admin'?'Learn':'My Profile','Read','Import Video','Support Us'])
+ expect(dividers.map(node=>node.previousElementSibling?.textContent)).toEqual([role==='admin'?'Learn':'My Profile','Read','Import Video','Support Us'])
  const reviewer=[...document.querySelectorAll('.mobile-list-btn')].find(node=>node.textContent==='Reviewer') as HTMLElement
  await act(async()=>reviewer.click());expect(mocks.push).toHaveBeenCalledWith('/reviewer')
 })

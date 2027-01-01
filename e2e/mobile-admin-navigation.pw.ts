@@ -12,17 +12,17 @@ for(const width of [320,390])for(const role of ['user','premium','editor','admin
  const drawer=page.getByRole('dialog',{name:'Site navigation',exact:true})
  await expect(drawer).toBeVisible()
  const privileged=role==='admin'||role==='editor'
- const management=privileged?[...(role==='admin'?['Admin','Featured']:[]),'Reviewer','Memory','Grammar','Word Search']:[]
- await expect(drawer.locator('.mobile-list-btn')).toHaveText(['My Profile','Home','Explore','Watch','Read','Learn',...management,'Give Feedback','Support Us','Settings','Sign Out'])
+ const management=privileged?[...(role==='admin'?['Admin','Featured']:[]),'Reviewer','Memory',...(role==='admin'?['Grammar']:[]),'Word Search','Import Video']:[]
+ await expect(drawer.locator('.mobile-list-btn')).toHaveText(['My Profile',...(role==='admin'?['Learn']:[]),'Home','Explore','Watch','Read',...management,'Contact Us','Support Us','Settings','Sign Out'])
  const separators=drawer.locator('[data-nav-divider]')
- expect(await separators.evaluateAll(nodes=>nodes.map(node=>node.previousElementSibling?.textContent))).toEqual(['My Profile','Learn',...(privileged?['Word Search']:[]),'Support Us'])
+ expect(await separators.evaluateAll(nodes=>nodes.map(node=>node.previousElementSibling?.textContent))).toEqual([role==='admin'?'Learn':'My Profile','Read',...(privileged?['Import Video']:[]),'Support Us'])
  for(const line of await separators.all()){
   await expect(line).toBeVisible()
   expect(await line.evaluate(el=>parseFloat(getComputedStyle(el).borderBottomWidth))).toBeLessThanOrEqual(1)
  }
  await drawer.getByRole('button',{name:'Sign Out',exact:true}).scrollIntoViewIfNeeded()
  await expect(drawer.getByRole('button',{name:'Sign Out',exact:true})).toBeInViewport()
- await drawer.getByRole('button',{name:privileged?'Reviewer':'Learn',exact:true}).click()
- await expect(page).toHaveURL(privileged?'/reviewer':'/learn')
+ await drawer.getByRole('button',{name:privileged?'Reviewer':'Explore',exact:true}).click()
+ await expect(page).toHaveURL(privileged?'/reviewer':'/explore?view=foryou')
  await expect(drawer).not.toBeVisible()
 })

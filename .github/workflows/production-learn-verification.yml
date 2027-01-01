@@ -1,4 +1,4 @@
-name: Verify production Learn browsers
+name: Verify production navigation and public activities
 on:
   push:
     branches: [main]
@@ -31,10 +31,10 @@ jobs:
         run: |
           npx playwright install --with-deps chromium firefox webkit
           npx playwright install chrome msedge
-      - name: Verify public production continuous practice in four browsers
-        run: npx playwright test --config=playwright.learn.config.ts --project=chrome --project=webkit --project=firefox --project=edge --grep 'continuous independent Learn'
+      - name: Verify public navigation, denied Learn access and standalone Word Search
+        run: node scripts/verify-navigation-production.mjs
         env:
-          AWM_LEARN_BASE_URL: https://www.arabicwithm.com
+          AWM_NAV_ENGINES: chrome,webkit,firefox,edge
       - name: Capture current-deployment resource outcomes
         if: always()
         run: node scripts/diagnose-learn-worker.mjs
@@ -42,8 +42,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
-          name: production-learn-browser-evidence
-          path: test-results/
+          name: production-navigation-browser-evidence
+          path: artifacts/navigation-learn/production/
           if-no-files-found: ignore

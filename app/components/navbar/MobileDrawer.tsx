@@ -156,7 +156,8 @@ export default function MobileDrawer({
 
                 {[
                     ...(isLoggedIn && user ? [{ label: "My Profile", icon: <Person sx={{ fontSize: 18 }} />, onClick: () => pushAndClose(profileRoute(user!.id)) }] : []),
-                    ...(["Home", "Explore", "Watch", "Read", "Learn"] as const).map(label => {
+                    ...(isLoggedIn && isAdmin ? [{ label: "Learn", icon: <SchoolOutlined sx={{ fontSize: 18 }} />, onClick: () => pushAndClose("/learn") }] : []),
+                    ...(["Home", "Explore", "Watch", "Read"] as const).map(label => {
                         const Icon = primaryIcons[label]
                         return { label, icon: <Icon sx={{ fontSize: 18 }} />, onClick: () => pushAndClose(NAV_ROUTES[label]) }
                     }),
@@ -182,7 +183,7 @@ export default function MobileDrawer({
                             />
                         </ListItemButton>
                     </ListItem>
-                    {isLoggedIn && (item.label === "My Profile" || item.label === "Learn" || item.label === managementEnd) && <Divider component="li" role="separator" data-nav-divider={item.label} sx={{ mx: 3, my: 1, borderColor: 'color-mix(in srgb, var(--awm-gold) 30%, transparent)' }} />}
+                    {isLoggedIn && ((item.label === "My Profile" && !isAdmin) || item.label === "Learn" || item.label === "Read" || item.label === managementEnd) && <Divider component="li" role="separator" data-nav-divider={item.label} sx={{ mx: 3, my: 1, borderColor: 'color-mix(in srgb, var(--awm-gold) 30%, transparent)' }} />}
                     </Fragment>
                 ))}
                 {isLoggedIn && user && (

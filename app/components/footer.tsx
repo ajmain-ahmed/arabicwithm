@@ -1,7 +1,5 @@
 'use client'
 import { MEMBERSHIP_ENABLED } from '@/supabase/functions/_shared/membership'
-import {useGrammarAvailability} from '@/app/lib/useGrammarAvailability'
-import {isGrammarDestination} from '@/app/lib/grammarAvailability'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 
 import React from 'react'
@@ -25,13 +23,6 @@ const FOOTER_SECTIONS = () => [
       { label: 'Explore',  href: NAV_ROUTES.Explore,  onClick: undefined },
       { label: 'Watch',    href: WATCH_ROUTE, onClick: undefined },
       { label: 'Read',     href: '/books',    onClick: undefined },
-    ],
-  },
-  {
-    title: 'Learn',
-    links: [
-      { label: 'Memory',      href: '/memory',      onClick: undefined },
-      { label: 'Grammar',     href: '/grammar',     onClick: undefined },
       { label: 'Word Search', href: '/word-search', onClick: undefined },
     ],
   },
@@ -148,8 +139,7 @@ export default function Footer({ homeMobileSpacing=false }: { homeMobileSpacing?
   const membership = usePremiumStatus(user?.id)
   const activeMember = MEMBERSHIP_ENABLED && Boolean(membership?.premium || membership?.admin)
   const router   = useRouter()
-  const grammarAvailable=useGrammarAvailability()
-  const sections = FOOTER_SECTIONS().map(section=>({...section,links:section.links.filter(link=>grammarAvailable||!isGrammarDestination(link.href))}))
+  const sections = FOOTER_SECTIONS()
   return (
     <Box component="footer" data-home-footer={homeMobileSpacing||undefined} className="awm-site-footer" sx={{ display: 'block', pb: { xs: `calc(${homeMobileSpacing?72:76}px + env(safe-area-inset-bottom, 0px))`, md: 0 }, bgcolor: 'var(--awm-white)', borderTop: '1px solid color-mix(in srgb, var(--awm-gold) 18%, transparent)' }}>
       <ClientStyles id="awm-footer-styles" css={FOOTER_CSS} />
@@ -228,8 +218,8 @@ export default function Footer({ homeMobileSpacing=false }: { homeMobileSpacing?
 
           {/* link columns */}
           {sections.map(section => (
-            <Grid key={section.title} size={{ xs: 4, md: 2 }}>
-              <Typography sx={{
+            <Grid key={section.title} size={{ xs: 6, md: 3.5 }}>
+              <Typography data-footer-category={section.title} sx={{
                 fontFamily: 'var(--font-sans), sans-serif',
                 fontSize: '0.68rem', fontWeight: 600,
                 letterSpacing: '0.16em', textTransform: 'uppercase',
@@ -238,8 +228,8 @@ export default function Footer({ homeMobileSpacing=false }: { homeMobileSpacing?
                 <UiText>{section.title}</UiText>
               </Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.4 }}>
-                {section.links.map(link => link.href === WATCH_ROUTE ? (
-                  <a key={link.label} className="awm-footer-link" href={WATCH_ROUTE} style={{ textDecoration: 'none' }}><UiText>{link.label}</UiText></a>
+                {section.links.map(link => link.href === WATCH_ROUTE || link.href === '/word-search' ? (
+                  <a key={link.label} className="awm-footer-link" href={link.href!} style={{ textDecoration: 'none' }}><UiText>{link.label}</UiText></a>
                 ) : (
                   <button
                     key={link.label}
