@@ -21,7 +21,7 @@ for(const width of [390,1440])for(const locale of ['en','ar'])test(`Watch and ap
  await app.screenshot({path:`artifacts/app-relocation/local/${info.project.name}-${width}-${locale}-app.png`})
  await fixtureAccount(context,'free');await page.goto('/profile')
  await expect(page.locator('html')).toHaveAttribute('data-awm-hydrated','true')
- await expect(page.locator('[data-profile-page]')).toBeVisible()
+ await expect(page.locator('[data-profile-page]').filter({visible:true})).toBeVisible()
  await expect(page.locator('#download-app')).toHaveCount(0)
  await page.screenshot({path:`artifacts/app-relocation/local/${info.project.name}-${width}-${locale}-profile.png`,fullPage:true})
  expect(errors.filter(error=>/hydration|server rendered|client.*match/i.test(error))).toEqual([])
