@@ -55,3 +55,7 @@ backups/
 # Generated audits, browser evidence, and validation captures
 /artifacts/
 /docs/validation/
+
+# Local Python alignment caches
+__pycache__/
+*.pyc

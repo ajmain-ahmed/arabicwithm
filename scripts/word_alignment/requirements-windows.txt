@@ -1,0 +1,12 @@
+# Install the CUDA wheels first, from the official PyTorch cu128 index.
+whisperx==3.8.6
+torch==2.8.0+cu128
+torchaudio==2.8.0+cu128
+torchvision==0.23.0
+transformers==4.57.6
+huggingface-hub==0.36.2
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+nltk==3.10.4
+imageio-ffmpeg==0.6.0

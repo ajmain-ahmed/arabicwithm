@@ -352,6 +352,7 @@ export interface Database {
     }
     Views: Record<string, never>
     Functions: {
+      word_alignment_read: {Args:{p_kind:string;p_id:string};Returns:Json}
       set_book_release_reminder: { Args: { p_book_id: string; p_subscribe: boolean }; Returns: boolean }
       website_for_you_usage: { Args: {p_user_id:string;p_lease?:string|null;p_total_ms?:number;p_active?:boolean}; Returns: Json }
 
