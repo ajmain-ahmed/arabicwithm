@@ -6,6 +6,8 @@ import {videoImportMessages} from './videoImportMessages'
 // English message IDs keep authored source labels readable. Namespaces can be
 // introduced per feature without changing the locale/persistence contract.
 export const arabicMessages:Record<string,string>={
+ 'Expand settings':'توسيع الإعدادات','Restore compact size':'استعادة الحجم المدمج','Resize settings':'تغيير حجم الإعدادات','Drag or use arrow keys to resize':'اسحب أو استخدم مفاتيح الأسهم لتغيير الحجم','Reset defaults':'استعادة الإعدادات الافتراضية',
+ 'Inline word meanings':'معاني الكلمات','English sentence':'الترجمة الإنجليزية',
  'Select all':'تحديد الكل','Unselect all':'إلغاء تحديد الكل','Active filters':'عوامل التصفية النشطة',
  'Reading Shelf':'رفّ القراءة',
  'Loading Reading Shelf':'جارٍ تحميل رفّ القراءة',

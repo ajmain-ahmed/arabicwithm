@@ -8,7 +8,8 @@ import {toolbarControlSx,toolbarRowSx} from './toolbarStyles'
 import EnglishForYouSegment from './EnglishForYouSegment'
 import { displayArabic } from '@/app/lib/displayArabic'
 import { segmentAtTime, type ForYouClip, type ForYouSegment } from '@/app/lib/forYou'
-import { safeTextSize, TEXT_SCALES } from '@/app/components/settings-controls/TextSizeControl'
+import {TEXT_SCALES} from '@/app/components/settings-controls/TextSizeControl'
+import {safeVideoTextSize as safeTextSize} from '@/app/lib/videoTextPreferences'
 
 interface Settings { tashkeel: boolean; meanings: boolean; sentence: boolean; arabicSize?: number; englishSize?: number }
 interface Props {

@@ -10,7 +10,8 @@ import type {VocabEntry} from '@/app/components/vocab-tooltip'
 import {Alert,Box,Typography} from '@mui/material'
 import {englishSourceNeedsReview} from '@/app/lib/transcriptSourceLanguage'
 import type {ForYouToken} from '@/app/lib/forYou'
-import {safeTextSize,TEXT_SCALES} from '@/app/components/settings-controls/TextSizeControl'
+import {TEXT_SCALES} from '@/app/components/settings-controls/TextSizeControl'
+import {safeVideoTextSize as safeTextSize} from '@/app/lib/videoTextPreferences'
 interface Settings {meanings:boolean;sentence:boolean;arabicSize?:number;englishSize?:number}
 /** Keep each stored English expression and its Arabic equivalent together. */
 export default function EnglishSourceSegment({line,settings,time,mobile=false,active=true,explore=false}:{line:{tokens:ForYouToken[];translation?:string|null};settings:Settings;time:number;mobile?:boolean;active?:boolean;explore?:boolean}){
