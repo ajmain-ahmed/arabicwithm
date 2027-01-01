@@ -136,7 +136,7 @@ it('advances once on the short boundary, swaps the transcript, and Previous retu
 
 it('ignores the short boundary in Full mode and keeps the same sequence through settings',async()=>{
  await mounted(async host=>{
-  const full=host.querySelector<HTMLButtonElement>('[value="full"]')!
+  const full=host.querySelector<HTMLButtonElement>('[data-playback-mode="short"]')!
   await act(async()=>full.click())
   await act(async()=>{mocks.time!(2);mocks.end!()})
   expect(source(host)).toBe(clip(1).video.youtube_id)

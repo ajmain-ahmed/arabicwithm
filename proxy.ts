@@ -4,6 +4,15 @@ import { boundedFetch, withDataDeadline } from '@/app/lib/boundedFetch'
 
 /** Refresh auth cookies before Server Components inspect the session. */
 export async function proxy(request: NextRequest) {
+  // vinext deliberately drops query parameters on external config redirects.
+  // Our canonical host is the same website: retain its complete view/filter URL.
+  const canonical = new URL(request.url)
+  if (canonical.hostname === 'arabicwithm.com') {
+    canonical.hostname = 'www.arabicwithm.com'
+    canonical.protocol = 'https:'
+    canonical.port = ''
+    return NextResponse.redirect(canonical, 308)
+  }
   let response = NextResponse.next({ request })
   // Public startup must reach the browser even when an existing session's
   // refresh/verification stalls. The browser restores it independently, and

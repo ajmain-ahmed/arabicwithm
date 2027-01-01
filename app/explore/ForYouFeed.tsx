@@ -9,8 +9,8 @@ import EnglishForYouSegment from './EnglishForYouSegment'
 import { boundedRead } from '@/app/lib/readRecovery'
 
 import { useEffect, useRef, useState, useCallback, useSyncExternalStore, type ReactNode } from 'react'
-import { Alert, Box, Button, CircularProgress, IconButton, Skeleton, Typography, Popover, FormControlLabel, Switch, Tooltip, useMediaQuery } from '@mui/material'
-import { KeyboardArrowDown, KeyboardArrowUp, SettingsOutlined, VolumeOff, VolumeUp } from '@mui/icons-material'
+import { Alert, Box, Button, CircularProgress, IconButton, Skeleton, Typography, Popover, FormControlLabel, Switch, useMediaQuery } from '@mui/material'
+import { FilterList, KeyboardArrowDown, KeyboardArrowUp, SettingsOutlined, VolumeOff, VolumeUp } from '@mui/icons-material'
 import { fetchForYouClips, fetchForYouTranscript } from '@/app/actions/forYou'
 import { displayArabic } from '@/app/lib/displayArabic'
 import { segmentAtTime } from '@/app/lib/forYou'
@@ -24,6 +24,7 @@ import TextSizeControl, { safeTextSize, TEXT_SCALES } from '@/app/components/set
 import {useForYouAdvance,useForYouMeter} from './ForYouMeterContext'
 import MobileClipNavigator from './MobileClipNavigator'
 import ShortFullSwitch from './ShortFullSwitch'
+import {toolbarControlSx,toolbarRowSx} from './toolbarStyles'
 import DesktopPlayerResize from './DesktopPlayerResize'
 import MobileForYouPanel from './MobileForYouPanel'
 import ForYouGroupFilter from './ForYouGroupFilter'
@@ -135,19 +136,23 @@ export function ClipPlayer({ clip, language = 'ar', desktopLanguageControl, mobi
           timeline exposed; the middle surface supports navigation and play/pause. */}
       {navigation&&<Box data-feed-gesture-surface role="button" tabIndex={0} aria-label={awmT(isPlaying?'Pause video':'Play video')} onClick={()=>isPlaying?pauseVideo():playVideo()} onKeyDown={event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();if(isPlaying)pauseVideo();else playVideo()}}} sx={{position:'absolute',inset:'56px 0 38%',zIndex:1,touchAction:'pinch-zoom',cursor:'pointer','&:focus-visible':{outline:'2px solid var(--awm-gold)',outlineOffset:-2}}}/>}
 
+      {navigation&&<Box sx={{display:{xs:'block',md:'none'},position:'absolute',inset:0,pointerEvents:'none',zIndex:2}}>
+        <IconButton data-feed-nav aria-label={awmT('Previous video')} disabled={navigation.previousDisabled} onClick={navigation.previous} sx={{position:'absolute',top:'50%',left:8,transform:'translateY(-50%)',pointerEvents:'auto',width:44,height:44,color:'#fff',bgcolor:'rgba(0,0,0,.36)'}}><KeyboardArrowUp/></IconButton>
+        <IconButton data-feed-nav aria-label={awmT('Next video')} disabled={navigation.nextDisabled} onClick={navigation.next} sx={{position:'absolute',top:'50%',right:8,transform:'translateY(-50%)',pointerEvents:'auto',width:44,height:44,color:'#fff',bgcolor:'rgba(0,0,0,.36)'}}><KeyboardArrowDown/></IconButton>
+      </Box>}
       {leftControls}
       {rightControls}
     </Box>
     {isPhone&&autoplayBlocked&&soundEnabled&&<Typography role="status" sx={{color:"inherit",px:2,py:1,fontSize:13}}><UiText>{"Tap the video to play with sound."}</UiText></Typography>}
     {ended && <Box sx={{display:{xs:'none',md:'flex'},justifyContent:'center',mt:1}}><Button onClick={()=>{setEnded(false);seekTo(clip.clip_start_ms/1000)}} sx={{color:{md:'var(--awm-gold-light)'}}}><UiText>{"Replay clip"}</UiText></Button></Box>}
-    <Box data-desktop-for-you-toolbar sx={{display:{xs:'none',md:'flex'},alignItems:'center',justifyContent:'space-between',gap:1.25,flexWrap:'wrap',py:2,color:'#fff','& .MuiIconButton-root':{color:'#fff',width:44,height:44},'& .MuiButton-root':{color:'#fff'}}}>
-      {navigation&&<IconButton aria-label={awmT("Previous video")} disabled={navigation.previousDisabled} onClick={navigation.previous}><KeyboardArrowUp/></IconButton>}
-      {mobileSwitcher}{desktopLanguageControl}
-      <IconButton aria-label={isMuted?awmT("Unmute clip"):awmT("Mute clip")} disabled={!isReady} onClick={sound}>{isMuted?<VolumeOff/>:<VolumeUp/>}</IconButton>
-      <Button aria-label={awmT("Playback speed")} disabled={!isReady||rates.length<2} onClick={()=>setPlaybackRate(nextRate)} sx={{minWidth:44,height:44,textTransform:'none'}}>{rate}{'\u00d7'}</Button>
-      {filterControl}{mobileToolbar}{modeControl}
-      {!isPhone&&<DesktopPlayerResize playerRef={playerSizeRef} onResize={setPlayerWidth}/>}
-      {navigation&&<IconButton aria-label={awmT("Next video")} disabled={navigation.nextDisabled} onClick={navigation.next}><KeyboardArrowDown/></IconButton>}
+    <Box sx={{display:{xs:'none',md:'flex'},justifyContent:'center',alignItems:'center',position:'relative',minHeight:52}}>
+      <Box sx={{position:'absolute',left:0,display:'flex',gap:.5}}>{desktopLanguageControl}{navigation&&<><IconButton aria-label={awmT('Previous video')} disabled={navigation.previousDisabled} onClick={navigation.previous} sx={{color:'#fff'}}><KeyboardArrowUp/></IconButton><IconButton aria-label={awmT('Next video')} disabled={navigation.nextDisabled} onClick={navigation.next} sx={{color:'#fff'}}><KeyboardArrowDown/></IconButton></>}</Box>
+      <Box data-desktop-for-you-toolbar role="toolbar" aria-label={awmT('For You playback')} sx={{...toolbarRowSx,borderRadius:'16px'}}>
+        {mobileSwitcher}{modeControl}{filterControl}
+        <Button aria-label={awmT('Playback speed')} disabled={!isReady||rates.length<2} onClick={()=>setPlaybackRate(nextRate)} sx={{...toolbarControlSx,width:44,fontVariantNumeric:'tabular-nums'}}>{rate}{'\u00d7'}</Button>
+        {mobileToolbar}
+      </Box>
+      <Box sx={{position:'absolute',right:0,display:'flex',alignItems:'center'}}><IconButton aria-label={isMuted?awmT('Unmute clip'):awmT('Mute clip')} disabled={!isReady} onClick={sound} sx={{color:'#fff'}}>{isMuted?<VolumeOff/>:<VolumeUp/>}</IconButton>{!isPhone&&<DesktopPlayerResize playerRef={playerSizeRef} onResize={setPlayerWidth}/>}</Box>
     </Box>
     <MobileForYouPanel language={language} onTranscriptInteraction={transcriptAudio} activeOnly={full||followingSeek} activeSegment={active} modeControl={mobileModeControl} clip={visibleClip} segments={segments} time={time} settings={settings} navigation={navigation} settingsButton={mobileToolbar} switcher={mobileViewControl??mobileSwitcher} filterControl={filterControl} muted={isMuted} onSound={() => { const actualMuted = getSoundMuted?.() ?? isMuted; setExploreSoundPreference(actualMuted); if(actualMuted) playWithSound(); else mute() }} ready={isReady} playing={isPlaying} onPlay={() => { if (!full && (time < clip.clip_start_ms / 1000 || time >= clip.clip_end_ms / 1000)) seekTo(clip.clip_start_ms / 1000); else playVideo() }} onPause={pauseVideo} onSeek={seekToOnly} rates={getPlaybackRates?.() ?? [1]} rate={playbackRate ?? 1} onRate={setPlaybackRate} />
     <Box data-desktop-clip-transcript data-feed-transcript sx={{display:{xs:'none',md:'block'},color:'#f5ede0',mt:2,minHeight:navigation?0:124,flex:navigation?1:undefined,overflowY:navigation?'auto':'visible',overscrollBehavior:'contain'}}>
@@ -358,8 +363,8 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
     setClips(remaining);setIndex(Math.max(0,Math.min(before,remaining.length-1)))
     if(!remaining.length)void loadMore()
   }
-  const settingsButton=<Box sx={{display:'flex',flexDirection:{xs:'row',md:'column'},gap:{xs:1,md:0},alignItems:'center'}}><Tooltip title={awmT("Settings")}><IconButton aria-label={awmT("Settings")} aria-expanded={!!settingsAnchor} onClick={event=>setSettingsAnchor(event.currentTarget)} sx={{width:{xs:44,md:50},height:{xs:44,md:50},color:'#fff',bgcolor:settingsAnchor?{xs:'var(--awm-forest)',md:'rgba(184,134,11,.24)'}:{xs:'var(--awm-forest)',md:'rgba(255,255,255,.14)'},border:settingsAnchor?'1px solid var(--awm-gold)':'1px solid transparent','&:hover':{color:'#fff',bgcolor:{xs:'var(--awm-forest)',md:'rgba(184,134,11,.3)'}},'&:active':{color:'#fff'},'&.Mui-disabled':{color:'rgba(255,255,255,.5)'},'&:focus-visible':{outline:'2px solid var(--awm-gold)',outlineOffset:2}}}><SettingsOutlined/></IconButton></Tooltip><Typography sx={{fontSize:{xs:13,md:11},color:{xs:'var(--awm-bark)',md:'#fff'},mt:{xs:0,md:.5}}}><UiText>{"Settings"}</UiText></Typography></Box>
-  const mobileSettingsButton = <IconButton aria-label={awmT("Settings")} aria-expanded={!!settingsAnchor} onClick={event => setSettingsAnchor(event.currentTarget)} sx={{ width: 40, height: 40, color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,.1)' }, '&:focus-visible': { outline: '2px solid var(--awm-gold-light)', outlineOffset: 2 } }}><SettingsOutlined /></IconButton>
+  const settingsButton=<IconButton data-player-settings aria-label={awmT('Settings')} aria-expanded={!!settingsAnchor} onClick={event=>setSettingsAnchor(event.currentTarget)} sx={toolbarControlSx}><SettingsOutlined/></IconButton>
+  const mobileSettingsButton=settingsButton
   const desktopRail=<Box sx={{display:{xs:'none',md:'flex'},flexDirection:'column',alignItems:'center',gap:1}}>{languageControl}{desktopControls?.(settingsButton)??<>{railSwitcher}{settingsButton}</>}{modeControl()}</Box>
   const initialLoading = clips.length === 0 && busy
 
@@ -387,7 +392,7 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
             ? <Box sx={{ minWidth: 0, width: { xs: '100%', md: 'min(100%, 1800px)' }, mx: { md: 'auto' }, height: {xs:'100%',md:previewSegments?'auto':'100%'}, position: 'relative', left:0 }}>
                 <MobileClipNavigator clipKey={`${clips[index].video.id}:${clips[index].clip_start_ms}`} movement={movement} disabled={!!previewSegments} canPrevious={index>0} canNext={index<clips.length-1||hasMore} busy={busy && index >= clips.length - 1} step={step}><ClipPlayer
                   key={`${index}:${clips[index].video.id}:${clips[index].clip_start_ms}`}
-                  onComplete={previewSegments?undefined:()=>step(1)} full={full} suppliedSegments={previewSegments} modeControl={modeControl()} mobileModeControl={<Box data-mobile-mode sx={{'&& .MuiToggleButtonGroup-root':{width:'100%',height:'100%'}}}>{modeControl()}</Box>} clip={clips[index]}
+                  onComplete={previewSegments?undefined:()=>step(1)} full={full} suppliedSegments={previewSegments} modeControl={modeControl()} mobileModeControl={modeControl()} clip={clips[index]}
                   language={language} desktopLanguageControl={languageControl} onUnavailable={unavailable}
                   settings={settings}
                   navigation={previewSegments ? undefined : {previous:()=>step(-1),next:()=>step(1),previousDisabled:index===0,nextDisabled:(busy||!hasMore)&&index>=clips.length-1}}
@@ -406,8 +411,9 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
 }
 
 export default function ForYouFeed({guest=false,...props}: React.ComponentProps<typeof Feed>&{guest?:boolean}) {
+ const {t}=useWebsiteLocale()
  const [groups,setGroups]=useState<string[]>(()=>cleanExploreGroups(useForYouCache.getState().groups))
  useEffect(()=>{const saved=useForYouCache.getState().groups,cleaned=cleanExploreGroups(saved);if(cleaned.length!==saved.length)useForYouCache.setState({groups:cleaned})},[])
  const [version,setVersion]=useState(0)
- return <Feed {...props} key={`${props.language??'ar'}:${version}`} groups={groups} filterControl={guest?undefined:<ForYouGroupFilter value={groups} onApply={value=>{useForYouCache.setState({clips:[],index:0,excluded:[],seenSources:[],seed:'',groups:value});setGroups(value);setVersion(v=>v+1)}}/>}/>
+ return <Feed {...props} key={`${props.language??'ar'}:${version}`} groups={groups} filterControl={guest?<IconButton disabled aria-label={t('Filter content')} title={t('Sign in')} sx={toolbarControlSx}><FilterList/></IconButton>:<ForYouGroupFilter value={groups} onApply={value=>{useForYouCache.setState({clips:[],index:0,excluded:[],seenSources:[],seed:'',groups:value});setGroups(value);setVersion(v=>v+1)}}/>}/>
 }
