@@ -95,6 +95,11 @@ jobs:
       - name: Verify compact Explore toolbar in WebKit
         run: npx playwright test --config=playwright.compact-toolbar.config.ts --project=webkit
 
+      - name: Verify shared resizable video settings in WebKit
+        run: npx playwright test --config=playwright.player-settings.config.ts --project=webkit
+        env:
+          AWM_TEST_REUSE_BUILD: '1'
+
       - name: Save localisation screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -106,6 +111,7 @@ jobs:
             artifacts/learn-demand
             artifacts/presentation
             artifacts/explore-toolbar/after
+            artifacts/player-settings/fixture
           if-no-files-found: ignore
           retention-days: 14
 

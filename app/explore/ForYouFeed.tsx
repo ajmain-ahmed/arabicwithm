@@ -9,7 +9,7 @@ import EnglishForYouSegment from './EnglishForYouSegment'
 import { boundedRead } from '@/app/lib/readRecovery'
 
 import { useEffect, useRef, useState, useCallback, useSyncExternalStore, type ReactNode } from 'react'
-import { Alert, Box, Button, CircularProgress, IconButton, Skeleton, Typography, Popover, FormControlLabel, Switch, useMediaQuery } from '@mui/material'
+import { Alert, Box, Button, CircularProgress, IconButton, Skeleton, Typography, FormControlLabel, Switch, useMediaQuery } from '@mui/material'
 import { FilterList, KeyboardArrowDown, KeyboardArrowUp, SettingsOutlined, VolumeOff, VolumeUp } from '@mui/icons-material'
 import { fetchForYouClips, fetchForYouTranscript } from '@/app/actions/forYou'
 import { displayArabic } from '@/app/lib/displayArabic'
@@ -20,7 +20,9 @@ import useYouTubePlayer from '@/app/lib/useYouTubePlayer'
 import { getExploreSoundPreference, subscribeToExploreSoundPreference, setExploreSoundPreference } from '@/app/lib/explore'
 
 import { blockedForYouSources, excludeForYouSource } from '@/app/lib/forYouPlayback'
-import TextSizeControl, { safeTextSize, TEXT_SCALES } from '@/app/components/settings-controls/TextSizeControl'
+import { TEXT_SCALES } from '@/app/components/settings-controls/TextSizeControl'
+import PlayerSettingsPopover from '@/app/components/settings-controls/PlayerSettingsPopover'
+import {safeVideoTextSize as safeTextSize, useVideoTextSizes} from '@/app/lib/videoTextPreferences'
 import {useForYouAdvance,useForYouMeter} from './ForYouMeterContext'
 import MobileClipNavigator from './MobileClipNavigator'
 import ShortFullSwitch from './ShortFullSwitch'
@@ -232,13 +234,15 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
     return()=>{html.style.overflow=previous}
   },[previewSegments])
   const modeControl=()=> <ShortFullSwitch full={full} onChange={setFull}/>
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS)
+  const [localSettings, setSettings] = useState(DEFAULT_SETTINGS)
+  const textSizes = useVideoTextSizes()
+  const settings = {...localSettings, ...textSizes}
   const [settingsAnchor, setSettingsAnchor] = useState<HTMLElement|null>(null)
   useEffect(() => {
     let active = true
     queueMicrotask(() => { if (!active) return; try {
       const saved = JSON.parse(localStorage.getItem('awm-for-you-settings') ?? '{}')
-      setSettings({ ...Object.fromEntries(Object.entries(DEFAULT_SETTINGS).map(([key, value]) => [key, typeof saved[key] === 'boolean' ? saved[key] : value])), arabicSize:safeTextSize(saved.arabicSize),englishSize:safeTextSize(saved.englishSize) } as unknown as TranscriptSettings)
+      setSettings(Object.fromEntries(Object.entries(DEFAULT_SETTINGS).map(([key, value]) => [key, typeof saved[key] === 'boolean' ? saved[key] : value])) as unknown as TranscriptSettings)
     } catch {} })
     return () => { active = false }
   }, [])
@@ -247,7 +251,6 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
     setSettings(next)
     try { localStorage.setItem('awm-for-you-settings', JSON.stringify(next)) } catch {}
   }
-  function resizeText(key:'arabicSize'|'englishSize',value:number){ const next={...settings,[key]:safeTextSize(value)};setSettings(next);try{localStorage.setItem('awm-for-you-settings',JSON.stringify(next))}catch{} }
   /* Session cache: view switches restore clips, position, and exclusions. */
   const cachedClips = useForYouCache((state) => state.clips)
   const cachedIndex = useForYouCache((state) => state.index)
@@ -370,15 +373,9 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
 
   return <Box component="div" sx={{ minHeight: { md: 'calc(100dvh - var(--awm-navbar-height))' }, bgcolor: { xs: '#111d18', md: '#0a0c0b' }, pt: { xs: 0, md: 3 }, height: {xs:'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))',md:previewSegments?'auto':'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))'}, overflow:previewSegments?'visible':'hidden', pb: { xs: 0, md: 5 } }}>
     <Box sx={{ maxWidth: 2400, mx: 'auto', height: {xs:'100%',md:previewSegments?'auto':'100%'}, px: { xs: 0, sm: 0, md: 3 } }}>
-      <Popover open={Boolean(settingsAnchor)} anchorEl={settingsAnchor} onClose={()=>setSettingsAnchor(null)} anchorOrigin={{vertical:'bottom',horizontal:'right'}} transformOrigin={{vertical:'top',horizontal:'right'}} slotProps={{paper:{sx:{p:2,width:'max-content',maxWidth:'calc(100vw - 32px)',borderRadius:'12px'}}}}>
-        <Typography component="h2" sx={{fontWeight:600,mb:1}}><UiText>{"Settings"}</UiText></Typography>
-        <TextSizeControl label={awmT("Arabic text size")} value={safeTextSize(settings.arabicSize)} onChange={value=>resizeText('arabicSize',value)}/>
-        <TextSizeControl label={awmT("English text size")} value={safeTextSize(settings.englishSize)} onChange={value=>resizeText('englishSize',value)}/>
-        <Box sx={{display:'flex',flexDirection:'column'}}>
-          {([['tashkeel','Tashkīl'],['meanings','Inline word meanings'],['sentence','English sentence']] as const).map(([key,label])=><FormControlLabel key={key} label={label} control={<Switch checked={settings[key]} onChange={()=>toggleSetting(key)}/>}/>)}
-        </Box>
-        <Button onClick={()=>setSettingsAnchor(null)}><UiText>{"Done"}</UiText></Button>
-      </Popover>
+      <PlayerSettingsPopover anchorEl={settingsAnchor} onClose={()=>setSettingsAnchor(null)}>
+        {([['tashkeel','Tashk\u012bl'],['meanings','Inline word meanings'],['sentence','English sentence']] as const).map(([key,label])=><FormControlLabel key={key} label={awmT(label)} control={<Switch size="small" checked={settings[key]} onChange={()=>toggleSetting(key)}/>}/>)}
+      </PlayerSettingsPopover>
       <Box sx={{ mt: { xs: 0, md: .5 }, height: {xs:'100%',md:previewSegments?'auto':'100%'} }}>
         {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" disabled={busy} onClick={()=>{seed.current=crypto.randomUUID();setHasMore(true);void loadMore()}}><UiText>{"Retry"}</UiText></Button>}><UiText>{error}</UiText></Alert>}
         {initialLoading

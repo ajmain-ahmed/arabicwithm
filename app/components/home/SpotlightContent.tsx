@@ -14,10 +14,13 @@ import {segmentAtTime,type ForYouClip} from '@/app/lib/forYou'
 import GuestForYouAllowance from '@/app/explore/GuestForYouAllowance'
 import {useForYouMeter} from '@/app/explore/ForYouMeterContext'
 import SpotlightPlayerFrame from './SpotlightPlayerFrame'
+import {useVideoTextSizes} from '@/app/lib/videoTextPreferences'
+import {TEXT_SCALES} from '@/app/components/settings-controls/TextSizeControl'
 
 export type SoundControl={muted:boolean;ready:boolean;toggle:()=>void}
 type SoundReporter=(control:SoundControl|null)=>void
 function SpotlightPlayer({clip,onSound}:{clip:ForYouClip;onSound:SoundReporter}){
+ const sizes=useVideoTextSizes()
  const {t:awmT}=useWebsiteLocale()
  const [time,setTime]=useState(clip.clip_start_ms/1000)
  const sample=useForYouMeter()
@@ -38,8 +41,8 @@ function SpotlightPlayer({clip,onSound}:{clip:ForYouClip;onSound:SoundReporter})
  const line=segmentAtTime(clip.segments,time)
  return <>
   <SpotlightPlayerFrame videoId={clip.video.youtube_id} subtitle={clip.video.source_language==='en'&&line?<EnglishForYouSegment line={line} settings={{meanings:true,sentence:true}} time={time}/>:<>
-   <Typography lang="ar" dir="rtl" sx={{fontFamily:'var(--font-serif)',fontSize:{xs:22,md:26},lineHeight:1.6,textAlign:'center'}}>{line?.original_text??'\u00a0'}</Typography>
-   {line?.english_text&&<Typography lang="en" sx={{fontSize:13,color:'var(--awm-muted)',mt:.5,textAlign:'center'}}>{line.english_text}</Typography>}
+   <Typography lang="ar" dir="rtl" sx={{fontFamily:'var(--font-serif)',fontSize:{xs:22*TEXT_SCALES[sizes.arabicSize],md:26*TEXT_SCALES[sizes.arabicSize]},lineHeight:1.6,textAlign:'center'}}>{line?.original_text??'\u00a0'}</Typography>
+   {line?.english_text&&<Typography lang="en" sx={{fontSize:13*TEXT_SCALES[sizes.englishSize],color:'var(--awm-muted)',mt:.5,textAlign:'center'}}>{line.english_text}</Typography>}
   </>}><Box ref={wrapRef} data-spotlight-ready={isReady} data-spotlight-playing={isPlaying} data-spotlight-time={time} data-spotlight-start={clip.clip_start_ms/1000} data-spotlight-end={clip.clip_end_ms/1000} sx={{position:'absolute',inset:0}}/>
    {((!started&&!isPlaying)||failed)&&<Box sx={{position:'absolute',inset:0,display:'grid',placeItems:'center',background:'var(--awm-cream)',zIndex:1}}>
     <Box component="img" src={`https://i.ytimg.com/vi/${clip.video.youtube_id}/hqdefault.jpg`} alt={clip.video.title} data-spotlight-poster sx={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',opacity:failed ? 0.35 : 1}}/>

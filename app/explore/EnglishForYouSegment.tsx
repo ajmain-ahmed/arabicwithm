@@ -6,14 +6,17 @@ import MobileDefinitionPopover from '@/app/components/vocab-tooltip/MobileDefini
 import type {VocabEntry} from '@/app/components/vocab-tooltip'
 import {Box,Typography} from '@mui/material'
 import type {ForYouToken} from '@/app/lib/forYou'
-import {safeTextSize,TEXT_SCALES} from '@/app/components/settings-controls/TextSizeControl'
+import {TEXT_SCALES} from '@/app/components/settings-controls/TextSizeControl'
+import {safeVideoTextSize as safeTextSize,useVideoTextSizes} from '@/app/lib/videoTextPreferences'
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
 interface Settings {meanings:boolean;sentence:boolean;arabicSize?:number;englishSize?:number}
 interface Props {line:{tokens:ForYouToken[];original_text?:string;english_text?:string|null;translation?:string|null};settings:Settings;time:number;mobile?:boolean;active?:boolean;explore?:boolean;arabicFirst?:boolean}
 
 /** Preserve standalone transcript/preview presentation unless For You opts in. */
 export default function EnglishForYouSegment(props:Props){
- return props.arabicFirst?<ArabicLearningSegment {...props}/>:<EnglishSourceSegment {...props}/>
+ const sizes=useVideoTextSizes()
+ const settings={...sizes,...props.settings}
+ return props.arabicFirst?<ArabicLearningSegment {...props} settings={settings}/>:<EnglishSourceSegment {...props} settings={settings}/>
 }
 
 /** The caller explicitly selects EN presentation from the For You language state.

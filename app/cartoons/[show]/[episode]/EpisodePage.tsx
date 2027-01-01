@@ -49,6 +49,8 @@ import { HtmlTooltip, MobileDefinitionSheet, WordTooltip } from '@/app/component
 import TranscriptBlock from '@/app/components/transcript/TranscriptBlock'
 import { RelatedRail, type RelatedEpisode } from './EpisodeRelatedRail'
 import { SettingsDialog } from '@/app/components/settings-controls'
+import {useVideoTextSizes} from '@/app/lib/videoTextPreferences'
+import {TEXT_SCALES} from '@/app/components/settings-controls/TextSizeControl'
 import { useIsAdmin } from '@/app/lib/useIsAdmin'
 import { usePlayerStore } from '@/store/playerStore'
 import { dispatchWordLookup } from '@/app/lib/activity'
@@ -522,6 +524,7 @@ interface ScriptBlockViewProps {
   wordTapSeek: boolean
   showDiacritics: boolean
   textScale: number
+  englishScale: number
   textFontFamily: string
   expanded: boolean
   wordMap: Record<string, CartoonWordEntry>
@@ -541,6 +544,7 @@ const ScriptBlockView = React.memo(function ScriptBlockView({
   wordTapSeek,
   showDiacritics,
   textScale,
+  englishScale,
   textFontFamily,
   expanded,
   wordMap,
@@ -559,7 +563,7 @@ const ScriptBlockView = React.memo(function ScriptBlockView({
         timestamp={block.timestamp}
         interactive={hasTimestamp}
         dimmed={!hasTimestamp}
-        title={<Typography dir="auto" sx={{ fontFamily: 'var(--font-sans)', fontSize: `calc(0.75rem * ${textScale})`, color: 'var(--muted)', fontWeight: 500 }}>{block.title}</Typography>}
+        title={<Typography data-transcript-translation dir="auto" sx={{ fontFamily: 'var(--font-sans)', fontSize: `calc(0.75rem * ${englishScale})`, color: 'var(--muted)', fontWeight: 500 }}>{block.title}</Typography>}
         onClick={(e) => {
           if (vocabTrackerRef.openCount > 0) return
           if ((e.target as HTMLElement).closest('.vocab-word')) return
@@ -587,7 +591,7 @@ const ScriptBlockView = React.memo(function ScriptBlockView({
 
         {/* English */}
         {block.english && (
-          <Typography className="english-line" lang="en" dir="ltr" sx={{ fontSize: `calc(0.88rem * ${textScale})`, mb: 1 }}>
+          <Typography className="english-line" lang="en" dir="ltr" sx={{ fontSize: `calc(0.88rem * ${englishScale})`, mb: 1 }}>
             {block.english}
           </Typography>
         )}
@@ -774,9 +778,11 @@ export default function EpisodePage({
   const setGlobalVideoPlaying = usePlayerStore((state) => state.setIsPlaying)
   const [tab, setTab] = useState(0)
   const [showDiacritics, setShowDiacritics] = useState(true)
-  const [textScale, setTextScale] = useState(1.3)
+  const textSizes = useVideoTextSizes()
+  const textScale = TEXT_SCALES[textSizes.arabicSize]
+  const englishScale = TEXT_SCALES[textSizes.englishSize]
   const [textFont, setTextFont] = useState<'naskh' | 'garamond' | 'amiri'>('naskh')
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsAnchor, setSettingsAnchor] = useState<HTMLElement | null>(null)
   const [expandedNotes, setExpandedNotes] = useState<Set<number>>(new Set())
   const [localActiveIndex, setLocalActiveIndex] = useState<number | null>(null)
   const videoSources = useMemo(() => getEpisodeVideoSources(episode), [episode])
@@ -889,7 +895,7 @@ export default function EpisodePage({
     if (isMobile) return
     const handler = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
-      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (target?.closest('input, textarea, select, button, [role="dialog"], [contenteditable="true"]')) return
       if (event.code === 'Space') {
         event.preventDefault()
         if (localVideoPlaying) pauseVideo()
@@ -986,7 +992,7 @@ export default function EpisodePage({
   )
   const allNotesExpanded = blocksWithNotes.length > 0 && blocksWithNotes.every((i) => expandedNotes.has(i))
 
-  const openSettings = useCallback(() => setSettingsOpen(true), [])
+  const openSettings = useCallback((event: React.SyntheticEvent) => setSettingsAnchor(event.currentTarget as HTMLElement), [])
   const toggleNotes = useCallback((index: number) => {
     setExpandedNotes((prev) => {
       const next = new Set(prev)
@@ -1001,14 +1007,10 @@ export default function EpisodePage({
       <ClientStyles id="awm-episode-styles" css={PAGE_CSS} />
 
       <SettingsDialog
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
+        anchorEl={settingsAnchor}
+        onClose={() => setSettingsAnchor(null)}
         showDiacritics={showDiacritics}
         onToggleDiacritics={() => setShowDiacritics((p) => !p)}
-        textScale={textScale}
-        onTextScaleChange={setTextScale}
-        textScaleMax={1.6}
-        textSizeDescription="Adjust Arabic, translation, vocabulary, and grammar text"
         textFont={textFont}
         onTextFontChange={setTextFont}
         jumpVideoToTappedWord={jumpVideoToTappedWord}
@@ -1202,7 +1204,7 @@ export default function EpisodePage({
               <Tabs
                 value={tab}
                 onChange={(_, v) => {
-                  if (v === 2) { openSettings(); return }
+                  if (v === 2) return
                   if (v === 3) { router.push(`/memory?episode=${encodeURIComponent(episode.id)}`); return }
                   setTab(v)
                 }}
@@ -1216,7 +1218,7 @@ export default function EpisodePage({
               >
                 <Tab label={awmT("Script")} />
                 <Tab label={awmT("More")} />
-                {isMobile && <Tab label={awmT("Settings")} />}
+                {isMobile && <Tab label={awmT("Settings")} onClick={openSettings} />}
                 {isMobile && <Tab label={awmT("Memory")} />}
               </Tabs>
 
@@ -1288,6 +1290,7 @@ export default function EpisodePage({
                         wordTapSeek={jumpVideoToTappedWord}
                         showDiacritics={showDiacritics}
                         textScale={textScale}
+                        englishScale={englishScale}
                         textFontFamily={textFontFamily}
                         expanded={expandedNotes.has(i)}
                         wordMap={wordMap}
