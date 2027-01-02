@@ -75,3 +75,26 @@ it('denies anonymous Featured access and defers role outages to the protected Ad
  auth.getUser.mockResolvedValue({data:{user:{id:'verified'}},error:null});auth.one.mockResolvedValue({data:null,error:{message:'Unavailable'}})
  expect((await proxy(requestWithAuthCookie('/admin/featured'))).status).toBe(200)
 })
+
+it.each(['/learn','/learn/','/learn/activity?mode=memory'])('redirects anonymous Learn requests before rendering: %s',async path=>{
+ const response=await proxy(new NextRequest('http://localhost'+path))
+ expect(response.status).toBe(307);expect(response.headers.get('location')).toBe('http://localhost/')
+ expect(auth.create).not.toHaveBeenCalled()
+})
+it.each(['user','editor','admin'])('uses the verified role for early Learn access: %s',async role=>{
+ auth.getUser.mockResolvedValue({data:{user:{id:'verified',user_metadata:{role:'admin',is_admin:true}}},error:null})
+ auth.one.mockResolvedValue({data:{role},error:null})
+ const response=await proxy(requestWithAuthCookie('/learn'))
+ expect(response.status).toBe(role==='admin'?200:307)
+ expect(auth.eq).toHaveBeenCalledWith('user_id','verified')
+})
+it.each(['/word-search','/memory','/api/learn/puzzle','/api/learn/memory'])('keeps standalone activity routes outside the Learn guard: %s',async path=>{
+ expect((await proxy(new NextRequest('http://localhost'+path))).status).toBe(200)
+ expect(auth.create).not.toHaveBeenCalled()
+})
+it('defers a Learn role-service outage to its existing server guard',async()=>{
+ auth.getUser.mockResolvedValue({data:{user:{id:'verified'}},error:null})
+ auth.one.mockResolvedValue({data:null,error:{message:'Unavailable'}})
+ const log=vi.spyOn(console,'error').mockImplementation(()=>{})
+ try{expect((await proxy(requestWithAuthCookie('/learn'))).status).toBe(200)}finally{log.mockRestore()}
+})
