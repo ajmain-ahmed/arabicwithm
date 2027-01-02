@@ -637,10 +637,10 @@ export default function ExploreFeed({ railTop, mobileSwitcher, initialSeed, init
 
   return (
       <Box sx={{ display:{xs:'flex',md:'block'},flexDirection:'column',position: 'relative', height: { xs: 'var(--awm-explore-mobile-height)', md: 'calc(100dvh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' }, '@supports (height: 100dvh)': { height: { xs: 'var(--awm-explore-mobile-height)', md: 'calc(100dvh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' } }, minHeight: { xs: 0, md: 'calc(100vh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' } }}>
-      <Box data-mobile-explore-toolbar role="toolbar" aria-label={awmT('Explore Arabic')} sx={{...toolbarRowSx,display:{xs:'flex',md:'none'},direction:'ltr',pl:'max(8px, env(safe-area-inset-left))',pr:'max(8px, env(safe-area-inset-right))'}}>
-        <IconButton data-feed-nav aria-label={awmT('Previous video')} disabled={activeIndex===0} onClick={()=>goToIndex(activeIndex-1)} sx={{...toolbarControlSx,width:44,minWidth:44,mr:'auto'}}><KeyboardArrowUp/></IconButton>
+      <Box data-mobile-explore-toolbar dir="ltr" role="toolbar" aria-label={awmT('Explore Arabic')} sx={{...toolbarRowSx,display:{xs:'flex',md:'none'},pl:'max(8px, env(safe-area-inset-left))',pr:'max(8px, env(safe-area-inset-right))'}}>
+        <IconButton data-feed-nav aria-label={awmT('Previous video')} disabled={activeIndex===0} onClick={()=>goToIndex(activeIndex-1)} sx={{...toolbarControlSx,width:44,minWidth:44,marginInlineEnd:'auto'}}><KeyboardArrowUp/></IconButton>
         {mobileSwitcher}
-        <IconButton data-feed-nav aria-label={awmT('Next video')} disabled={activeIndex>=items.length-1} onClick={()=>goToIndex(activeIndex+1)} sx={{...toolbarControlSx,width:44,minWidth:44,ml:'auto'}}><KeyboardArrowDown/></IconButton>
+        <IconButton data-feed-nav aria-label={awmT('Next video')} disabled={activeIndex>=items.length-1} onClick={()=>goToIndex(activeIndex+1)} sx={{...toolbarControlSx,width:44,minWidth:44,marginInlineStart:'auto'}}><KeyboardArrowDown/></IconButton>
       </Box>
       <Typography component="h1" sx={{ position: 'absolute', width: 1, height: 1, p: 0, m: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}><UiText>{"Explore Arabic"}</UiText></Typography>
       {loadError && <Box role="alert" sx={{position:'absolute',top:8,left:8,right:8,zIndex:20,bgcolor:'var(--awm-white)',color:'var(--awm-bark)',p:1.5,borderRadius:'10px'}}><UiText>{"More content could not load."}</UiText>{' '}<Button onClick={()=>void loadNextBatch()}><UiText>{"Retry"}</UiText></Button></Box>}

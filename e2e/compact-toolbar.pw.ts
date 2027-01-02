@@ -33,6 +33,7 @@ for(const width of [320,390,1440])for(const locale of ['en','ar'])for(const mode
  await expect(toolbar.getByRole('button',{name:locale==='ar'?'المزيد':'More',exact:true})).toHaveCount(0)
  await expect(toolbar.locator('.MuiToggleButtonGroup-root')).toHaveCount(0)
  const controls=toolbar.locator('button');await expect(controls).toHaveCount(width<900?7:5)
+ if(width<900){const arrows=toolbar.locator('[data-feed-nav]');expect((await arrows.first().boundingBox())!.x).toBeLessThan((await arrows.last().boundingBox())!.x)}
  const bounds=await controls.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}}))
  expect(Math.max(...bounds.map(r=>r.y))-Math.min(...bounds.map(r=>r.y))).toBeLessThan(2)
  for(const r of bounds){expect(r.height).toBeGreaterThanOrEqual(44);expect(r.width).toBeGreaterThanOrEqual(44)}
