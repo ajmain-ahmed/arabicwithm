@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { boundedFetch, withDataDeadline } from '@/app/lib/boundedFetch'
+import { isLearnAvailable } from '@/app/lib/learnAvailability'
 
 /** Refresh auth cookies before Server Components inspect the session. */
 export async function proxy(request: NextRequest) {
@@ -20,7 +21,11 @@ export async function proxy(request: NextRequest) {
   if ((request.method === 'GET' || request.method === 'HEAD') &&
       ['/', '/site.webmanifest', '/startup-recovery.js', '/startup-check', '/auth/google', '/auth/callback', '/auth/confirm'].includes(request.nextUrl.pathname)) return response
   const featuredAdmin = request.nextUrl.pathname === '/admin/featured' || request.nextUrl.pathname.startsWith('/admin/featured/')
-  const denyFeatured = () => {
+  // Deny Learn before React streams a redirect. Keep its page/layout checks as
+  // the final gate, including during transient identity/role service outages.
+  const learnAdmin = !isLearnAvailable(false) && (request.nextUrl.pathname === '/learn' || request.nextUrl.pathname.startsWith('/learn/'))
+  const protectedAdmin = featuredAdmin || learnAdmin
+  const denyAdmin = () => {
     const redirect = NextResponse.redirect(new URL('/', request.url))
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie)
     return redirect
@@ -34,7 +39,7 @@ export async function proxy(request: NextRequest) {
   const hasAuthCookie = request.cookies
     .getAll()
     .some(({ name }) => name.startsWith('sb-') && (name.includes('-auth-token') || name.includes('-refresh-token')))
-  if (!url || !key || !hasAuthCookie) return featuredAdmin ? denyFeatured() : response
+  if (!url || !key || !hasAuthCookie) return protectedAdmin ? denyAdmin() : response
   const client = createServerClient(url, key, {
     global: { fetch: boundedFetch },
     cookies: {
@@ -51,12 +56,12 @@ export async function proxy(request: NextRequest) {
     const { data, error } = await withDataDeadline(8000, () => client.auth.getUser())
     // Read only this verified user's role through the existing own_role RLS
     // policy and ordinary session client; no elevated key enters the proxy.
-    if (featuredAdmin) {
+    if (protectedAdmin) {
       if(error&&!['Auth session missing!'].includes(error.message)&&![400,401,403].includes(error.status??0)){console.error('[proxy] Auth verification unavailable:',error);return response}
-      if (error || !data.user) return denyFeatured()
+      if (error || !data.user) return denyAdmin()
       const role = await client.from('account_roles').select('role').eq('user_id', data.user.id).maybeSingle()
       if(role.error){console.error('[proxy] Role verification unavailable:',role.error);return response}
-      if(role.data?.role !== 'admin')return denyFeatured()
+      if(role.data?.role !== 'admin')return denyAdmin()
     }
   } catch (error) {
     // Public routes remain available during Auth outages. Protected pages and
