@@ -636,7 +636,7 @@ export default function ExploreFeed({ railTop, mobileSwitcher, initialSeed, init
   }
 
   return (
-      <Box sx={{ display:{xs:'flex',md:'block'},flexDirection:'column',position: 'relative', height: { xs: 'var(--awm-explore-mobile-height)', md: 'calc(100dvh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' }, '@supports (height: 100dvh)': { height: { xs: 'var(--awm-explore-mobile-height)', md: 'calc(100dvh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' } }, minHeight: { xs: 0, md: 'calc(100vh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' } }}>
+      <Box sx={{ display:{xs:'flex',md:'block'},flexDirection:'column',pb:{xs:'calc(64px + env(safe-area-inset-bottom, 0px))',md:0},position: 'relative', height: { xs: 'var(--awm-explore-mobile-height)', md: 'calc(100dvh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' }, '@supports (height: 100dvh)': { height: { xs: 'var(--awm-explore-mobile-height)', md: 'calc(100dvh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' } }, minHeight: { xs: 0, md: 'calc(100vh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' } }}>
       <Box data-mobile-explore-toolbar dir="ltr" role="toolbar" aria-label={awmT('Explore Arabic')} sx={{...toolbarRowSx,display:{xs:'flex',md:'none'},pl:'max(8px, env(safe-area-inset-left))',pr:'max(8px, env(safe-area-inset-right))'}}>
         <IconButton data-feed-nav aria-label={awmT('Previous video')} disabled={activeIndex===0} onClick={()=>goToIndex(activeIndex-1)} sx={{...toolbarControlSx,width:44,minWidth:44,marginInlineEnd:'auto'}}><KeyboardArrowUp/></IconButton>
         {mobileSwitcher}

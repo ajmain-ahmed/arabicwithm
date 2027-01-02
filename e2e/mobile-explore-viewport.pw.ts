@@ -17,6 +17,7 @@ for(const width of [320,390,844,1440])for(const view of ['explore','foryou'])tes
   await expect.poll(async()=>{const bounds=(await page.locator('[data-explore-viewport]').filter({visible:true}).boundingBox())!;return Math.round(bounds.y+bounds.height)}).toBe(height)
   await expect.poll(async()=>Math.round((await page.locator('[data-explore-viewport]').filter({visible:true}).boundingBox())!.y-(await page.locator('#main-navbar').boundingBox())!.height)).toBe(0)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+  const content=page.locator(view==='foryou'?'[data-mobile-clip-transcript]':'#explore-feed').filter({visible:true});const contentBounds=(await content.boundingBox())!;expect(contentBounds.y+contentBounds.height).toBeLessThanOrEqual(height-64+1)
   const bounds=await toolbar.boundingBox();expect(bounds!.x).toBeGreaterThanOrEqual(0);expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width)
  }
  await page.screenshot({path:`artifacts/mobile-explore/fixture/${info.project.name}-${view}-${width}.png`})
