@@ -367,7 +367,7 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
   const desktopRail=<Box sx={{display:{xs:'none',md:'flex'},flexDirection:'column',alignItems:'center',gap:1}}>{languageControl}{desktopControls?.(settingsButton)??<>{railSwitcher}{settingsButton}</>}{modeControl()}</Box>
   const initialLoading = clips.length === 0 && busy
 
-  return <Box component="div" sx={{ minHeight: { md: 'calc(100dvh - var(--awm-navbar-height))' }, bgcolor: { xs: '#111d18', md: '#0a0c0b' }, pt: { xs: 0, md: 3 }, height: {xs:'var(--awm-explore-mobile-height)',md:previewSegments?'auto':'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))'}, overflow:previewSegments?'visible':'hidden', pb: { xs: 0, md: 5 } }}>
+  return <Box component="div" sx={{ minHeight: { md: 'calc(100dvh - var(--awm-navbar-height))' }, bgcolor: { xs: '#111d18', md: '#0a0c0b' }, pt: { xs: 0, md: 3 }, height: {xs:'var(--awm-explore-mobile-height)',md:previewSegments?'auto':'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))'}, overflow:previewSegments?'visible':'hidden', pb: { xs: 'calc(64px + env(safe-area-inset-bottom, 0px))', md: 5 } }}>
     <Box sx={{ maxWidth: 2400, mx: 'auto', height: {xs:'100%',md:previewSegments?'auto':'100%'}, px: { xs: 0, sm: 0, md: 3 } }}>
       <PlayerSettingsPopover anchorEl={settingsAnchor} onClose={()=>setSettingsAnchor(null)}>
         {([['tashkeel','Tashk\u012bl'],['meanings','Inline word meanings'],['sentence','English sentence']] as const).map(([key,label])=><FormControlLabel key={key} label={awmT(label)} control={<Switch size="small" checked={settings[key]} onChange={()=>toggleSetting(key)}/>}/>)}
