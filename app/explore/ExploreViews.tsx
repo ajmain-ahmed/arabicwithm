@@ -35,8 +35,7 @@ export default function ExploreViews({initialSeed,initialBatch}:{initialView?:Ex
  },[initialSeed])
  const switcher=<ViewSwitch view={view} onChange={requestView}/>
  const feed=<ForYouFeed key={user?.id??'guest'} guest={!user} mobileViewControl={switcher} mobileSwitcher={switcher} language="ar"/>
- return <Box sx={{position:'relative','--awm-explore-switch-height':'0px'}}>
-  <Box data-mobile-explore-switch sx={{display:{xs:view==='explore'?'flex':'none',md:'none'},position:'absolute',top:12,left:'max(12px, env(safe-area-inset-left))',zIndex:10}}>{switcher}</Box>
-  {view==='explore'?<ExploreFeed railTop={<Box sx={{display:{xs:'none',md:'block'}}}>{switcher}</Box>} initialSeed={initialSeed} initialBatch={initialBatch}/>:loading?<Box role="status" sx={{p:4,textAlign:'center'}}><UiText>{'Loading For You...'}</UiText></Box>:user?<ForYouAllowance key={user.id} onExplore={()=>requestView('explore')}>{feed}</ForYouAllowance>:<GuestForYouAllowance>{feed}</GuestForYouAllowance>}
+ return <Box data-explore-viewport sx={{position:'relative','--awm-explore-switch-height':'0px','--awm-explore-mobile-height':'calc(100vh - var(--awm-navbar-height))','@supports(height:100dvh)':{'--awm-explore-mobile-height':'calc(100dvh - var(--awm-navbar-height))'}}}>
+  {view==='explore'?<ExploreFeed mobileSwitcher={switcher} railTop={<Box sx={{display:{xs:'none',md:'block'}}}>{switcher}</Box>} initialSeed={initialSeed} initialBatch={initialBatch}/>:loading?<Box role="status" sx={{p:4,textAlign:'center'}}><UiText>{'Loading For You...'}</UiText></Box>:user?<ForYouAllowance key={user.id} onExplore={()=>requestView('explore')}>{feed}</ForYouAllowance>:<GuestForYouAllowance>{feed}</GuestForYouAllowance>}
  </Box>
 }

@@ -138,10 +138,6 @@ export function ClipPlayer({ clip, language = 'ar', desktopLanguageControl, mobi
           timeline exposed; the middle surface supports navigation and play/pause. */}
       {navigation&&<Box data-feed-gesture-surface role="button" tabIndex={0} aria-label={awmT(isPlaying?'Pause video':'Play video')} onClick={()=>isPlaying?pauseVideo():playVideo()} onKeyDown={event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();if(isPlaying)pauseVideo();else playVideo()}}} sx={{position:'absolute',inset:'56px 0 38%',zIndex:1,touchAction:'pinch-zoom',cursor:'pointer','&:focus-visible':{outline:'2px solid var(--awm-gold)',outlineOffset:-2}}}/>}
 
-      {navigation&&<Box sx={{display:{xs:'block',md:'none'},position:'absolute',inset:0,pointerEvents:'none',zIndex:2}}>
-        <IconButton data-feed-nav aria-label={awmT('Previous video')} disabled={navigation.previousDisabled} onClick={navigation.previous} sx={{position:'absolute',top:'50%',left:8,transform:'translateY(-50%)',pointerEvents:'auto',width:44,height:44,color:'#fff',bgcolor:'rgba(0,0,0,.36)'}}><KeyboardArrowUp/></IconButton>
-        <IconButton data-feed-nav aria-label={awmT('Next video')} disabled={navigation.nextDisabled} onClick={navigation.next} sx={{position:'absolute',top:'50%',right:8,transform:'translateY(-50%)',pointerEvents:'auto',width:44,height:44,color:'#fff',bgcolor:'rgba(0,0,0,.36)'}}><KeyboardArrowDown/></IconButton>
-      </Box>}
       {leftControls}
       {rightControls}
     </Box>
@@ -371,7 +367,7 @@ export function Feed({ previewSegments, initialClips, railSwitcher, desktopContr
   const desktopRail=<Box sx={{display:{xs:'none',md:'flex'},flexDirection:'column',alignItems:'center',gap:1}}>{languageControl}{desktopControls?.(settingsButton)??<>{railSwitcher}{settingsButton}</>}{modeControl()}</Box>
   const initialLoading = clips.length === 0 && busy
 
-  return <Box component="div" sx={{ minHeight: { md: 'calc(100dvh - var(--awm-navbar-height))' }, bgcolor: { xs: '#111d18', md: '#0a0c0b' }, pt: { xs: 0, md: 3 }, height: {xs:'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))',md:previewSegments?'auto':'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))'}, overflow:previewSegments?'visible':'hidden', pb: { xs: 0, md: 5 } }}>
+  return <Box component="div" sx={{ minHeight: { md: 'calc(100dvh - var(--awm-navbar-height))' }, bgcolor: { xs: '#111d18', md: '#0a0c0b' }, pt: { xs: 0, md: 3 }, height: {xs:'var(--awm-explore-mobile-height)',md:previewSegments?'auto':'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))'}, overflow:previewSegments?'visible':'hidden', pb: { xs: 0, md: 5 } }}>
     <Box sx={{ maxWidth: 2400, mx: 'auto', height: {xs:'100%',md:previewSegments?'auto':'100%'}, px: { xs: 0, sm: 0, md: 3 } }}>
       <PlayerSettingsPopover anchorEl={settingsAnchor} onClose={()=>setSettingsAnchor(null)}>
         {([['tashkeel','Tashk\u012bl'],['meanings','Inline word meanings'],['sentence','English sentence']] as const).map(([key,label])=><FormControlLabel key={key} label={awmT(label)} control={<Switch size="small" checked={settings[key]} onChange={()=>toggleSetting(key)}/>}/>)}

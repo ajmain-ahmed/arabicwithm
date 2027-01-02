@@ -15,7 +15,7 @@ for(const role of ['guest','free','plus','editor','admin'] as FixtureRole[])for(
   await page.keyboard.press('Escape')
  }
  const gate=await page.request.get('/learn?direct=1',{maxRedirects:0});expect(gate.status()).toBe(role==='admin'?200:307)
- await page.goto('/learn?direct=1');if(role==='admin'){await expect(page.locator('[data-learn-page]')).toBeVisible()}else{await expect(page).toHaveURL('/');await expect(page.locator('[data-learn-page]')).toHaveCount(0)}
+ await page.goto('/learn?direct=1');if(role==='admin'){await expect(page.locator('[data-learn-page]').filter({visible:true})).toBeVisible()}else{await expect(page).toHaveURL('/');await expect(page.locator('[data-learn-page]')).toHaveCount(0)}
  await page.goto('/word-search');await page.getByRole('button',{name:'Start Regular',exact:true}).click();await expect(page.getByRole('grid')).toBeVisible()
  await page.goto('/memory');await expect(page.locator('main')).toBeVisible();await expect(page).toHaveURL(/\/memory/)
 })

@@ -3,12 +3,12 @@ import {mkdir} from 'node:fs/promises'
 import {fixtureAccount} from './helpers/fixture-account'
 import {installYouTubeFixture} from './helpers/youtube'
 const phase=process.env.AWM_TOOLBAR_PHASE??'after'
-test('signed-out toolbar retains the five-control layout and existing filter sign-in requirement',async({page,request})=>{
+test('signed-out toolbar retains playback controls and existing filter sign-in requirement',async({page,request})=>{
  test.skip(phase==='before')
  await installYouTubeFixture(page);await request.post('https://localhost:4347/fixture/spotlight')
  await page.setViewportSize({width:320,height:900});await page.goto('/explore?view=foryou')
  const toolbar=page.locator('[data-mobile-for-you-toolbar]');await expect(toolbar).toBeVisible()
- await expect(toolbar.locator('button')).toHaveCount(5);await expect(toolbar.getByRole('button',{name:'Filter content',exact:true})).toBeDisabled()
+ await expect(toolbar.locator('button')).toHaveCount(7);await expect(toolbar.getByRole('button',{name:'Filter content',exact:true})).toBeDisabled()
 })
 for(const width of [320,390,1440])for(const locale of ['en','ar'])for(const mode of ['light','dark'])test(`compact toolbar ${width} ${locale} ${mode}`,async({page,context,request},info)=>{
  await fixtureAccount(context,'free');await installYouTubeFixture(page)
@@ -32,7 +32,8 @@ for(const width of [320,390,1440])for(const locale of ['en','ar'])for(const mode
  await panel.getByRole('button',{name:locale==='ar'?'تطبيق':'Apply',exact:true}).click()
  await expect(toolbar.getByRole('button',{name:locale==='ar'?'المزيد':'More',exact:true})).toHaveCount(0)
  await expect(toolbar.locator('.MuiToggleButtonGroup-root')).toHaveCount(0)
- const controls=toolbar.locator('button');await expect(controls).toHaveCount(5)
+ const controls=toolbar.locator('button');await expect(controls).toHaveCount(width<900?7:5)
+ if(width<900){const arrows=toolbar.locator('[data-feed-nav]');expect((await arrows.first().boundingBox())!.x).toBeLessThan((await arrows.last().boundingBox())!.x)}
  const bounds=await controls.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}}))
  expect(Math.max(...bounds.map(r=>r.y))-Math.min(...bounds.map(r=>r.y))).toBeLessThan(2)
  for(const r of bounds){expect(r.height).toBeGreaterThanOrEqual(44);expect(r.width).toBeGreaterThanOrEqual(44)}
