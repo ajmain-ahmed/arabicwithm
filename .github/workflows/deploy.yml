@@ -103,6 +103,11 @@ jobs:
       - name: Verify restricted Learn and four-item navigation
         run: npx playwright test --config=playwright.navigation-learn.config.ts --project=webkit
 
+      - name: Verify mobile Explore navigation and dynamic viewport
+        run: npx playwright test --config=playwright.mobile-explore-viewport.config.ts --project=webkit
+        env:
+          AWM_TEST_REUSE_BUILD: '1'
+
       - name: Save localisation screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -116,6 +121,7 @@ jobs:
             artifacts/explore-toolbar/after
             artifacts/player-settings/fixture
             artifacts/navigation-learn
+            artifacts/mobile-explore
           if-no-files-found: ignore
           retention-days: 14
 

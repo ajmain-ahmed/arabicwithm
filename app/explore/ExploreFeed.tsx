@@ -1,5 +1,6 @@
 'use client'
 import LocalisedContent from '@/app/components/LocalisedContent'
+import {toolbarControlSx,toolbarRowSx} from './toolbarStyles'
 import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 import {UiText} from '@/app/components/WebsiteLocaleProvider'
@@ -370,7 +371,8 @@ function ExploreVideo({
   )
 }
 
-export default function ExploreFeed({ railTop, initialSeed, initialBatch }: { railTop?: ReactNode; initialSeed: string; initialBatch: ExploreFeedBatch | null }) {
+export default function ExploreFeed({ railTop, mobileSwitcher, initialSeed, initialBatch }: { railTop?: ReactNode; mobileSwitcher?:ReactNode; initialSeed: string; initialBatch: ExploreFeedBatch | null }) {
+  const {t:awmT}=useWebsiteLocale()
   const theme = useTheme()
   const [hydrated,setHydrated] = useState(false)
   useEffect(()=>{queueMicrotask(()=>setHydrated(true))},[])
@@ -634,7 +636,12 @@ export default function ExploreFeed({ railTop, initialSeed, initialBatch }: { ra
   }
 
   return (
-      <Box sx={{ position: 'relative', height: { xs: 'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))', md: 'calc(100dvh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' }, '@supports (height: 100dvh)': { height: { xs: 'calc(100dvh - var(--awm-navbar-height) - env(safe-area-inset-bottom, 0px))', md: 'calc(100dvh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' } }, minHeight: { xs: 0, md: 'calc(100vh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' } }}>
+      <Box sx={{ display:{xs:'flex',md:'block'},flexDirection:'column',position: 'relative', height: { xs: 'var(--awm-explore-mobile-height)', md: 'calc(100dvh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' }, '@supports (height: 100dvh)': { height: { xs: 'var(--awm-explore-mobile-height)', md: 'calc(100dvh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' } }, minHeight: { xs: 0, md: 'calc(100vh - var(--awm-navbar-height) - var(--awm-explore-switch-height, 0px))' } }}>
+      <Box data-mobile-explore-toolbar role="toolbar" aria-label={awmT('Explore Arabic')} sx={{...toolbarRowSx,display:{xs:'flex',md:'none'},direction:'ltr',pl:'max(8px, env(safe-area-inset-left))',pr:'max(8px, env(safe-area-inset-right))'}}>
+        <IconButton data-feed-nav aria-label={awmT('Previous video')} disabled={activeIndex===0} onClick={()=>goToIndex(activeIndex-1)} sx={{...toolbarControlSx,width:44,minWidth:44,mr:'auto'}}><KeyboardArrowUp/></IconButton>
+        {mobileSwitcher}
+        <IconButton data-feed-nav aria-label={awmT('Next video')} disabled={activeIndex>=items.length-1} onClick={()=>goToIndex(activeIndex+1)} sx={{...toolbarControlSx,width:44,minWidth:44,ml:'auto'}}><KeyboardArrowDown/></IconButton>
+      </Box>
       <Typography component="h1" sx={{ position: 'absolute', width: 1, height: 1, p: 0, m: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}><UiText>{"Explore Arabic"}</UiText></Typography>
       {loadError && <Box role="alert" sx={{position:'absolute',top:8,left:8,right:8,zIndex:20,bgcolor:'var(--awm-white)',color:'var(--awm-bark)',p:1.5,borderRadius:'10px'}}><UiText>{"More content could not load."}</UiText>{' '}<Button onClick={()=>void loadNextBatch()}><UiText>{"Retry"}</UiText></Button></Box>}
       <Box
@@ -643,7 +650,7 @@ export default function ExploreFeed({ railTop, initialSeed, initialBatch }: { ra
         onPointerDownCapture={event => { if(event.target instanceof Element && event.target.closest('button, a, input, select, textarea, [role=slider]'))return; window.dispatchEvent(new Event('awm-explore-gesture')) }}
       component="div"
       sx={{
-        height: '100%',
+        height: {xs:'auto',md:'100%'},flex:{xs:1,md:'initial'},minHeight:0,
         width: '100%',
         maxWidth: '100vw',
         overflowY: 'auto',

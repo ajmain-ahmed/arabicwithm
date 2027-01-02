@@ -3,7 +3,8 @@ import {useWebsiteLocale} from '@/app/components/WebsiteLocaleProvider'
 
 
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { Box, Button, Typography } from '@mui/material'
+import { Box, Button, IconButton, Typography } from '@mui/material'
+import {KeyboardArrowUp,KeyboardArrowDown} from '@mui/icons-material'
 import {toolbarControlSx,toolbarRowSx} from './toolbarStyles'
 import EnglishForYouSegment from './EnglishForYouSegment'
 import { displayArabic } from '@/app/lib/displayArabic'
@@ -44,7 +45,7 @@ function timestamp(seconds: number) {
 }
 
 /** Mobile presentation only. All controls use the existing, single live player. */
-export default function MobileForYouPanel({ language='ar',activeOnly = false, activeSegment, modeControl, clip, segments, time, settings, settingsButton, switcher, filterControl, onTranscriptInteraction, ready, rates, rate, onRate }: Props) {
+export default function MobileForYouPanel({ language='ar',activeOnly = false, activeSegment, modeControl, clip, segments, time, settings, settingsButton, switcher, filterControl, navigation, onTranscriptInteraction, ready, rates, rate, onRate }: Props) {
  const {t:awmT}=useWebsiteLocale()
 
 
@@ -75,12 +76,14 @@ export default function MobileForYouPanel({ language='ar',activeOnly = false, ac
   }
   const nextRate = rates[(Math.max(0, rates.indexOf(rate)) + 1) % rates.length] ?? 1
   return <Box sx={{ display: { xs: 'flex', md: 'none' }, flexDirection: 'column', flex: 1, minHeight: 0, bgcolor: '#111d18', color: '#f5ede0' }}>
-    <Box data-mobile-for-you-toolbar role="toolbar" aria-label={awmT('For You playback')} sx={toolbarRowSx}>
+    <Box data-mobile-for-you-toolbar role="toolbar" aria-label={awmT('For You playback')} sx={{...toolbarRowSx,direction:'ltr',pl:'max(8px, env(safe-area-inset-left))',pr:'max(8px, env(safe-area-inset-right))','@media(max-width:439.95px)':{gap:.25,pl:'max(4px, env(safe-area-inset-left))',pr:'max(4px, env(safe-area-inset-right))','& [data-view-toggle]':{width:56,minWidth:56,maxWidth:56},'& [data-playback-mode]':{width:48,minWidth:48,maxWidth:48}},'@media(max-width:359.95px)':{gap:0,'& [data-view-toggle], & [data-playback-mode]':{width:44,minWidth:44,maxWidth:44},'& [data-view-toggle] .MuiSvgIcon-root':{display:'none'}}}}>
+      {navigation&&<IconButton data-feed-nav aria-label={awmT('Previous video')} disabled={navigation.previousDisabled} onClick={navigation.previous} sx={{...toolbarControlSx,width:44,minWidth:44,mr:'auto'}}><KeyboardArrowUp/></IconButton>}
       {switcher}{modeControl}{filterControl}
       <Button aria-label={awmT('Playback speed')} disabled={!ready||rates.length<2} onClick={()=>onRate(nextRate)} sx={{...toolbarControlSx,width:44,fontVariantNumeric:'tabular-nums'}}>{rate}{'\u00d7'}</Button>
       {settingsButton}
+      {navigation&&<IconButton data-feed-nav aria-label={awmT('Next video')} disabled={navigation.nextDisabled} onClick={navigation.next} sx={{...toolbarControlSx,width:44,minWidth:44,ml:'auto'}}><KeyboardArrowDown/></IconButton>}
     </Box>
-    <Box ref={scroller} data-mobile-clip-transcript data-feed-transcript onWheel={manualScroll} onTouchStart={manualScroll} onTouchEnd={manualScroll} onPointerDown={manualScroll} onPointerUp={manualScroll} sx={{ flex: 1, minHeight: 0, overflowY: activeOnly?'visible':'auto', overscrollBehavior: 'contain', scrollPaddingBlock: 1, px: 'max(12px, env(safe-area-inset-left))', pt: 1.25, pb: 'calc(64px + env(safe-area-inset-bottom, 0px))' }}>
+    <Box ref={scroller} data-mobile-clip-transcript data-feed-transcript onWheel={manualScroll} onTouchStart={manualScroll} onTouchEnd={manualScroll} onPointerDown={manualScroll} onPointerUp={manualScroll} sx={{ flex: 1, minHeight: 0, overflowY:'auto', overscrollBehavior: 'contain', scrollPaddingBlock: 1, pl: 'max(12px, env(safe-area-inset-left))', pr: 'max(12px, env(safe-area-inset-right))', pt: 1.25, pb: 'calc(64px + env(safe-area-inset-bottom, 0px))' }}>
       {(activeOnly ? active ? [active] : [] : lines).map(line => <Box key={line.id} ref={(node: HTMLDivElement | null) => { if (node) cards.current.set(line.id,node); else cards.current.delete(line.id) }} data-clip-line={line.id} data-active-segment={active?.id === line.id ? 'true' : 'false'} aria-current={active?.id === line.id ? 'true' : undefined} sx={{ p: { xs: 1.5, sm: 2 }, mb: 1.25, borderRadius: '16px', bgcolor: '#1c2c24', border: '1px solid rgba(245,237,224,.12)', '&[data-active-segment="true"]': { borderColor: 'var(--awm-gold-light)', bgcolor: '#223b2d', boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--awm-gold-light) 25%, transparent)' } }}>
         {language==='en'?<EnglishForYouSegment explore line={line} settings={settings} time={time} active={active?.id===line.id} mobile/>:<>
         {line.tokens.length ? <Box dir="rtl" data-token-glosses sx={{ display: 'flex', justifyContent: 'flex-start', direction: 'rtl', textAlign: 'right', flexWrap: 'wrap', columnGap: 2, rowGap: 1.5, py: .5 }}>
